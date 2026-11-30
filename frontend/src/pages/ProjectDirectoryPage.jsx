@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { integrationsApi } from '../api/integrations';
 import { useAuth } from '../context/AuthContext';
 import { useTallyAccess } from '../context/TallyAccessContext';
@@ -34,6 +34,7 @@ export default function ProjectDirectoryPage({ kind }) {
   const statusFilter = params.get('status') || '';
   const [summary, setSummary] = useState({ total: 0, active: 0, pending: 0, archived: 0 });
   const navigate = useNavigate();
+  const routerLocation = useLocation(); // router-relative path: the basename (/nexus) must never be stored in navigation state
   const [revision, setRevision] = useState(0);
   const [mothys, setMothys] = useState([]);
   const [uni, setUni] = useState([]);
@@ -84,7 +85,7 @@ export default function ProjectDirectoryPage({ kind }) {
   const cards = [['Total Projects', summary.total + legacyCount], ['Active Projects', summary.active + legacyCount], ['Setup Pending', summary.pending], ['Archived', summary.archived]];
   const shown = [...new Map(filtered.map((row) => [row.code, row])).values()];
   const set = (patch) => { const n = new URLSearchParams(window.location.search); Object.entries({ page: 1, ...patch }).forEach(([k, v]) => (v && v !== 1 ? n.set(k, v) : n.delete(k))); setParams(n, { replace: true }); };
-  const from = { from: `${window.location.pathname}${window.location.search}`, crumb: META[kind].crumb };
+  const from = { from: `${routerLocation.pathname}${routerLocation.search}`, crumb: META[kind].crumb };
   const removeProject = async (r) => { // safe delete = archive: customers, licences and history are retained
     if (!window.confirm(`Delete Project - ${r.name}?
 
