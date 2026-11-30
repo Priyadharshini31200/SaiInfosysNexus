@@ -176,7 +176,7 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
                 <div className={styles.grid} style={{ marginTop: 8 }}>
                   <KV k="Tally Serial Number" mono>{r.tally.serial}</KV><KV k="Tally Edition">{r.tally.edition}</KV><KV k="Tally Software Services (TSS)">{r.tally.tss_active === true || r.tally.tss_active === 'true' ? 'Active' : r.tally.tss_active ? String(r.tally.tss_active) : null}</KV>
                   <KV k="License Administrator">{r.tally.license_admin}</KV><KV k="TSS Expiry">{r.tally.tss_expiry}</KV><KV k="Virtual User Limit">{r.tally.virtual_user_limit}</KV>
-                  <KV k="Gateway Server">{r.tally.gateway_server}</KV>{r.tally.verified_at && <KV k="Verified on">{dt(r.tally.verified_at)}</KV>}
+                  <KV k="Company">{r.tally.company_name || '—'}</KV><KV k="GSTIN">{r.tally.gstin || '—'}</KV><KV k="Gateway Server">{r.tally.gateway_server}</KV>{r.tally.verified_at && <KV k="Verified on">{dt(r.tally.verified_at)}</KV>}
                 </div>
               </section>
             )}
@@ -232,7 +232,7 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
                       {can.reset_password && <span className={styles.inline}>
                         <input readOnly title="Temporary password - shown once after Reset" className={`${styles.mono} ${styles.pwOut}`} type={resetPw?.show ? 'text' : 'password'} value={resetPw?.value || ''} placeholder="Password" aria-label="Temporary password (shown once after reset)" onFocus={(e) => e.target.select()} />
                         <button type="button" className={styles.regenBtn} disabled={!!busy} title="Reset Temporary Password" aria-label="Reset Temporary Password"
-                          onClick={() => window.confirm('Generate a NEW temporary password? Existing sessions are signed out and the customer must change it at next login.') && run('reset', async () => { const res = await act('reset-password'); setRec(res.record); setResetPw({ value: res.result.temporary_password, show: false }); }, '')()}><RefreshIcon size={18} aria-hidden="true" /></button>
+                          onClick={() => window.confirm('Generate a NEW password? Existing sessions are signed out and the customer signs in with the new password (shown once here).') && run('reset', async () => { const res = await act('reset-password'); setRec(res.record); setResetPw({ value: res.result.temporary_password, show: false }); }, '')()}><RefreshIcon size={18} aria-hidden="true" /></button>
                         <button type="button" className={styles.iconLite} disabled={!resetPw?.value} title={resetPw?.show ? 'Hide Password' : 'Show Password'} aria-label={resetPw?.show ? 'Hide Password' : 'Show Password'} aria-pressed={!!resetPw?.show} onClick={() => setResetPw({ ...resetPw, show: !resetPw.show })}>{resetPw?.show ? <EyeOffIcon size={18} aria-hidden="true" /> : <EyeIcon size={18} aria-hidden="true" />}</button>
                         <button type="button" className={styles.iconLite} disabled={!resetPw?.value} title="Copy Password" aria-label="Copy Password" onClick={async () => { try { await navigator.clipboard.writeText(resetPw.value); showToast('Copied'); } catch { setResetPw({ ...resetPw, show: true }); showToast('Clipboard unavailable - select and press Ctrl+C'); } }}><CopyIcon size={18} aria-hidden="true" /></button>
                       </span>}

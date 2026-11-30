@@ -373,7 +373,7 @@ def _tally_block(project, reg, customer):
     if customer is not None and hasattr(customer, "tally_info"):
         t = customer.tally_info
         return {"verified": True, "serial": t.tally_serial, "edition": t.edition, "tss_active": t.tss_active, "tss_expiry": t.tss_expiry, "license_admin": t.license_admin,
-                "virtual_user_limit": t.virtual_user_limit, "gateway_server": t.gateway_server, "verified_at": t.verified_at, "missing": []}
+                "virtual_user_limit": t.virtual_user_limit, "gateway_server": t.gateway_server, "gstin": t.gstin, "company_name": t.company_name, "verified_at": t.verified_at, "missing": []}
     payload = json.loads(reg.tally_payload or "{}") if reg else {}
     c = {"external_customer_id": reg.external_customer_id if reg else "", "customer_name": "", "email": reg.email if reg else "", "contact_number": ""}
     clean, problems = tally.validate_tally(payload, c)
@@ -381,7 +381,7 @@ def _tally_block(project, reg, customer):
                if not payload.get(key)]
     verified = not problems and not (reg and reg.tally_error)
     return {"verified": verified, "serial": payload.get("serial", ""), "edition": payload.get("edition", ""), "tss_active": payload.get("tss_active"), "tss_expiry": payload.get("tss_expiry"),
-            "license_admin": payload.get("license_admin", ""), "virtual_user_limit": payload.get("virtual_user_limit"), "gateway_server": payload.get("gateway_server", ""),
+            "license_admin": payload.get("license_admin", ""), "virtual_user_limit": payload.get("virtual_user_limit"), "gateway_server": payload.get("gateway_server", ""), "gstin": str(payload.get("gstin") or "").upper(), "company_name": payload.get("company_name") or payload.get("company") or "",
             "verified_at": None, "missing": missing, "problems": problems + ([reg.tally_error] if reg and reg.tally_error and reg.tally_error not in problems else []),
             "title": tally.TITLE, "message": tally.MESSAGE}
 

@@ -15,7 +15,7 @@ from . import usage
 
 class CanViewDashboard(BasePermission):
     def has_permission(self, request, view):
-        return any(user_can(request.user, f"{code}:dashboard", "view") for code in usage.PROJECTS)
+        return any(user_can(request.user, f"{code}:dashboard", "view") for code in usage.enabled_projects())
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ class ProjectUsageSummaryView(APIView):
 
     def get(self, request):
         projects = []
-        for code, project in usage.PROJECTS.items():
+        for code, project in usage.enabled_projects().items():
             if not user_can(request.user, f"{code}:dashboard", "view"):
                 continue
             entry = {"code": code, "label": project["label"], "available": True}
@@ -44,7 +44,7 @@ class ProjectUsageSummaryView(APIView):
 class CanReadSync(BasePermission):
     def has_permission(self, request, view):
         return any(user_can(request.user, f"{code}:{kind}", action)
-                   for code in usage.PROJECTS for kind, action in (("dashboard", "view"), ("usage", "reports"), ("expiry", "reports")))
+                   for code in usage.enabled_projects() for kind, action in (("dashboard", "view"), ("usage", "reports"), ("expiry", "reports")))
 
 
 class DashboardSyncView(APIView):
@@ -53,7 +53,7 @@ class DashboardSyncView(APIView):
     permission_classes = [CanReadSync]
 
     def get(self, request):
-        return Response({"version": "|".join(services.sync_version(code) for code in usage.PROJECTS if any(
+        return Response({"version": "|".join(services.sync_version(code) for code in usage.enabled_projects() if any(
             user_can(request.user, f"{code}:{kind}", action) for kind, action in (("dashboard", "view"), ("usage", "reports"), ("expiry", "reports"))))})
 
 
@@ -63,7 +63,7 @@ class ProjectUsageListView(APIView):
     permission_classes = [CanViewDashboard]
 
     def get(self, request, project, category):
-        if project not in usage.PROJECTS or category not in usage.CATEGORIES:
+        if project not in usage.enabled_projects() or category not in usage.CATEGORIES:
             raise NotFound("Unknown project or count.")
         if not user_can(request.user, f"{project}:dashboard", "view"):
             raise PermissionDenied()

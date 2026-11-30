@@ -91,6 +91,7 @@ class IntegrationCustomer(models.Model):
     locked_until = models.DateTimeField(null=True, blank=True)
     active = models.BooleanField(default=True)
     deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)  # soft delete: row + audit kept, access revoked, hidden everywhere
+    has_business_history = models.BooleanField(default=False)  # set by the project (sync has_transaction_history) once it holds reports / transactions for this customer
     welcome_email_status = models.CharField(max_length=20, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -256,6 +257,8 @@ class IntegrationTallyInfo(models.Model):
     license_admin = models.CharField(max_length=120)
     virtual_user_limit = models.PositiveIntegerField(null=True, blank=True)
     gateway_server = models.CharField(max_length=150, blank=True, default="")
+    gstin = models.CharField(max_length=15, blank=True, default="")
+    company_name = models.CharField(max_length=150, blank=True, default="")
     verified_at = models.DateTimeField(auto_now_add=True)
 
 

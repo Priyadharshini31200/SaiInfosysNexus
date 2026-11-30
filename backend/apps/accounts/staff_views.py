@@ -30,7 +30,8 @@ def project_catalog():
     from apps.integrations.models import IntegrationProject
     from apps.registrations.models import PROJECTS
     from apps.tallysl.models import TallyProduct
-    names = dict(PROJECTS)
+    from django.conf import settings
+    names = {c: n for c, n in PROJECTS.items() if c not in getattr(settings, "LEGACY_DISABLED_PRODUCT_CODES", [])}  # hardcoded GSTR2Tally stays out while disabled
     names.update({p.code: p.name for p in TallyProduct.objects.filter(active=True)})
     names.update({p.code: p.name for p in IntegrationProject.objects.all()})
     return names
@@ -40,7 +41,8 @@ def project_categories():
     """The same Tally/Non-Tally classification used by the project directories."""
     from apps.integrations.models import IntegrationProject
     from apps.tallysl.models import TallyProduct
-    categories = {"gstr2tally": "Tally", "prn-auto-print": "Non-Tally"}
+    from django.conf import settings
+    categories = {c: k for c, k in {"gstr2tally": "Tally", "prn-auto-print": "Non-Tally"}.items() if c not in getattr(settings, "LEGACY_DISABLED_PRODUCT_CODES", [])}
     categories.update({code: "Tally" for code in TallyProduct.objects.filter(active=True).values_list("code", flat=True)})
     categories.update({p.code: "Tally" if p.license_policy != "CALENDAR" or p.tally_serial_required else "Non-Tally"
                        for p in IntegrationProject.objects.all()})

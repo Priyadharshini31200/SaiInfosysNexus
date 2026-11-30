@@ -19,6 +19,8 @@ from .services import IntegrationError
 
 TITLE = "Tally License Details Required"
 MESSAGE = "This project requires Tally integration. Please connect TallyPrime and provide valid Tally license details to continue."
+GSTIN = re.compile(r"^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
+INFO_KEYS = ("tally_serial", "edition", "tss_active", "tss_expiry", "license_admin", "virtual_user_limit", "gateway_server", "gstin", "company_name")
 SERIAL = re.compile(r"^\d{9}$")
 TRUE = {"true", "yes", "1", "active", "y"}
 
@@ -63,6 +65,12 @@ def validate_tally(tally, customer):
         problems.append("Virtual User limit must be a positive number.")
         clean["virtual_user_limit"] = None
     clean["gateway_server"] = str(t.get("gateway_server") or "")[:150]
+    gstin = str(t.get("gstin") or "").strip().upper()  # optional (not every Tally company is GST-registered) but, when sent, must be a valid GSTIN
+    if gstin and not GSTIN.match(gstin):
+        problems.append("GSTIN is not valid (15 characters, e.g. 33ABCDE1234F1Z5).")
+        gstin = ""
+    clean["gstin"] = gstin
+    clean["company_name"] = str(t.get("company_name") or t.get("company") or "").strip()[:150]
     # The details must belong to this customer: when the source states an owner, it has to match the registration.
     owner_email, owner_id = str(t.get("customer_email") or "").strip().lower(), str(t.get("external_customer_id") or "").strip()
     if (owner_email and owner_email != customer["email"]) or (owner_id and owner_id != customer["external_customer_id"]):
@@ -99,7 +107,7 @@ def register_tally_customer(project, record, tally, idem_key="", send_email=True
         row = _pending(project, c, tally, problems)
         return 202, {"status": "PENDING_TALLY_VERIFICATION", "title": TITLE, "message": MESSAGE, "problems": problems, "pending_id": row.pk,
                      "license_issued": False}
-    info = {k: clean[k] for k in ("tally_serial", "edition", "tss_active", "tss_expiry", "license_admin", "virtual_user_limit", "gateway_server")}
+    info = {k: clean[k] for k in INFO_KEYS}
     status, body = s.register_customer(project, record, idem_key=idem_key, send_email=send_email, actor=actor, serial_override=clean["tally_serial"], tally_info=info)
     IntegrationTallyPending.objects.filter(project=project, external_customer_id=c["external_customer_id"]).delete()
     return status, body

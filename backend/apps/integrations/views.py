@@ -172,6 +172,12 @@ class ResetPasswordView(V1View):
         return s.reset_password_with_code(project, data, client_ip(request))
 
 
+class ReconcileView(V1View):
+    """POST {"external_customer_ids": [...]} -> which ids Nexus no longer holds (PURGED / UNKNOWN) so the project can drop stale mappings."""
+    def process(self, project, data, request):
+        return 200, s.reconcile_mappings(project, data.get("external_customer_ids"))
+
+
 class LicenseValidateView(V1View):
     def process(self, project, data, request):
         return s.validate_license(project, data)
