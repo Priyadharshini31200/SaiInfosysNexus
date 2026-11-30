@@ -2,6 +2,7 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { integrationsApi } from '../../api/integrations';
 import { useAuth } from '../../context/AuthContext';
+import TallyRequiredSelect from '../integrations/TallyRequiredSelect';
 import CustomerPicker from '../CustomerPicker';
 import styles from '../ProjectDirectory.module.css';
 
@@ -50,7 +51,7 @@ export default function ProjectEditPage() {
       <label>Project Code<input readOnly value={project.code} /></label>
       <label>Registration Mode<input readOnly value={manual ? 'Manual' : 'API'} /></label>
       <label>Status<input readOnly value={{ ACTIVE: 'Active', DISABLED: 'Disabled', ARCHIVED: 'Archived', SETUP_PENDING: 'Setup Pending' }[project.status] || project.status} /></label>
-      {isSuper && !manual && <label>Tally Required<select value={String(!!project.tally_serial_required)} onChange={(e) => setProject({ ...project, tally_serial_required: e.target.value === 'true' })}><option value="true">Yes</option><option value="false">No</option></select></label>}
+      {isSuper && !manual && <TallyRequiredSelect value={project.tally_serial_required} onChange={(v) => setProject({ ...project, tally_serial_required: v })} />}
       <label>Project Category<input readOnly value={manual ? 'Non-Tally SL Project (manual customers)' : project.tally_serial_required ? 'Tally SL Project (Tally verification required)' : 'Tally SL Project (API, no Tally verification)'} /></label>
       <label>Developer Email<input required={!manual} type="email" maxLength={150} value={project.developer_email} onChange={(e) => setProject({ ...project, developer_email: e.target.value })} /></label>
       <div className={styles.editActions}><button className={styles.manage} type="button" onClick={() => setPicking(true)}>Edit Customer</button>{!manual && <button className={styles.manage} type="button" onClick={() => navigate(`/universe/api?project=${encodeURIComponent(code)}`)}>API Settings</button>}{project.status === 'ARCHIVED' && scopeCanArchive && <button className={styles.manage} type="button" onClick={restore}>Restore Project</button>}<button className={styles.manage} type="button" onClick={() => navigate(back)}>Cancel</button><button className={styles.add} disabled={busy}>{busy ? 'Saving…' : 'Save Changes'}</button></div>

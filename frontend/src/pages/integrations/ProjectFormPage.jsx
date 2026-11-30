@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { integrationsApi } from '../../api/integrations';
 import Alert from '../../components/Alert';
 import CopyValue from '../../components/CopyValue';
+import TallyRequiredSelect from './TallyRequiredSelect';
 import { stageProjectSecret } from './projectSecretHandoff';
 import { useSecretRequestGuard } from './useProjectSecret';
 import styles from './Integrations.module.css';
@@ -86,7 +87,7 @@ export default function ProjectFormPage() {
           <div className={form.field}><span>Project Code – Auto Generated</span><CopyValue value={preview} label="Project code" /></div>
           {category === 'non-tally'
             ? ro('Project Category', 'Non-Tally SL Project (manual customers)')
-            : select('tally_serial_required', 'Tally Integration Required', [[true, 'Yes – verify Tally Serial, Edition, TSS and Administrator'], [false, 'No – API customers without Tally verification']], true)}
+            : <TallyRequiredSelect value={f.tally_serial_required} onChange={(v) => setF((s) => ({ ...s, tally_serial_required: v }))} error={errors.tally_serial_required} />}
           {field('developer_email', 'Developer Email', { type: 'email', placeholder: 'developer@company.com' }, undefined, !locked || category === 'tally')}
         </div>
 
