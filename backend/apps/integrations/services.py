@@ -450,7 +450,7 @@ def resend_welcome(customer, actor=""):
     """Used when the first welcome email failed or was lost: issues a NEW temporary password (the old one is not recoverable)."""
     password = generate_password()
     customer.password_hash = make_password(password)
-    customer.must_change_password, customer.failed_logins, customer.locked_until = True, 0, None
+    customer.must_change_password, customer.failed_logins, customer.locked_until = False, 0, None
     customer.save(update_fields=["password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
     status = send_welcome(customer, password)
     audit(customer.project, "customer.welcome_resent", customer.user_id, ok=status != "failed", actor=actor, detail=status)
@@ -1074,6 +1074,22 @@ def set_license_type(lic, license_type, trial_days=None, actor="", years=None, c
     return lic
 
 
+def restore_license(lic, actor=""):
+    """License-only: lift a CANCELLED / SUSPENDED licence back to ACTIVE with its ORIGINAL validity. Refused when already expired (use Activate / Renew).
+    Never touches the customer account, credentials or mapping."""
+    with transaction.atomic():
+        lic = _lic_locked(lic)
+        if lic.status not in (IntegrationLicense.CANCELLED, IntegrationLicense.SUSPENDED):
+            raise IntegrationError("INVALID_STATE", "Only a cancelled or suspended licence can be restored.", 409)
+        if lic.expires_at and lic.expires_at <= timezone.now():
+            raise IntegrationError("LICENSE_EXPIRED", "The licence validity has passed; use Activate License or Renew.", 409)
+        lic.status = IntegrationLicense.ACTIVE
+        lic.save(update_fields=["status"])
+        _revoke_all(lic, "license_restored")
+    audit(lic.customer.project, "license.restored", lic.customer.user_id, actor=actor)
+    return lic
+
+
 def expire_license(lic, actor=""):
     """Immediately end the licence (expires_at = now). Reversible with renew / set-license."""
     with transaction.atomic():
@@ -1123,7 +1139,7 @@ def restore_customer(customer, actor=""):
     pw = universe.temp_password()
     with transaction.atomic():
         customer.deleted_at, customer.active = None, False
-        customer.password_hash, customer.must_change_password = make_password(pw), True
+        customer.password_hash, customer.must_change_password = make_password(pw), False
         customer.failed_logins, customer.locked_until = 0, None
         customer.save(update_fields=["deleted_at", "active", "password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
     audit(customer.project, "customer.restored", customer.user_id, actor=actor, detail="restored inactive; licence review required")

@@ -146,7 +146,7 @@ class CustomersListAndPopup(CustomerCentric):
         reset = self.staff.post(url + "reset-password/", {}, format="json").data
         new_pw = reset["result"]["temporary_password"]
         c2 = IntegrationCustomer.objects.get(pk=cust.pk)
-        self.assertTrue(check_password(new_pw, c2.password_hash) and not check_password(pw, c2.password_hash) and c2.must_change_password)
+        self.assertTrue(check_password(new_pw, c2.password_hash) and not check_password(pw, c2.password_hash) and not c2.must_change_password)  # no forced change
         self.assertNotIn(new_pw, self.staff.get(url).content.decode())
         types = [t["action"] for t in self.staff.get(url).data["record"]["history"]["terms"]]
         self.assertIn("RENEWED", types)

@@ -69,3 +69,22 @@ class Restore(Lifecycle):
         self.assertEqual(IntegrationCustomer.objects.filter(project=self.project).count(), 1)
         self.assertEqual(self.v1("licenses/validate", {"user_id": uid}).data["data"]["state"], "INACTIVE")
         self.assertEqual(self.staff.post(base + "restore/").status_code, 404)
+
+
+class RestoreLicense(Lifecycle):
+    code = "PML"
+
+    def test_restore_license_keeps_validity_and_password(self):
+        uid, pw, out = self.ready()
+        c = IntegrationCustomer.objects.get(user_id=uid)
+        base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
+        exp = c.license.expires_at
+        self.staff.post(base + "cancel/")
+        self.assertEqual(self.staff.post(base + "restore-license/").status_code, 200)
+        c.refresh_from_db()
+        self.assertEqual(c.license.expires_at, exp)
+        d = self.v1("auth/verify", {"user_id": uid, "password": pw}).data["data"]
+        self.assertTrue(d["authorized"])
+        self.assertFalse(d["must_change_password"])
+        self.staff.post(base + "expire/")
+        self.assertEqual(self.staff.post(base + "restore-license/").status_code, 409)
