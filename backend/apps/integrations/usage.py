@@ -43,7 +43,7 @@ def _month_end(now):
 def customer_rows(project, now=None):
     """One dict per customer with every derived field; the dashboard counts and the customer list both come from this."""
     now = now or timezone.now()
-    lics = list(IntegrationLicense.objects.filter(customer__project=project).select_related("customer"))
+    lics = list(IntegrationLicense.objects.filter(customer__project=project, customer__deleted_at__isnull=True).select_related("customer"))
     base = IntegrationUsageEvent.objects.filter(project=project, event_type__in=ACTIVITY_EVENTS)
     days_all = dict(base.values("license_id").annotate(d=Count(TruncDate("occurred_at"), distinct=True)).values_list("license_id", "d"))
     days_30 = dict(base.filter(occurred_at__gte=now - timedelta(days=30)).values("license_id").annotate(d=Count(TruncDate("occurred_at"), distinct=True)).values_list("license_id", "d"))
