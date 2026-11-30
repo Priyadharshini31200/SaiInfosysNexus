@@ -1,4 +1,4 @@
-[]"""Single source of truth for the public contract: drives the OpenAPI JSON, the downloadable Markdown documentation, the
+"""Single source of truth for the public contract: drives the OpenAPI JSON, the downloadable Markdown documentation, the
 Integration screen and a test that every documented path really resolves. Nothing is documented here that is not routed."""
 import json
 
