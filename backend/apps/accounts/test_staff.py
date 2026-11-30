@@ -10,6 +10,7 @@ STAFF = "/api/config/staff/"
 
 
 @override_settings(BOOTSTRAP_SUPERADMIN_PASSWORD="Superadmin", BOOTSTRAP_ADMIN_PASSWORD="Admin", DEBUG=True)
+@override_settings(LEGACY_DISABLED_PRODUCT_CODES=[])  # these fixtures use the legacy gstr2tally project, disabled by default
 class StaffTests(TestCase):
     def setUp(self):
         call_command("seed_initial_users", verbosity=0)

@@ -1,3 +1,4 @@
+from django.test import override_settings
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -8,6 +9,7 @@ from .permissions import user_can
 from .serializers import ChangePasswordSerializer
 
 
+@override_settings(LEGACY_DISABLED_PRODUCT_CODES=[])  # these fixtures use the legacy gstr2tally project, disabled by default
 class ScopedAccessTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_user('scoped-admin', password='old')

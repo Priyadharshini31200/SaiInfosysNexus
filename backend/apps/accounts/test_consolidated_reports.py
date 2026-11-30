@@ -1,4 +1,5 @@
-﻿from datetime import datetime
+from django.test import override_settings
+from datetime import datetime
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -9,6 +10,7 @@ from apps.accounts.models import StaffReportProject, UserProfile
 from apps.tallysl.models import TallyCustomer, TallyInfo, TallyLicense, TallyProduct
 
 
+@override_settings(LEGACY_DISABLED_PRODUCT_CODES=[])  # these fixtures use the legacy gstr2tally project, disabled by default
 class ConsolidatedReportsTests(TestCase):
     url = "/api/reports/consolidated/"
 
