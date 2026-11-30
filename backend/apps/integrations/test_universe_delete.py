@@ -183,3 +183,19 @@ class OtpAndHistory(Lifecycle):
         r = self.v1("customers/reconcile", {"external_customer_ids": [ext, "nope"]})
         self.assertEqual(r.data["data"]["results"][ext], "PURGED")
         self.assertIn("nope", r.data["data"]["obsolete"])
+
+
+class TallyGstinCompany(Lifecycle):
+    code = "PMG"
+
+    def test_validation_and_info_keys(self):
+        from . import tally
+        c = {"email": "a@x.com", "external_customer_id": "E1"}
+        base = {"serial": "756123456", "edition": "Gold", "tss_active": True, "license_admin": "Ravi"}
+        clean, problems = tally.validate_tally({**base, "gstin": "33abcde1234f1z5", "company": "Sri Traders"}, c)
+        self.assertEqual((problems, clean["gstin"], clean["company_name"]), ([], "33ABCDE1234F1Z5", "Sri Traders"))
+        _, problems = tally.validate_tally({**base, "gstin": "BAD"}, c)
+        self.assertTrue(any("GSTIN" in p for p in problems))
+        clean, problems = tally.validate_tally(base, c)  # GSTIN stays optional
+        self.assertEqual((problems, clean["gstin"]), ([], ""))
+        self.assertIn("gstin", tally.INFO_KEYS)

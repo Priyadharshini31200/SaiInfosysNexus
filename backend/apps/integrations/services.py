@@ -506,6 +506,9 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
                 lic.save()  # paid types stay PENDING_APPROVAL until a Super Admin / verified entitlement approves them
                 if tally_info:
                     IntegrationTallyInfo.objects.create(customer=customer, **tally_info)
+                    if (tally_info.get("gstin") and not customer.gstin) or (tally_info.get("company_name") and not customer.company_name):
+                        customer.gstin, customer.company_name = customer.gstin or tally_info.get("gstin", ""), customer.company_name or tally_info.get("company_name", "")
+                        customer.save(update_fields=["gstin", "company_name"])
                 body = {
                     "status": "REGISTERED", "customer_id": customer.pk, "license_id": lic.pk, "serial_number": serial, "user_id": serial,
                     "license_type": lic.license_type, "license_state": license_state(lic), "expires_at": lic.expires_at,

@@ -261,7 +261,7 @@ def approve(reg_id, license_type, trial_days=None, years=None, actor="", app_url
             if problems:
                 raise IntegrationError("TALLY_VERIFICATION_REQUIRED", f"{tally.TITLE}: " + " ".join(problems), 409, {"title": tally.TITLE, "problems": problems})
             serial = clean["tally_serial"]
-            info = {k: clean[k] for k in ("tally_serial", "edition", "tss_active", "tss_expiry", "license_admin", "virtual_user_limit", "gateway_server")}
+            info = {k: clean[k] for k in tally.INFO_KEYS}
             if IntegrationCustomer.objects.filter(serial_number=serial).exists():
                 raise IntegrationError("DUPLICATE_TALLY_SERIAL", "This Tally Serial Number is already registered in Nexus.", 409)
         else:
@@ -271,7 +271,7 @@ def approve(reg_id, license_type, trial_days=None, years=None, actor="", app_url
         try:
             customer = IntegrationCustomer.objects.create(project=project, external_customer_id=reg.external_customer_id, name=c["customer_name"], email=c["email"],
                                                           contact_number=c["contact_number"], serial_number=serial, user_id=uid,
-                                                          company_name=reg.company_name, address=reg.address, gstin=reg.gstin,
+                                                          company_name=reg.company_name or (info or {}).get("company_name", ""), address=reg.address, gstin=reg.gstin or (info or {}).get("gstin", ""),
                                                           password_hash=make_password(password), must_change_password=False)  # the issued password stays until the customer changes it
         except IntegrityError:
             raise IntegrationError("DUPLICATE_USER_ID", "The User ID is already in use; try again.", 409)

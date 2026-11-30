@@ -257,6 +257,8 @@ class IntegrationTallyInfo(models.Model):
     license_admin = models.CharField(max_length=120)
     virtual_user_limit = models.PositiveIntegerField(null=True, blank=True)
     gateway_server = models.CharField(max_length=150, blank=True, default="")
+    gstin = models.CharField(max_length=15, blank=True, default="")
+    company_name = models.CharField(max_length=150, blank=True, default="")
     verified_at = models.DateTimeField(auto_now_add=True)
 
 
