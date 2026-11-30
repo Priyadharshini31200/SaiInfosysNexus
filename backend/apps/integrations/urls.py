@@ -14,6 +14,7 @@ urlpatterns = [
     path(f"{V1}/customers/register", v.RegisterView.as_view()),
     path(f"{V1}/webhook/test", v.WebhookTestView.as_view()),
     path(f"{V1}/customers/update", v.UpdateView.as_view()),
+    path(f"{V1}/customers/reconcile", v.ReconcileView.as_view()),
     path(f"{V1}/customers/import", v.ImportView.as_view()),
     path("integrations/public/customer-setup/", v.CustomerSetupView.as_view()),
     path(f"{V1}/auth/verify", v.AuthVerifyView.as_view()),

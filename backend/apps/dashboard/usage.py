@@ -207,6 +207,12 @@ PROJECTS = {
 }
 
 
+def enabled_projects():
+    """Legacy dashboard projects minus the reversibly disabled ones (settings.LEGACY_DISABLED_PRODUCT_CODES): the hardcoded GSTR2Tally card never loads."""
+    off = getattr(settings, "LEGACY_DISABLED_PRODUCT_CODES", [])
+    return {c: p for c, p in PROJECTS.items() if c not in off}
+
+
 def _base_sql(code, legacy=None):
     project = PROJECTS[code]
     db = getattr(settings, project["db_setting"], "") or ""

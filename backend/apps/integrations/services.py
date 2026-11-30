@@ -558,7 +558,7 @@ def log_sync(project, event, external_id, status, exc=None, payload=None):
 def sync_customer(project, data, retry_of=None):
     external_id = str(data.get("external_customer_id") or "").strip()
     event = str(data.get("event") or "CUSTOMER_UPDATED").upper()
-    sync_fields = {k: data[k] for k in ("customer_name", "email", "contact_number", "active", "license_status") if k in data}
+    sync_fields = {k: data[k] for k in ("customer_name", "email", "contact_number", "active", "license_status", "has_transaction_history") if k in data}
     try:
         if event not in SYNC_EVENTS:
             raise IntegrationError("VALIDATION_ERROR", f"event must be one of {', '.join(SYNC_EVENTS)}.", 422)
@@ -580,6 +580,9 @@ def sync_customer(project, data, retry_of=None):
                 if "contact_number" in clean:
                     customer.contact_number = clean["contact_number"]
                 changed += list(partial)
+            if "has_transaction_history" in sync_fields:
+                customer.has_business_history = bool(sync_fields["has_transaction_history"]) or customer.has_business_history  # never cleared by the project
+                changed.append("has_transaction_history")
             if event == "CUSTOMER_INACTIVATED" or sync_fields.get("active") is False:
                 customer.active = False
                 changed.append("active")
@@ -718,40 +721,63 @@ def change_password(project, data):
     return {"changed": True}
 
 
-RESET_MINUTES = 15
+RESET_MINUTES = 10
+RESET_CODE_LENGTH = 6      # documented OTP contract: 6 digits, valid 10 minutes, single use, 5 attempts, 3 sends/hour
+RESET_MAX_ATTEMPTS = 5
+RESET_MAX_SENDS_PER_HOUR = 3
+
+
+def _reset_target(project, data):
+    """Account for a reset request: by User ID / Tally Serial, or by registered email when it matches exactly one account.
+    An email shared by several accounts needs the User ID (returns None, never revealing which accounts exist)."""
+    uid, email = str(data.get("user_id") or data.get("serial_number") or "").strip(), str(data.get("email") or "").strip().lower()
+    qs = IntegrationCustomer.objects.select_related("license", "project").filter(project=project, deleted_at__isnull=True, active=True)
+    if uid:
+        c = qs.filter(Q(user_id=uid) | Q(serial_number=uid)).first()
+        return c if c and (not email or c.email.lower() == email) else None
+    if email:
+        found = list(qs.filter(email__iexact=email)[:2])
+        return found[0] if len(found) == 1 else None
+    return None
 
 
 def forgot_password(project, data, ip=""):
-    """Emails a one-time 9-digit reset code. Same response for unknown / non-matching users (no account enumeration)."""
+    """Emails a one-time reset code. Same response for unknown / ambiguous accounts (no account enumeration)."""
     from django.core.cache import cache
     from apps.registrations import mailer
-    customer = _find_customer(project, data.get("user_id"))
-    email = str(data.get("email") or "").strip().lower()
-    if customer and customer.active and email and customer.email.lower() == email:
-        code = generate_activation_key(9)
-        cache.set(f"int:pwreset:{customer.pk}", {"h": hashlib.sha256(code.encode()).hexdigest(), "n": 0}, RESET_MINUTES * 60)
+    customer = _reset_target(project, data)
+    if customer:
+        now = timezone.now().timestamp()
+        key = f"int:pwreset:{customer.pk}"
+        prev = cache.get(key) or {}
+        sends = [t for t in prev.get("sends", []) if now - t < 3600]
+        if len(sends) >= RESET_MAX_SENDS_PER_HOUR:
+            raise IntegrationError("RATE_LIMITED", "Too many reset codes were requested. Try again later.", 429)
+        code = generate_activation_key(RESET_CODE_LENGTH)
+        cache.set(key, {"h": hashlib.sha256(code.encode()).hexdigest(), "n": 0, "sends": sends + [now]}, RESET_MINUTES * 60)
         subject = f"{project.name} password reset code"
         mailer.deliver(subject, f"Dear {customer.name},\n\nYour {project.name} password reset code is {code}. It is valid for {RESET_MINUTES} minutes and can be used once.\n\nIf you did not ask for this, ignore this email.\n\nRegards,\nSai Infosys",
                        customer.email, html=mailer.render_html(subject, "Password reset", [("User ID", customer.user_id), ("Reset code", code), ("Valid for", f"{RESET_MINUTES} minutes")]),
                        kind="int_pwreset", project=project.code, event_id=f"int-pwreset-{customer.pk}-{secrets.token_hex(3)}")
         audit(project, "auth.forgot_password", customer.user_id, ip=ip)
-    return {"sent": True, "expires_in_seconds": RESET_MINUTES * 60}
+    return {"sent": True, "expires_in_seconds": RESET_MINUTES * 60, "code_length": RESET_CODE_LENGTH}
 
 
 def reset_password_with_code(project, data, ip=""):
     from django.core.cache import cache
-    customer = _find_customer(project, data.get("user_id"))
+    customer = _reset_target(project, data)
     new, code = str(data.get("new_password") or ""), str(data.get("reset_code") or "").strip()
     if len(new) < 8:
         raise IntegrationError("VALIDATION_ERROR", "The new password must be at least 8 characters.", 422, {"fields": {"new_password": ["At least 8 characters."]}})
-    entry = cache.get(f"int:pwreset:{customer.pk}") if customer else None
-    if not entry or entry["n"] >= 5 or not hmac.compare_digest(entry["h"], hashlib.sha256(code.encode()).hexdigest()):
+    key = f"int:pwreset:{customer.pk}" if customer else ""
+    entry = cache.get(key) if key else None
+    if not entry or entry["n"] >= RESET_MAX_ATTEMPTS or not hmac.compare_digest(entry["h"], hashlib.sha256(code.encode()).hexdigest()):
         if entry:
             entry["n"] += 1
-            cache.set(f"int:pwreset:{customer.pk}", entry, RESET_MINUTES * 60)
+            cache.set(key, entry, RESET_MINUTES * 60)
         audit(project, "auth.reset_failed", str(data.get("user_id") or ""), ok=False, ip=ip)
         raise IntegrationError("RESET_CODE_INVALID", "The reset code is invalid or expired.", 400)
-    cache.delete(f"int:pwreset:{customer.pk}")
+    cache.delete(key)
     customer.password_hash, customer.must_change_password = make_password(new), False
     customer.failed_logins, customer.locked_until = 0, None
     customer.save(update_fields=["password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
@@ -1141,6 +1167,23 @@ def is_permanently_deleted(customer):
     return str(customer.external_customer_id).startswith(TOMBSTONE)
 
 
+def has_business_history(customer):
+    """Protected history = the project reported transactions/reports for the customer, or a paid licence term was granted.
+    Being in the registration list / customer count, a trial, or app-usage events alone is NOT history."""
+    lic = getattr(customer, "license", None)
+    paid = bool(lic and lic.renewals.exclude(license_type=IntegrationLicense.TRIAL).exists())
+    return bool(customer.has_business_history or paid)
+
+
+def reconcile_mappings(project, external_ids):
+    """For a project to drop obsolete mappings: state of each external customer id as Nexus knows it."""
+    out = {}
+    for ext in [str(x).strip() for x in (external_ids or [])][:500]:
+        c = IntegrationCustomer.objects.filter(project=project).filter(Q(external_customer_id=ext) | Q(external_customer_id__endswith=f"~{ext}")).order_by("-id").first()
+        out[ext] = "UNKNOWN" if not c else "PURGED" if is_permanently_deleted(c) else "DELETED" if c.deleted_at else "ACTIVE"
+    return {"results": out, "obsolete": [k for k, v in out.items() if v in ("PURGED", "UNKNOWN")]}
+
+
 def permanent_delete_customer(customer, actor=""):
     """Explicit, Superadmin-only purge of a SOFT-deleted customer. The row, licence and audit trail stay as an anonymous tombstone, but every
     identifier that could block a fresh registration (external customer id, Tally serial / User ID, email, replayable idempotency records) is freed.
@@ -1149,6 +1192,8 @@ def permanent_delete_customer(customer, actor=""):
         raise IntegrationError("NOT_SOFT_DELETED", "Soft delete the customer first; only a deleted customer can be permanently deleted.", 409)
     if is_permanently_deleted(customer):
         raise IntegrationError("ALREADY_PURGED", "This customer was already permanently deleted.", 409)
+    if has_business_history(customer):
+        raise IntegrationError("HISTORY_PROTECTED", "This customer has report / transaction history and cannot be permanently deleted. Inactivate the customer instead.", 409)
     original = f"external_id={customer.external_customer_id} serial={customer.serial_number} user_id={customer.user_id} email={customer.email}"
     pk = customer.pk
     with transaction.atomic():

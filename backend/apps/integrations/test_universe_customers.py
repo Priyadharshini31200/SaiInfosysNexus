@@ -267,6 +267,7 @@ class OverallDashboardCards(CustomerCentric):
         self.assertEqual(self.staff.get(ADM + "universe/cards/").data["cards"], [])  # disabled: card disappears
 
 
+@override_settings(LEGACY_DISABLED_PRODUCT_CODES=[])  # these cover the (reversibly disabled) legacy bridge, so re-enable it for the test
 class ConsolidatedExpiryAndNotifications(CustomerCentric):
     def make_expiring(self, days=3):
         out = self.approve(self.reg().pk, trial_days=5).data["result"]
@@ -508,7 +509,7 @@ class LegacyConsolidatedView(CustomerCentric):
                     activated_at=now, expires_at=now + timedelta(days=100))
         return ProjectCustomer.objects.create(**{**base, **kw})
 
-    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"})
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_legacy_rows_are_labelled_read_only_and_unchanged(self):
         from apps.registrations.models import ProjectCustomer
         old = self._legacy()
@@ -523,7 +524,7 @@ class LegacyConsolidatedView(CustomerCentric):
         self.assertEqual(list(ProjectCustomer.objects.values()), before)  # no legacy record modified
         self.assertFalse(IntegrationCustomer.objects.filter(email=old.email).exists())  # no duplicate account created
 
-    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"})
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_legacy_customer_already_present_as_universal_is_not_repeated(self):
         self.approve(self.reg().pk)
         c = IntegrationCustomer.objects.get(project=self.project)
@@ -546,7 +547,7 @@ class TallyslRealCustomersView(CustomerCentric):
         TallyLicense.objects.create(customer=c, license_type=lic, status=status, expires_at=expires, activated_at=timezone.now())
         return c
 
-    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"})
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_existing_customers_listed_once_per_serial_even_with_shared_email_and_repeated_reads(self):
         from apps.tallysl.models import TallyCustomer, TallyLicense
         exp = timezone.now() + timedelta(days=200)
@@ -560,7 +561,7 @@ class TallyslRealCustomersView(CustomerCentric):
         self.assertEqual((a["license_type"], a["status"], a["expires_at"], a["read_only"]), ("Yearly", "Active", exp, True))
         self.assertEqual((list(TallyCustomer.objects.values()), list(TallyLicense.objects.values())), before)   # licences/dates untouched, no new trial
 
-    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"})
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_expired_and_unmapped(self):
         self._tally("333333333", expires=timezone.now() - timedelta(days=1))
         self.assertEqual([r["status"] for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], ["Expired"])
@@ -568,6 +569,7 @@ class TallyslRealCustomersView(CustomerCentric):
             self.assertEqual([r for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], [])
 
 
+@override_settings(LEGACY_DISABLED_PRODUCT_CODES=[])  # these cover the (reversibly disabled) legacy bridge, so re-enable it for the test
 class TallyslMigration(CustomerCentric):
     def _t(self, serial, email, expires, lic="LICENSED", status="ACTIVE"):
         from apps.tallysl.models import TallyCustomer, TallyLicense, TallyProduct

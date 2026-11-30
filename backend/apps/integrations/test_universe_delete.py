@@ -39,8 +39,8 @@ class ForgotReset(Lifecycle):
         self.assertEqual(len(mail.outbox), 0)
         self.assertEqual(self.v1("auth/forgot-password", {"user_id": uid, "email": c.email}).status_code, 200)
         import re
-        code = re.search(r"code is (\d{9})", mail.outbox[-1].body).group(1)
-        self.assertEqual(self.v1("auth/reset-password", {"user_id": uid, "reset_code": "000000000", "new_password": "Another#99"}).status_code, 400)
+        code = re.search(r"code is (\d{6})", mail.outbox[-1].body).group(1)
+        self.assertEqual(self.v1("auth/reset-password", {"user_id": uid, "reset_code": "000000", "new_password": "Another#99"}).status_code, 400)
         self.assertEqual(self.v1("auth/reset-password", {"user_id": uid, "reset_code": code, "new_password": "Another#99"}).status_code, 200)
         self.assertEqual(self.v1("auth/verify", {"user_id": uid, "password": "Another#99"}).status_code, 200)
         self.assertEqual(self.v1("auth/reset-password", {"user_id": uid, "reset_code": code, "new_password": "Third#999"}).status_code, 400)
@@ -136,3 +136,50 @@ class PermanentDeleteAndReRegister(Lifecycle):
         self.assertEqual(IntegrationCustomer.objects.filter(project=self.project, deleted_at__isnull=True).count(), 1)
         self.assertEqual(len(mail.outbox), 1)
         self.assertTrue(IntegrationAudit.objects.filter(project=self.project, action="customer.permanently_deleted", detail__contains="900000001").exists())
+
+
+class OtpAndHistory(Lifecycle):
+    code = "PMO"
+
+    def test_forgot_by_email_only_limits_and_ambiguity(self):
+        import re
+        from django.core import mail
+        from django.core.cache import cache
+        uid, pw, out = self.ready()
+        c = IntegrationCustomer.objects.get(user_id=uid)
+        mail.outbox.clear()
+        r = self.v1("auth/forgot-password", {"email": c.email})  # email alone identifies a unique account
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["data"]["code_length"], 6)
+        code = re.search(r"code is (\d{6})", mail.outbox[-1].body).group(1)
+        self.assertNotIn(code, str(r.data))  # never returned by the API
+        self.assertEqual(self.v1("auth/reset-password", {"email": c.email, "reset_code": code, "new_password": "Fresh#1234"}).status_code, 200)
+        self.assertEqual(self.v1("auth/verify", {"user_id": uid, "password": "Fresh#1234"}).status_code, 200)
+        cache.clear()
+        mail.outbox.clear()
+        for _ in range(3):
+            self.assertEqual(self.v1("auth/forgot-password", {"user_id": uid}).status_code, 200)
+        self.assertEqual(self.v1("auth/forgot-password", {"user_id": uid}).status_code, 429)  # resend limit
+        # an email shared by two accounts needs the User ID
+        IntegrationCustomer.objects.filter(pk=c.pk).update(email=c.email)
+        from . import services as s
+        self.assertIsNone(s._reset_target(c.project, {}))
+
+    def test_history_protects_permanent_delete_and_reconcile(self):
+        uid, pw, out = self.ready()
+        c = IntegrationCustomer.objects.get(user_id=uid)
+        base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
+        c.has_business_history = True
+        c.save()
+        self.assertEqual(self.staff.delete(base).status_code, 204)  # soft delete is always allowed
+        r = self.staff.post(base + "permanent-delete/", {"confirm": uid}, format="json")
+        self.assertEqual(r.status_code, 409)
+        c.refresh_from_db()
+        self.assertFalse(c.external_customer_id.startswith("~del"))  # still intact
+        c.has_business_history = False
+        c.save()
+        ext = c.external_customer_id
+        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": uid}, format="json").status_code, 200)
+        r = self.v1("customers/reconcile", {"external_customer_ids": [ext, "nope"]})
+        self.assertEqual(r.data["data"]["results"][ext], "PURGED")
+        self.assertIn("nope", r.data["data"]["obsolete"])
