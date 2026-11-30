@@ -36,8 +36,14 @@ def api_base(request):
     if getattr(settings, "NEXUS_PUBLIC_API_BASE", ""):  # explicit override, e.g. https://host/nexus/api
         return settings.NEXUS_PUBLIC_API_BASE.rstrip("/")
     prefix = request.META.get("HTTP_X_FORWARDED_PREFIX", "").rstrip("/")
+    host = request.get_host()
+    if not prefix and (host.split(":")[0].lower() not in ("localhost", "127.0.0.1", "::1", "0.0.0.0")):
+        # Deployed behind the shared-domain proxy that strips /nexus: fall back to the configured deployment base path so the
+        # documented URL always carries it (never doubled: only added when the proxy did not already forward it).
+        prefix = "/" + str(getattr(settings, "NEXUS_FRONTEND_BASE_PATH", "/nexus") or "").strip("/")
+        prefix = "" if prefix == "/" else prefix
     scheme = "https" if request.is_secure() or request.META.get("HTTP_X_FORWARDED_PROTO") == "https" else request.scheme
-    return f"{scheme}://{request.get_host()}{prefix}/api"
+    return f"{scheme}://{host}{prefix}/api"
 
 
 def project_json(p, request=None):
@@ -376,16 +382,27 @@ class SendDocsView(AdminView):
                   f"   POST {base_api}customers/register",
                   "   Headers: X-Client-Id: <Client ID> | X-Client-Secret: <API Secret> | Content-Type: application/json",
                   "   Body:", "   " + json.dumps({"project_code": project.code, "external_customer_id": "YOUR_CUSTOMER_ID", "customer_name": "Customer Name",
-                                                   "email": "customer@example.com", "contact_number": "9876543210"}),
-                  "   Response: HTTP 202  {\"ok\": true, \"data\": {\"status\": \"PENDING_REVIEW\", \"license_issued\": false}}", "",
-                  "2. Nexus administrator reviews the customer and clicks Save & Allow. Nexus then issues the licence and emails the",
-                  "   customer their User ID and temporary password. Your application does not create passwords.", "",
-                  "3. Customer login and device authorization (from your backend)",
+                                                   "email": "customer@example.com", "contact_number": "9876543210",
+                                                   "tally": {"serial": "756123456", "edition": "Gold", "license_admin": "Administrator", "tss_active": True,
+                                                             "tss_expiry": "2027-03-31", "gstin": "33ABCDE1234F1Z5", "company_name": "Company Name"}}),
+                  "   Tally details are verified by Nexus. If valid: HTTP 201 REGISTERED - Nexus creates the customer, starts an automatic",
+                  "   3-day trial and emails the User ID and temporary password immediately (no manual approval).",
+                  "   If missing/invalid: HTTP 202 PENDING_TALLY_VERIFICATION (license_issued false). Resend with corrected details via",
+                  f"   POST {base_api}tally/submit  {{project_code, external_customer_id, tally}}  - the trial starts when verification succeeds.",
+                  "   Your application never creates passwords.", "",
+                  "2. Customer login and device authorization (from your backend)",
                   f"   POST {base_api}devices/authorize  with user_id, password, device_id, device_name",
                   "   - first device: authorised, returns a session_token",
                   "   - another device: HTTP 409 TRANSFER_CONFIRMATION_REQUIRED -> show OK / Cancel, then call again with confirm_transfer true / false",
-                  f"   POST {base_api}sessions/introspect  with session_token before protected operations (expired / revoked -> deny)", "",
-                  "The complete API reference is available from the API Delivery page (Download Guide).", "", "Regards,", "Sai Infosys Nexus"]
+                  f"   POST {base_api}sessions/introspect  with session_token before protected operations (expired / revoked -> deny)",
+                  f"   POST {base_api}sessions/logout, POST {base_api}auth/verify, POST {base_api}licenses/validate", "",
+                  "3. Password recovery and activation",
+                  f"   POST {base_api}auth/forgot-password -> POST {base_api}auth/reset-password (6-digit emailed code)",
+                  f"   POST {base_api}activation/request -> POST {base_api}activation/verify -> POST {base_api}devices/transfer/confirm", "",
+                  "4. Maintenance and usage",
+                  f"   POST {base_api}customers/update, POST {base_api}customers/reconcile, POST {base_api}customers/import, POST {base_api}usage/events", "",
+                  "Every endpoint above is relative to the Nexus API Base URL. The complete reference with all fields, responses and error",
+                  "codes is available from the API Delivery page (Download Guide / OpenAPI).", "", "Regards,", "Sai Infosys Nexus"]
         text = "\n".join(lines)
         status = mailer.deliver(f"Nexus API integration - {project.name} ({project.code}){' [LOCAL]' if local else ''}", text, to, kind="int_docs", project=project.code,
                                 event_id=f"int-docs-{project.pk}-{secrets.token_hex(3)}")
