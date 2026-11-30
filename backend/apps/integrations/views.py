@@ -87,7 +87,9 @@ class RegisterView(V1View):
                 raise
             # Automatic 3-day Trial only for a NEW push registration, or one whose Tally verification has just completed. A registration an admin
             # already holds / queued (sync, manual) is never auto-approved by a repeated push.
-            if reg.status == universe.Reg.PENDING_REVIEW and (created or prior == universe.Reg.PENDING_TALLY):
+            # A registration the project itself pushed is never left "waiting for approval": when it is verified (or Tally-free) it gets the automatic Trial,
+            # including a repeat push of a still-pending one. Only HELD / REJECTED (an admin decision) and sync/manual queue entries stay with the admin.
+            if reg.status == universe.Reg.PENDING_REVIEW and (created or prior == universe.Reg.PENDING_TALLY or reg.source == "PUSH"):
                 return universe.auto_trial_response(reg)
             return universe.ingest_response(reg)
         if project.tally_serial_required:  # Tally-integrated project: Tally verification first (isolated service)

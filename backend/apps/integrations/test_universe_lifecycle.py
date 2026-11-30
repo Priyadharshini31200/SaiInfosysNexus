@@ -289,10 +289,9 @@ class TallyLifecycle(Lifecycle):
         self.assertEqual((r.status_code, r.data["data"]["status"], r.data["data"]["license_type"], r.data["data"]["license_state"]), (201, "REGISTERED", "TRIAL", "ACTIVE"))
         self.assertEqual(len(mail.outbox), 1)  # credentials once, only after verification
         out_user = r.data["data"]["user_id"]
-        self.assertRegex(out_user, r"^9\d{8}$")  # 9-digit Nexus User ID ...
+        self.assertEqual(out_user, "756123456")  # User ID = the verified Tally serial ...
         c = IntegrationCustomer.objects.get()
-        self.assertEqual(c.serial_number, "756123456")  # ... and the verified Tally serial is preserved separately
-        self.assertNotEqual(c.user_id, c.serial_number)
+        self.assertEqual((c.serial_number, c.user_id), ("756123456", "756123456"))  # ... serial and User ID are one value
         info = IntegrationTallyInfo.objects.get(customer=c)
         self.assertEqual((info.edition, info.license_admin, info.virtual_user_limit), ("Gold", "Ravi", 5))
         self.assertEqual(round((c.license.expires_at - c.license.starts_at).total_seconds() / 86400), 3)
@@ -309,7 +308,7 @@ class TallyLifecycle(Lifecycle):
         r = self.v1("tally/submit", {"external_customer_id": "T1", "tally": GOOD_TALLY})
         self.assertEqual(r.data["data"]["status"], "PENDING_REVIEW")  # admin review preserved for non-push registrations
         out = self.approve(reg.pk, license_type="ONE_YEAR", years=1).data["result"]
-        self.assertRegex(out["user_id"], r"^9\d{8}$")
+        self.assertEqual(out["user_id"], "756123456")
         self.assertEqual(IntegrationCustomer.objects.get().serial_number, "756123456")
 
     def test_retry_verification_through_the_configured_tally_api(self):

@@ -352,8 +352,7 @@ class TallyPopup(Lifecycle):
         self.assertEqual(d["account"]["user_id"], "Assigned on approval")  # the Nexus User ID is separate from the Tally serial
         out = self.staff.post(f"{base}registration/{reg.pk}/approve/", {"license_type": "ONE_YEAR", "years": 1}, format="json").data
         rec = out["record"]
-        self.assertRegex(rec["account"]["user_id"], r"^9\d{8}$")  # new rule: 9-digit Nexus User ID; the Tally serial is kept separately
-        self.assertNotEqual(rec["account"]["user_id"], "756123456")
+        self.assertEqual(rec["account"]["user_id"], "756123456")  # User ID = the verified Tally serial
         self.assertEqual((rec["tally"]["edition"], rec["tally"]["license_admin"], rec["tally"]["verified"]), ("Gold", "Ravi", True))
         self.assertEqual(IntegrationCustomer.objects.get(pk=out["result"]["customer_id"]).serial_number, "756123456")
         self.assertIsNotNone(rec["tally"]["verified_at"])

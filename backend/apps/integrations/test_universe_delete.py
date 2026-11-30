@@ -152,6 +152,50 @@ class StaleSoftDeleted(Lifecycle):
         self.assertEqual(ctx.exception.code, "CUSTOMER_DELETED")
 
 
+class OrphanRegistration(Lifecycle):
+    code = "PMQ"
+
+    def test_orphaned_approved_registration_does_not_block_fresh_register(self):
+        from . import services as s
+        from .models import IntegrationRegistration as Reg
+        REG = {"external_customer_id": "GSTR-776776311", "customer_name": "Gee", "email": "gee@example.com", "contact_number": "9876543210"}
+        _, first = s.register_customer(self.project, REG, serial_override="776776311", send_email=False)
+        IntegrationCustomer.objects.filter(pk=first["customer_id"]).delete()  # customer gone, mapping left behind
+        Reg.objects.create(project=self.project, external_customer_id=REG["external_customer_id"], name="Gee", email=REG["email"], status=Reg.APPROVED)
+        status, again = s.register_customer(self.project, REG, serial_override="776776311")
+        self.assertEqual((status, again["user_id"], again["license_type"]), (201, "776776311", "TRIAL"))
+        self.assertFalse(Reg.objects.filter(project=self.project, external_customer_id=REG["external_customer_id"], status=Reg.APPROVED).exists())
+        # a live customer's approved registration is never touched
+        with self.assertRaises(s.IntegrationError) as ctx:
+            s.register_customer(self.project, REG, serial_override="776776311", send_email=False)
+        self.assertEqual(ctx.exception.code, "CUSTOMER_ALREADY_REGISTERED")
+
+    def test_orphan_in_push_ingest_path(self):
+        from . import universe
+        from .models import IntegrationRegistration as Reg
+        Reg.objects.create(project=self.project, external_customer_id="ORPH-1", name="O", email="o@example.com", status=Reg.APPROVED)
+        reg, created = universe.ingest(self.project, {"project_code": self.project.code, "external_customer_id": "ORPH-1", "customer_name": "Orphan", "email": "o@example.com", "contact_number": "9876543210"}, {}, actor="push")
+        self.assertTrue(created)
+        self.assertNotEqual(reg.status, Reg.APPROVED)
+
+
+class StuckPushRegistration(Lifecycle):
+    code = "PMW"
+
+    def test_repeat_push_of_a_pending_push_registration_gets_the_trial_and_user_id_is_serial(self):
+        from django.core import mail
+        from . import universe
+        from .models import IntegrationRegistration as Reg
+        rec = {"project_code": self.project.code, "external_customer_id": "STK-1", "customer_name": "Stuck One", "email": "stk@example.com", "contact_number": "9876543210"}
+        Reg.objects.create(project=self.project, external_customer_id="STK-1", name="Stuck One", email="stk@example.com", contact_number="9876543210", source="PUSH", status=Reg.PENDING_REVIEW)
+        mail.outbox.clear()
+        r = self.v1("customers/register", rec)
+        self.assertEqual((r.status_code, r.data["data"]["status"], r.data["data"]["license_type"]), (201, "REGISTERED", "TRIAL"))
+        self.assertRegex(r.data["data"]["user_id"], r"^9\d{8}$")
+        self.assertEqual(r.data["data"]["user_id"], r.data["data"]["serial_number"])
+        self.assertEqual(len(mail.outbox), 1)
+
+
 class OtpAndHistory(Lifecycle):
     code = "PMO"
 

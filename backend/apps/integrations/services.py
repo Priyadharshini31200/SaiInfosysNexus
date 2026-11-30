@@ -1223,9 +1223,29 @@ def permanent_delete_customer(customer, actor=""):
     return customer
 
 
+def reconcile_orphan_registrations(project, external_id):
+    """An APPROVED registration whose customer no longer exists (removed outside the normal delete) blocks a fresh registration forever.
+    With no customer row and no protected history behind it (no surviving customer or tombstone flagged with history), the stale mapping is dropped."""
+    from .models import IntegrationRegistration as Reg
+    if not external_id:
+        return 0
+    if IntegrationCustomer.objects.filter(project=project, external_customer_id=external_id).exists():
+        return 0
+    if IntegrationCustomer.objects.filter(project=project, external_customer_id__endswith=f"~{external_id}", has_business_history=True).exists():
+        raise IntegrationError("CUSTOMER_DELETED", "This customer has report / transaction history; ask a Nexus administrator to review the existing registration.", 409)
+    with transaction.atomic():
+        orphans = Reg.objects.filter(project=project, external_customer_id=external_id, status=Reg.APPROVED)
+        orphans = [r for r in orphans if r.customer_id is None or not IntegrationCustomer.objects.filter(pk=r.customer_id).exists()]
+        for r in orphans:
+            audit(project, "registration.orphan_reconciled", external_id, actor="auto-reconcile", detail=f"registration {r.pk} had no customer")
+            r.delete()
+    return len(orphans)
+
+
 def purge_stale_deleted(project, external_id="", serial="", email=""):
     """A customer removed earlier (soft delete, before direct delete existed) that has no protected history is purged now, so a fresh registration with the
     same external id / Tally serial / email just works with no manual cleanup. One WITH history stays protected (CUSTOMER_DELETED, 409)."""
+    reconcile_orphan_registrations(project, external_id)
     q = Q(pk__in=[])
     if external_id:
         q |= Q(external_customer_id=external_id)
