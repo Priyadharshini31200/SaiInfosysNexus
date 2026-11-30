@@ -54,7 +54,8 @@ class Restore(Lifecycle):
         uid, pw, out = self.ready()
         c = IntegrationCustomer.objects.get(user_id=uid)
         base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
-        self.staff.delete(base)
+        from . import services as s
+        s.delete_customer(c)  # a row soft-deleted before direct delete existed
         exp = c.license.expires_at
         lst = self.staff.get(f"{ADM}projects/{self.code}/universe-customers/?status=Deleted").data["results"]
         self.assertEqual([r["id"] for r in lst], [c.pk])
@@ -110,20 +111,12 @@ class PermanentDeleteAndReRegister(Lifecycle):
         with self.assertRaises(s.IntegrationError) as ctx:
             s.register_customer(self.project, self.REG, serial_override="900000001", send_email=False)
         self.assertEqual(ctx.exception.code, "CUSTOMER_ALREADY_REGISTERED")
-        # permanent delete needs a prior soft delete
+        # permanent-delete endpoint only applies to an already soft-deleted customer
         self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, 404)
+        # Delete with no protected history removes the customer outright and frees serial / email / external id
         self.assertEqual(self.staff.delete(base).status_code, 204)
-        # soft delete alone still blocks re-registration (no silent trial reset)
-        with self.assertRaises(s.IntegrationError) as ctx:
-            s.register_customer(self.project, self.REG, serial_override="900000001", send_email=False)
-        self.assertEqual(ctx.exception.code, "CUSTOMER_DELETED")
-        # non-superadmin cannot purge; wrong confirmation is refused
-        other, _ = ensure_account("uadmin", Role.ADMIN, "pw")
-        adm = APIClient()
-        adm.force_authenticate(other)
-        self.assertIn(adm.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, (403, 404))
-        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": "nope"}, format="json").status_code, 400)
-        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, 200)
+        c.refresh_from_db()
+        self.assertTrue(c.external_customer_id.startswith("~del"))
         self.assertEqual(self.staff.post(base + "restore/").status_code, 409)  # a purged customer cannot be restored
         listed = self.staff.get(f"{ADM}projects/{self.code}/universe-customers/?status=Deleted").data["results"]
         self.assertEqual(listed, [])
@@ -136,6 +129,27 @@ class PermanentDeleteAndReRegister(Lifecycle):
         self.assertEqual(IntegrationCustomer.objects.filter(project=self.project, deleted_at__isnull=True).count(), 1)
         self.assertEqual(len(mail.outbox), 1)
         self.assertTrue(IntegrationAudit.objects.filter(project=self.project, action="customer.permanently_deleted", detail__contains="900000001").exists())
+
+
+class StaleSoftDeleted(Lifecycle):
+    code = "PMS"
+
+    def test_old_soft_deleted_without_history_is_purged_on_fresh_register_but_history_is_kept(self):
+        from . import services as s
+        REG = {"external_customer_id": "EXT-S", "customer_name": "Sam", "email": "sam@example.com", "contact_number": "9876543210"}
+        _, first = s.register_customer(self.project, REG, serial_override="776776311", send_email=False)
+        old = IntegrationCustomer.objects.get(pk=first["customer_id"])
+        s.delete_customer(old)  # legacy soft delete: identifiers still held
+        status, again = s.register_customer(self.project, REG, serial_override="776776311")  # no manual cleanup
+        self.assertEqual((status, again["user_id"], again["license_type"]), (201, "776776311", "TRIAL"))
+        self.assertNotEqual(again["customer_id"], old.pk)
+        new = IntegrationCustomer.objects.get(pk=again["customer_id"])
+        new.has_business_history = True
+        new.save()
+        s.delete_customer(new)
+        with self.assertRaises(s.IntegrationError) as ctx:
+            s.register_customer(self.project, REG, serial_override="776776311", send_email=False)
+        self.assertEqual(ctx.exception.code, "CUSTOMER_DELETED")
 
 
 class OtpAndHistory(Lifecycle):
@@ -171,15 +185,17 @@ class OtpAndHistory(Lifecycle):
         base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
         c.has_business_history = True
         c.save()
-        self.assertEqual(self.staff.delete(base).status_code, 204)  # soft delete is always allowed
-        r = self.staff.post(base + "permanent-delete/", {"confirm": uid}, format="json")
-        self.assertEqual(r.status_code, 409)
+        r = self.staff.delete(base)  # protected history: delete refused, inactivate only
+        self.assertEqual((r.status_code, r.data.get("error", r.data).get("code") if isinstance(r.data, dict) else None), (409, "HISTORY_PROTECTED"))
         c.refresh_from_db()
         self.assertFalse(c.external_customer_id.startswith("~del"))  # still intact
+        self.assertIsNone(c.deleted_at)
+        self.assertEqual(self.staff.post(base + "inactivate/", {}, format="json").status_code, 200)
+        self.assertEqual(self.staff.post(base + "reactivate/", {}, format="json").status_code, 200)
         c.has_business_history = False
         c.save()
         ext = c.external_customer_id
-        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": uid}, format="json").status_code, 200)
+        self.assertEqual(self.staff.delete(base).status_code, 204)
         r = self.v1("customers/reconcile", {"external_customer_ids": [ext, "nope"]})
         self.assertEqual(r.data["data"]["results"][ext], "PURGED")
         self.assertIn("nope", r.data["data"]["obsolete"])
