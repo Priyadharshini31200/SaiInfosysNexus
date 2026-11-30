@@ -1134,11 +1134,51 @@ def delete_customer(customer, actor=""):
     return customer
 
 
+TOMBSTONE = "~del"
+
+
+def is_permanently_deleted(customer):
+    return str(customer.external_customer_id).startswith(TOMBSTONE)
+
+
+def permanent_delete_customer(customer, actor=""):
+    """Explicit, Superadmin-only purge of a SOFT-deleted customer. The row, licence and audit trail stay as an anonymous tombstone, but every
+    identifier that could block a fresh registration (external customer id, Tally serial / User ID, email, replayable idempotency records) is freed.
+    The original identifiers are written to the audit trail. A soft-deleted customer is never purged silently, so repeated delete + register cannot reset a trial."""
+    if not customer.deleted_at:
+        raise IntegrationError("NOT_SOFT_DELETED", "Soft delete the customer first; only a deleted customer can be permanently deleted.", 409)
+    if is_permanently_deleted(customer):
+        raise IntegrationError("ALREADY_PURGED", "This customer was already permanently deleted.", 409)
+    original = f"external_id={customer.external_customer_id} serial={customer.serial_number} user_id={customer.user_id} email={customer.email}"
+    pk = customer.pk
+    with transaction.atomic():
+        lic = getattr(customer, "license", None)
+        if lic:
+            _revoke_all(lic, "customer_purged")
+            lic.activation_keys.all().update(expires_at=timezone.now(), transfer_hash="", pending_expires_at=None)
+            lic.status = IntegrationLicense.CANCELLED
+            lic.save(update_fields=["status"])
+        IntegrationTallyInfo.objects.filter(customer=customer).delete()
+        for rec in IntegrationIdempotency.objects.filter(project=customer.project, endpoint="register"):  # a stale replay would return the purged registration
+            if f'"customer_id": {pk},' in rec.response or f'"customer_id": {pk}}}' in rec.response:
+                rec.delete()
+        customer.external_customer_id = f"{TOMBSTONE}{pk}~{customer.external_customer_id}"[:100]
+        customer.serial_number = customer.user_id = f"X{pk}"[:20]
+        customer.email = f"purged-{pk}@purged.invalid"
+        customer.active = False
+        customer.password_hash = make_password(secrets.token_urlsafe(24))
+        customer.save(update_fields=["external_customer_id", "serial_number", "user_id", "email", "active", "password_hash", "updated_at"])
+    audit(customer.project, "customer.permanently_deleted", f"X{pk}", actor=actor, detail=original)
+    return customer
+
+
 def restore_customer(customer, actor=""):
     """Undo a soft delete. Same record / User ID. Stays INACTIVE and the licence stays CANCELLED with its expiry untouched: the admin must review and
     reactivate / re-license explicitly. Returns the NEW temporary password (hash stored; old sessions stay revoked)."""
     if not customer.deleted_at:
         raise IntegrationError("INVALID_STATE", "This customer is not deleted.", 409)
+    if is_permanently_deleted(customer):
+        raise IntegrationError("PURGED", "This customer was permanently deleted and cannot be restored.", 409)
     from . import universe
     pw = universe.temp_password()
     with transaction.atomic():

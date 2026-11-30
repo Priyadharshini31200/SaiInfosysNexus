@@ -268,7 +268,7 @@ class UniverseCustomerListView(ProductView):
             r.setdefault("last_sync_at", p.last_sync_at)
         if q.get("status") == "Deleted":  # soft-deleted customers (restorable); never mixed into the normal list
             dl = []
-            for c in IntegrationCustomer.objects.select_related("license").filter(project=p, deleted_at__isnull=False):
+            for c in IntegrationCustomer.objects.select_related("license").filter(project=p, deleted_at__isnull=False).exclude(external_customer_id__startswith=s.TOMBSTONE):
                 lic = getattr(c, "license", None)
                 dl.append({"kind": "deleted", "id": c.pk, "name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "project": p.name,
                            "user_id": c.user_id, "license_type": TYPE_LABEL.get(lic.license_type, lic.license_type) if lic else "", "expires_at": lic.expires_at if lic else None,
@@ -535,7 +535,7 @@ UniverseCustomerView.delete = _delete_customer
 
 class UniverseCustomerActionView(UniverseCustomerView):
     NEEDS = {"approve": "approve", "hold": "approve", "reject": "approve", "retry-tally": "approve", "extend-trial": "extend_trial", "renew": "renew", "set-license": "edit",
-             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "restore-license": "inactivate", "reset-password": "edit", "resend-setup": "edit"}
+             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "permanent-delete": "delete", "restore-license": "inactivate", "reset-password": "edit", "resend-setup": "edit"}
     REG_ACTIONS = ("approve", "hold", "reject", "retry-tally")
 
     def required(self, request, code):
@@ -543,6 +543,17 @@ class UniverseCustomerActionView(UniverseCustomerView):
         return [(code, need)] if need else None
 
     def post(self, request, code, kind, pk, action):
+        if action == "permanent-delete":
+            if get_role(request.user) != Role.SUPERADMIN:
+                raise PermissionDenied("Only a Superadmin can permanently delete a customer.")
+            p = self.project(code)
+            c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=False).first()
+            if not c:
+                raise NotFound("Unknown deleted customer.")
+            if request.data.get("confirm") != c.user_id:
+                raise ValidationError({"confirm": ["Type the customer's User ID to confirm permanent deletion."]})
+            s.permanent_delete_customer(c, actor=self.actor())
+            return Response({"result": {"permanently_deleted": True}})
         if action == "restore":
             p = self.project(code)
             c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=False).first()  # project-scoped

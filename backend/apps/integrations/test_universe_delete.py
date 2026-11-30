@@ -1,4 +1,5 @@
 from .test_universe_lifecycle import ADM, Lifecycle
+from .models import IntegrationAudit
 from .models import IntegrationCustomer, IntegrationSession
 
 
@@ -88,3 +89,50 @@ class RestoreLicense(Lifecycle):
         self.assertFalse(d["must_change_password"])
         self.staff.post(base + "expire/")
         self.assertEqual(self.staff.post(base + "restore-license/").status_code, 409)
+
+
+class PermanentDeleteAndReRegister(Lifecycle):
+    code = "PMX"
+
+    REG = {"external_customer_id": "EXT-1", "customer_name": "Zed", "email": "zed@example.com", "contact_number": "9876543210"}
+
+    def test_register_delete_register_again(self):
+        from django.core import mail
+        from rest_framework.test import APIClient
+        from apps.accounts.constants import Role
+        from apps.accounts.services import ensure_account
+        from . import services as s
+        status, first = s.register_customer(self.project, self.REG, serial_override="900000001", send_email=False)
+        self.assertEqual(status, 201)
+        c = IntegrationCustomer.objects.get(pk=first["customer_id"])
+        base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
+        # active customer cannot register twice
+        with self.assertRaises(s.IntegrationError) as ctx:
+            s.register_customer(self.project, self.REG, serial_override="900000001", send_email=False)
+        self.assertEqual(ctx.exception.code, "CUSTOMER_ALREADY_REGISTERED")
+        # permanent delete needs a prior soft delete
+        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, 404)
+        self.assertEqual(self.staff.delete(base).status_code, 204)
+        # soft delete alone still blocks re-registration (no silent trial reset)
+        with self.assertRaises(s.IntegrationError) as ctx:
+            s.register_customer(self.project, self.REG, serial_override="900000001", send_email=False)
+        self.assertEqual(ctx.exception.code, "CUSTOMER_DELETED")
+        # non-superadmin cannot purge; wrong confirmation is refused
+        other, _ = ensure_account("uadmin", Role.ADMIN, "pw")
+        adm = APIClient()
+        adm.force_authenticate(other)
+        self.assertIn(adm.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, (403, 404))
+        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": "nope"}, format="json").status_code, 400)
+        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, 200)
+        self.assertEqual(self.staff.post(base + "restore/").status_code, 409)  # a purged customer cannot be restored
+        listed = self.staff.get(f"{ADM}projects/{self.code}/universe-customers/?status=Deleted").data["results"]
+        self.assertEqual(listed, [])
+        # fresh registration, same external id / Tally serial / email, no manual cleanup
+        mail.outbox.clear()
+        status, again = s.register_customer(self.project, self.REG, serial_override="900000001")
+        self.assertEqual(status, 201)
+        self.assertNotEqual(again["customer_id"], c.pk)
+        self.assertEqual((again["user_id"], again["license_type"]), ("900000001", "TRIAL"))
+        self.assertEqual(IntegrationCustomer.objects.filter(project=self.project, deleted_at__isnull=True).count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertTrue(IntegrationAudit.objects.filter(project=self.project, action="customer.permanently_deleted", detail__contains="900000001").exists())
