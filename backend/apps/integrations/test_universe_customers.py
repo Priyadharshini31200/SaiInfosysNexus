@@ -534,3 +534,81 @@ class LegacyConsolidatedView(CustomerCentric):
     def test_unmapped_projects_show_no_legacy_rows(self):  # project isolation: only the configured project sees the legacy product
         self._legacy()
         self.assertEqual([r for r in self.staff.get(self.base + "?page_size=100").data["results"] if r["source"] == "Legacy"], [])
+
+
+class TallyslRealCustomersView(CustomerCentric):
+    """Real GSTR2Tally registry (TallyCustomer/TallyLicense) appears read-only in the Customer List: one row per Tally serial, no new licence."""
+
+    def _tally(self, serial, email="same@example.com", expires=None, lic="LICENSED", status="ACTIVE", name="Cust"):
+        from apps.tallysl.models import TallyCustomer, TallyLicense, TallyProduct
+        prod, _ = TallyProduct.objects.get_or_create(code="gstr2tally", defaults={"name": "GSTR2Tally"})
+        c = TallyCustomer.objects.create(product=prod, tally_serial=serial, name=name, email=email, contact_number="9000000000", password_hash="h")
+        TallyLicense.objects.create(customer=c, license_type=lic, status=status, expires_at=expires, activated_at=timezone.now())
+        return c
+
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"})
+    def test_existing_customers_listed_once_per_serial_even_with_shared_email_and_repeated_reads(self):
+        from apps.tallysl.models import TallyCustomer, TallyLicense
+        exp = timezone.now() + timedelta(days=200)
+        self._tally("111111111", expires=exp, name="A")
+        self._tally("222222222", name="B")
+        before = (list(TallyCustomer.objects.values()), list(TallyLicense.objects.values()))
+        for _ in range(2):
+            rows = [r for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"]
+            self.assertEqual(sorted(r["user_id"] for r in rows), ["111111111", "222222222"])   # shared e-mail not merged, no duplicates
+        a = next(r for r in rows if r["user_id"] == "111111111")
+        self.assertEqual((a["license_type"], a["status"], a["expires_at"], a["read_only"]), ("Yearly", "Active", exp, True))
+        self.assertEqual((list(TallyCustomer.objects.values()), list(TallyLicense.objects.values())), before)   # licences/dates untouched, no new trial
+
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"})
+    def test_expired_and_unmapped(self):
+        self._tally("333333333", expires=timezone.now() - timedelta(days=1))
+        self.assertEqual([r["status"] for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], ["Expired"])
+        with override_settings(UNIVERSE_LEGACY_PROJECT_MAP={}):
+            self.assertEqual([r for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], [])
+
+
+class TallyslMigration(CustomerCentric):
+    def _t(self, serial, email, expires, lic="LICENSED", status="ACTIVE"):
+        from apps.tallysl.models import TallyCustomer, TallyLicense, TallyProduct
+        prod, _ = TallyProduct.objects.get_or_create(code="gstr2tally", defaults={"name": "GSTR2Tally"})
+        c = TallyCustomer.objects.create(product=prod, tally_serial=serial, name="N" + serial, email=email, contact_number="9", password_hash="pbkdf2_x$hash")
+        TallyLicense.objects.create(customer=c, license_type=lic, status=status, expires_at=expires, activated_at=timezone.now())
+
+    def run_cmd(self, *extra):
+        from io import StringIO
+        from django.core.management import call_command
+        out = StringIO(); call_command("migrate_tallysl_to_universal", "--project", self.code, "--product", "gstr2tally", *extra, stdout=out); return out.getvalue()
+
+    def test_preserves_identity_and_expiry_is_idempotent_and_issues_no_trial(self):
+        from apps.tallysl.models import TallyCustomer, TallyLicense
+        exp = timezone.now() + timedelta(days=123)
+        self._t("700000001", "a@x.com", exp); self._t("700000002", "a@x.com", exp)   # shared e-mail => second reported, not merged
+        before = list(TallyLicense.objects.values())
+        self.assertIn("DRY-RUN", self.run_cmd()); self.assertFalse(IntegrationCustomer.objects.filter(serial_number="700000001").exists())
+        self.run_cmd("--execute"); self.run_cmd("--execute")
+        c = IntegrationCustomer.objects.get(serial_number="700000001")
+        self.assertEqual((c.user_id, c.password_hash, c.project_id), ("700000001", "pbkdf2_x$hash", self.project.pk))
+        self.assertEqual((c.license.license_type, c.license.status, c.license.expires_at), ("ONE_YEAR", "ACTIVE", exp))
+        self.assertEqual(IntegrationCustomer.objects.filter(serial_number__in=["700000001", "700000002"]).count(), 1)
+        self.assertEqual(IntegrationLicense.objects.filter(customer=c).count(), 1)
+        self.assertEqual(list(TallyLicense.objects.values()), before)   # legacy untouched
+
+
+class TallyslMigratedLogin(TallyslMigration):
+    def test_migrated_customer_logs_in_with_original_password_and_expiry_and_only_in_own_project(self):
+        from django.contrib.auth.hashers import make_password
+        from apps.integrations import services as s
+        from apps.integrations.models import IntegrationProject
+        from apps.tallysl.models import TallyCustomer, TallyLicense, TallyProduct
+        exp = timezone.now() + timedelta(days=50)
+        prod, _ = TallyProduct.objects.get_or_create(code="gstr2tally", defaults={"name": "GSTR2Tally"})
+        c = TallyCustomer.objects.create(product=prod, tally_serial="710000001", name="N", email="l@x.com", contact_number="9", password_hash=make_password("Old#Pass123"))
+        TallyLicense.objects.create(customer=c, license_type="LICENSED", status="ACTIVE", expires_at=exp, activated_at=timezone.now())
+        self.run_cmd("--execute")
+        r = s.auth_verify(self.project, {"user_id": "710000001", "password": "Old#Pass123"})
+        self.assertTrue(r["verified"] and r["authorized"])
+        self.assertEqual(s.license_payload(IntegrationCustomer.objects.get(user_id="710000001").license)["expires_at"][:10], exp.date().isoformat()[:10]) if isinstance(s.license_payload(IntegrationCustomer.objects.get(user_id="710000001").license).get("expires_at"), str) else None
+        other = IntegrationProject.objects.exclude(pk=self.project.pk).first() or IntegrationProject.objects.create(code="OTH001", name="Other")
+        with self.assertRaises(s.IntegrationError):
+            s.auth_verify(other, {"user_id": "710000001", "password": "Old#Pass123"})

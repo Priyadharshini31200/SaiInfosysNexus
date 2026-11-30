@@ -24,7 +24,7 @@ from .services import IntegrationError
 from .project_access import CanConfigureProject, project_actions
 
 PROJECT_OUT = (
-    "id", "code", "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required",
+    "id", "code", "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required", "allow_shared_email",
     "serial_prefix", "serial_length", "activation_key_length", "device_limit", "default_license_type", "trial_days", "transfer_policy", "auto_sync",
     "usage_tracking", "welcome_email_mode", "activation_email_mode", "status", "enabled", "last_sync_status", "last_sync_at", "created_at", "license_policy",
 )

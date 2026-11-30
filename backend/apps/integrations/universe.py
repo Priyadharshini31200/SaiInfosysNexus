@@ -100,7 +100,7 @@ def ingest(project, record, tally_data=None, actor="sync"):
     existing = IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).first()
     if existing:
         raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409, {"customer_id": existing.pk})
-    clash = (IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists()
+    clash = not project.allow_shared_email and (IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists()
              or Reg.objects.filter(project=project, email=c["email"]).exclude(external_customer_id=c["external_customer_id"]).exists())
     if clash:
         raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
@@ -253,7 +253,7 @@ def approve(reg_id, license_type, trial_days=None, years=None, actor="", app_url
         password = check_password(password) if password is not None else None  # admin-chosen temporary password (validated, hashed below)
         uid = check_user_id(user_id) if user_id not in (None, "") else new_user_id()  # admin-edited or generated Nexus User ID
         c = s._clean_customer({"external_customer_id": reg.external_customer_id, "customer_name": reg.name, "email": reg.email, "contact_number": reg.contact_number})
-        if IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
+        if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
             raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
         info = None
         if project.tally_serial_required:  # revalidated at approval time, not trusted from the earlier check
