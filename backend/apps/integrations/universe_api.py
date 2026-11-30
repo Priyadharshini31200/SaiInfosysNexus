@@ -446,7 +446,7 @@ def registration_detail(p, reg, user):
                          "external_customer_id": reg.external_customer_id, "project": p.name, "registered_at": reg.created_at, "source": reg.source,
                          "approval_status": REG_LABEL.get(reg.status, reg.status.title()), "approval_key": reg.status, "decided_by": reg.decided_by, "decided_at": reg.decided_at},
         "tally": _tally_block(p, reg, None),
-        "account": {"user_id": row["user_id"], "user_id_rule": "Unique 9-digit serial starting with 9 (Nexus User ID" + ("; the verified Tally Serial Number is kept separately)" if p.tally_serial_required else ")"),
+        "account": {"user_id": row["user_id"], "user_id_rule": ("User ID = the verified Tally Serial Number" if p.tally_serial_required else "Unique 9-digit serial starting with 9 (User ID = Serial)"),
                     "suggested_user_id": universe.new_user_id() if reg.status != "APPROVED" else None,  # a suggestion only: uniqueness is re-checked at Save & Allow
                     "password_status": "Generated on approval unless set here (3-128 characters, any characters; must be changed at first login); sent once in the account email, stored only as a hash",
                     "activation_key_status": "Generated on approval (internal 9-character reference, hashed, never shown or emailed)"},
@@ -523,8 +523,20 @@ class UniverseCustomerView(ProductView):
 def _delete_customer(self, request, code, kind, pk):
     """Project-scoped safe delete (soft): revokes sessions/devices/keys, locks access, keeps audit + history, hides the customer everywhere (no legacy fallback)."""
     p = self.project(code)
+    if kind == "registration":  # pending / held / rejected registration: no customer, licence or history exists, so it is simply removed
+        reg = Reg.objects.filter(project=p, pk=pk).first()
+        if not reg:
+            raise NotFound("Unknown registration.")
+        if reg.status == Reg.APPROVED or reg.customer_id:
+            raise s.IntegrationError("REGISTRATION_APPROVED", "This registration was approved; delete the customer instead.", 409)
+        with transaction.atomic():
+            from .models import IntegrationTallyPending
+            IntegrationTallyPending.objects.filter(project=p, external_customer_id=reg.external_customer_id).delete()
+            s.audit(p, "registration.deleted", reg.external_customer_id, actor=self.actor(), detail=f"status={reg.status}; serial/email/external id freed")
+            reg.delete()
+        return Response(status=204)
     if kind != "customer":
-        raise ValidationError({"kind": ["Only an approved customer can be deleted."]})
+        raise ValidationError({"kind": ["Only a registration or an approved customer can be deleted."]})
     c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=True).first()  # scoped by the URL project
     if not c:
         raise NotFound("Unknown customer.")

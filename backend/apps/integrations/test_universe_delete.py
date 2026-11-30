@@ -229,6 +229,21 @@ class TssOptional(Lifecycle):
         self.assertEqual((info.tss_active, info.tss_expiry), (None, None))
 
 
+class DeleteRegistration(Lifecycle):
+    code = "PMD"
+
+    def test_pending_registration_delete_then_fresh_register(self):
+        from .models import IntegrationRegistration as Reg
+        reg = Reg.objects.create(project=self.project, external_customer_id="RG-1", name="Reg One", email="rg@example.com", contact_number="9876543210", source="API SYNC", status=Reg.REJECTED)
+        url = f"{ADM}projects/{self.code}/universe-customers/registration/{reg.pk}/"
+        self.assertEqual(self.staff.delete(url).status_code, 204)
+        self.assertFalse(Reg.objects.filter(pk=reg.pk).exists())
+        r = self.v1("customers/register", {"project_code": self.project.code, "external_customer_id": "RG-1", "customer_name": "Reg One", "email": "rg@example.com", "contact_number": "9876543210"})
+        self.assertEqual((r.status_code, r.data["data"]["status"]), (201, "REGISTERED"))
+        approved = Reg.objects.get(project=self.project, external_customer_id="RG-1")
+        self.assertEqual(self.staff.delete(f"{ADM}projects/{self.code}/universe-customers/registration/{approved.pk}/").status_code, 409)
+
+
 class OtpAndHistory(Lifecycle):
     code = "PMO"
 
