@@ -45,6 +45,24 @@ class ProjectManagementTests(TestCase):
         self.assertTrue(IntegrationApiConfig.objects.filter(pk=self.config.pk).exists())
         self.assertTrue(IntegrationAudit.objects.filter(project=self.project, action="project.archived").exists())
 
+    def test_superadmin_switches_tally_category_and_restores_active_without_touching_credentials(self):
+        import json
+        self.project.verified_steps = json.dumps(list(IntegrationProject.REQUIRED_STEPS))
+        self.project.status = "ARCHIVED"
+        self.project.enabled = False
+        self.project.save()
+        self.sign_in("SUPERADMIN")
+        self.assertEqual(self.client.patch(self.url, {"lifecycle": "restore"}, format="json").status_code, 200)
+        self.project.refresh_from_db()
+        self.assertEqual((self.project.status, self.project.enabled), ("ACTIVE", True))
+        for value in (True, False, True):
+            r = self.client.patch(self.url, {"tally_serial_required": value}, format="json")
+            self.assertEqual(r.status_code, 200)
+            self.project.refresh_from_db()
+            self.assertEqual(self.project.tally_serial_required, value)
+        self.assertEqual((self.project.code, self.project.credentials.get(active=True).pk), ("QA001", self.credential.pk))
+        self.assertEqual(self.client.patch(self.url, {"code": "X"}, format="json").status_code, 400)
+
     def test_delete_is_only_for_empty_new_projects(self):
         """Approved design: permanent delete only for an EMPTY new (CALENDAR) project; data -> 409 (archive instead); legacy -> 403."""
         from .models import IntegrationCustomer

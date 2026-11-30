@@ -154,6 +154,10 @@ PROJECT_FIELDS = (
 )
 
 
+def truthy(v):
+    return v.strip().lower() in ("true", "1", "yes", "on") if isinstance(v, str) else bool(v)
+
+
 def validate_project_data(data, creating=True):
     errors, clean = {}, {}
     code = str(data.get("code", "")).strip().upper()

@@ -154,13 +154,20 @@ class ProjectDetailView(AdminView):
                 s.audit(project, "project.archived", code, actor=self.actor())
                 project.save(update_fields=["status", "enabled", "updated_at"])
             elif data["lifecycle"] == "restore" and project.status == "ARCHIVED":
-                project.status, project.enabled = IntegrationProject.SETUP_PENDING, True
+                project.enabled = True  # keeps code, credentials, mappings and customers; Active again only if the integration was already verified
+                project.status = IntegrationProject.ACTIVE if all(x in project.steps for x in project.REQUIRED_STEPS) else IntegrationProject.SETUP_PENDING
                 s.audit(project, "project.restored", code, actor=self.actor())
                 project.save(update_fields=["status", "enabled", "updated_at"])
             return Response({"project": project_json(project)})
         if project.license_policy == "CALENDAR":
-            if "code" in data or ("tally_serial_required" in data and data["tally_serial_required"] != project.tally_serial_required):
-                raise ValidationError({"project": "Project code and category are fixed."})
+            if "code" in data:
+                raise ValidationError({"project": "Project code is fixed."})
+            if "tally_serial_required" in data and s.truthy(data["tally_serial_required"]) != project.tally_serial_required:
+                # Superadmin may switch API with / without Tally verification; credentials, customers, licences and mappings are untouched.
+                if get_role(request.user) != Role.SUPERADMIN:
+                    raise PermissionDenied("Only a Superadmin can change the project category.")
+                if project.registration_method == "MANUAL":
+                    raise ValidationError({"project": "A manual project has no API category to switch."})
             if project.status == "ARCHIVED" and data.get("enabled"):
                 raise IntegrationError("PROJECT_ARCHIVED", "Restore the project before enabling it.", 409)
             if get_role(request.user) != Role.SUPERADMIN:
