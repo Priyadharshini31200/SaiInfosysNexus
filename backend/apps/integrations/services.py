@@ -1204,6 +1204,8 @@ def permanent_delete_customer(customer, actor=""):
             lic.status = IntegrationLicense.CANCELLED
             lic.save(update_fields=["status"])
         IntegrationTallyInfo.objects.filter(customer=customer).delete()
+        from .models import IntegrationRegistration  # obsolete registration mapping: a fresh registration must not be blocked by it
+        IntegrationRegistration.objects.filter(project=customer.project, external_customer_id=customer.external_customer_id).delete()
         for rec in IntegrationIdempotency.objects.filter(project=customer.project, endpoint="register"):  # a stale replay would return the purged registration
             if f'"customer_id": {pk},' in rec.response or f'"customer_id": {pk}}}' in rec.response:
                 rec.delete()

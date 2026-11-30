@@ -286,11 +286,11 @@ class ConsolidatedExpiryAndNotifications(CustomerCentric):
         self.assertEqual((row["customer"], row["company"], row["license_type"], row["status"], row["user_id"]), ("Alpha Traders", "Alpha Pvt Ltd", "Trial", "Active", cust.user_id))
         self.assertIn(row["remaining_days"], (0, 1, 2))
         self.assertEqual(data["total"], len(data["results"]))
-        only = self.staff.get(f"/api/staff/expiry-report/?project={self.code}").data
+        only = self.staff.get(f"/api/staff/expiry-report/?project={self.code}&month=" + (timezone.now() + timedelta(days=1)).astimezone(universe.s.timezone.get_fixed_timezone(330)).strftime("%Y-%m")).data  # explicit month: independent of month-end
         self.assertEqual({r["project"] for r in only["results"]}, {self.code})
-        self.assertEqual(self.staff.get("/api/staff/expiry-report/?search=alpha+pvt").data["total"], 1)
-        self.assertEqual(self.staff.get("/api/staff/expiry-report/?license_type=Lifetime").data["total"], 0)
-        self.assertEqual(self.staff.get("/api/staff/expiry-report/?status=Expired").data["total"], 0)
+        self.assertEqual(self.staff.get(f"/api/staff/expiry-report/?search=alpha+pvt&month={(timezone.now() + timedelta(days=1)).astimezone(universe.s.timezone.get_fixed_timezone(330)).strftime('%Y-%m')}").data["total"], 1)
+        self.assertEqual(self.staff.get(f"/api/staff/expiry-report/?license_type=Lifetime&month={(timezone.now() + timedelta(days=1)).astimezone(universe.s.timezone.get_fixed_timezone(330)).strftime('%Y-%m')}").data["total"], 0)
+        self.assertEqual(self.staff.get(f"/api/staff/expiry-report/?status=Expired&month={(timezone.now() + timedelta(days=1)).astimezone(universe.s.timezone.get_fixed_timezone(330)).strftime('%Y-%m')}").data["total"], 0)
         self.assertEqual(self.staff.get("/api/staff/expiry-report/?month=2031-01").data["total"], 0)
         self.assertEqual(self.staff.get("/api/staff/expiry-report/?month=bad").status_code, 400)
         # renewal moves the licence out of this month's report

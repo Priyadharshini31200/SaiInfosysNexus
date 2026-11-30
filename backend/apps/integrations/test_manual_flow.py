@@ -206,11 +206,12 @@ class DeleteCustomer(TestCase):
         self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], cb)).status_code, 404)  # another project's customer
         lic = IntegrationLicense.objects.get(customer_id=ca)
         IntegrationSession.objects.create(license=lic, token_hash="x" * 64, device_id="dev1")
-        self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], ca)).status_code, 409)
-        self.assertTrue(IntegrationCustomer.objects.filter(pk=ca).exists())
+        # current policy: delete is a safe soft delete that revokes sessions and keeps the record + history (never a hard purge)
+        self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], ca)).status_code, 204)
+        self.assertEqual(IntegrationSession.objects.filter(license=lic, status="ACTIVE").count(), 0)
         self.assertEqual(self.c.delete(self.url(self.b["project"]["code"], cb)).status_code, 204)
-        self.assertFalse(IntegrationCustomer.objects.filter(pk=cb).exists())
-        self.assertTrue(IntegrationCustomer.objects.filter(pk=ca).exists())
+        self.assertTrue(IntegrationCustomer.objects.filter(pk=ca, deleted_at__isnull=False).exists())
+        self.assertTrue(IntegrationCustomer.objects.filter(pk=cb, deleted_at__isnull=False).exists())
 
     def test_admin_without_delete_grant_forbidden(self):
         admin, _ = ensure_account("adm2", Role.ADMIN, "pw")

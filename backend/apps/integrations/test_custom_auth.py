@@ -595,7 +595,7 @@ class SyncModeValidationTests(Base):
         self.assertEqual(reset.status_code, 200, reset.data)
         newpw = reset.data["result"]["temporary_password"]
         c.refresh_from_db()
-        self.assertTrue(hash_ok(newpw, c.password_hash) and not hash_ok("Edited7Pass", c.password_hash) and c.must_change_password)
+        self.assertTrue(hash_ok(newpw, c.password_hash) and not hash_ok("Edited7Pass", c.password_hash) and not c.must_change_password)  # voluntary password change: no forced first-login change
         self.assertEqual(len(mail.outbox), 0)
         self.assertNotIn(newpw, self.staff.get(f"{ADM}projects/PSH001/universe-customers/customer/{c.pk}/").content.decode())  # never shown again
 
@@ -667,7 +667,10 @@ class SyncModeValidationTests(Base):
         dup = self.call("customers/register", body, cid=cid, secret=secret)  # while approved: a clear conflict, not a fake success
         self.assertEqual(dup.status_code, 409)
         self.assertTrue(IntegrationAudit.objects.filter(project__code="PSH001", action="registration.rejected", detail="CUSTOMER_ALREADY_REGISTERED").exists())
-        self.assertEqual(self.staff.delete(f"{base}customer/{cust.pk}/").status_code in (200, 204), True)  # permanent delete of the TEST customer
+        self.assertEqual(self.staff.delete(f"{base}customer/{cust.pk}/").status_code in (200, 204), True)  # safe (soft) delete first
+        blocked = self.call("customers/register", body, cid=cid, secret=secret)
+        self.assertEqual(blocked.status_code, 409)  # a soft-deleted customer still holds its identifiers (no trial reset)
+        self.assertEqual(self.staff.post(f"{base}customer/{cust.pk}/permanent-delete/", {"confirm": cust.user_id}, format="json").status_code, 200)
         self.assertFalse(IntegrationRegistration.objects.filter(project__code="PSH001", external_customer_id="DEL-1").exists())
         again = self.call("customers/register", body, cid=cid, secret=secret)
         self.assertEqual((again.status_code, again.data["data"]["status"]), (201, "REGISTERED"))  # a genuinely new registration (new automatic Trial)
