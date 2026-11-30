@@ -616,10 +616,14 @@ class SyncModeValidationTests(Base):
         self.assertEqual((r.status_code, r.data["credential_link"], r.data["to"], r.data["project"]), (200, "sent", "dev@example.com", "PSH001"))
         self.assertNotIn("verification_code", r.data)  # no separate code any more
         body = mail.outbox[0].body
-        for expected in (f"Client ID          : {cid}", "Project            : Push Project (PSH001)", "customers/register", "X-Client-Id", "HTTP 202", "PENDING_REVIEW",
+        for expected in (f"Client ID          : {cid}", "Project            : Push Project (PSH001)", "customers/register", "X-Client-Id", "HTTP 201 REGISTERED", "PENDING_TALLY_VERIFICATION",
+                         "automatic", "3-day trial", "gstin", "company_name", "tss_expiry", "tally/submit", "auth/forgot-password", "customers/reconcile",
                          "devices/authorize", "TRANSFER_CONFIRMATION_REQUIRED", "sessions/introspect"):
             self.assertIn(expected, body)
-        self.assertLess(len(body), 4000)  # concise - the full manual is a separate download
+        self.assertNotIn("Save & Allow", body)
+        self.assertRegex(body, r"Nexus API Base URL : https?://[^/\s]+/nexus/api/integrations/v1/")  # deployed /nexus/ prefix, never doubled
+        self.assertNotIn("/nexus/nexus", body)
+        self.assertLess(len(body), 7000)  # concise - the full manual is a separate download
         self.assertNotIn(old_secret, body)
         self.assertRegex(body, r"https?://[^/\s]+/nexus/developer-credentials\?token=")  # SPA lives under /nexus/ on the shared domain
         token = _re.search(r"developer-credentials\?token=(\S+)", body).group(1)
