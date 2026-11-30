@@ -401,8 +401,18 @@ class SendDocsView(AdminView):
                   f"   POST {base_api}activation/request -> POST {base_api}activation/verify -> POST {base_api}devices/transfer/confirm", "",
                   "4. Maintenance and usage",
                   f"   POST {base_api}customers/update, POST {base_api}customers/reconcile, POST {base_api}customers/import, POST {base_api}usage/events", "",
-                  "Every endpoint above is relative to the Nexus API Base URL. The complete reference with all fields, responses and error",
-                  "codes is available from the API Delivery page (Download Guide / OpenAPI).", "", "Regards,", "Sai Infosys Nexus"]
+                  "Every endpoint above is relative to the Nexus API Base URL. All calls: POST, JSON body with project_code, headers",
+                  "X-Client-Id / X-Client-Secret / Content-Type: application/json. Success: {\"ok\": true, \"data\": {...}}; failure:",
+                  "{\"ok\": false, \"error\": {\"code\": ..., \"message\": ...}}. Common codes: UNAUTHENTICATED 401, VALIDATION_ERROR 422,",
+                  "CUSTOMER_ALREADY_REGISTERED 409, DUPLICATE_EMAIL 409, INVALID_CREDENTIALS 401, ACCOUNT_LOCKED 423, LICENSE_NOT_ACTIVE 403,",
+                  "TRANSFER_CONFIRMATION_REQUIRED 409, RATE_LIMITED 429.", "",
+                  "Customer login uses Universal authentication only (devices/authorize or auth/verify) - never a legacy endpoint. The customer signs in",
+                  "with the emailed User ID (the Tally Serial Number for Tally projects) and password; no password change is forced.", "",
+                  f"Application Login URL      : {project.frontend_url or '(not configured in Nexus)'}",
+                  f"API documentation download : sign in to Nexus and open {app + '/universe/api' if app else 'the API Delivery page'} -> Download Guide (Markdown) / OpenAPI (JSON)",
+                  "The reference there is generated for this project with the correct base URL, all fields, responses and error codes.",
+                  "Opening the credential link and clicking Show Credentials issues a NEW API Secret and invalidates the previous one immediately;",
+                  "update your server configuration right after. Nothing is rotated until that link is opened.", "", "Regards,", "Sai Infosys Nexus"]
         text = "\n".join(lines)
         status = mailer.deliver(f"Nexus API integration - {project.name} ({project.code}){' [LOCAL]' if local else ''}", text, to, kind="int_docs", project=project.code,
                                 event_id=f"int-docs-{project.pk}-{secrets.token_hex(3)}")
