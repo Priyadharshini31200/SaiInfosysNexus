@@ -714,6 +714,55 @@ def change_password(project, data):
     return {"changed": True}
 
 
+RESET_MINUTES = 15
+
+
+def forgot_password(project, data, ip=""):
+    """Emails a one-time 9-digit reset code. Same response for unknown / non-matching users (no account enumeration)."""
+    from django.core.cache import cache
+    from apps.registrations import mailer
+    customer = _find_customer(project, data.get("user_id"))
+    email = str(data.get("email") or "").strip().lower()
+    if customer and customer.active and email and customer.email.lower() == email:
+        code = generate_activation_key(9)
+        cache.set(f"int:pwreset:{customer.pk}", {"h": hashlib.sha256(code.encode()).hexdigest(), "n": 0}, RESET_MINUTES * 60)
+        subject = f"{project.name} password reset code"
+        mailer.deliver(subject, f"Dear {customer.name},
+
+Your {project.name} password reset code is {code}. It is valid for {RESET_MINUTES} minutes and can be used once.
+
+If you did not ask for this, ignore this email.
+
+Regards,
+Sai Infosys",
+                       customer.email, html=mailer.render_html(subject, "Password reset", [("User ID", customer.user_id), ("Reset code", code), ("Valid for", f"{RESET_MINUTES} minutes")]),
+                       kind="int_pwreset", project=project.code, event_id=f"int-pwreset-{customer.pk}-{secrets.token_hex(3)}")
+        audit(project, "auth.forgot_password", customer.user_id, ip=ip)
+    return {"sent": True, "expires_in_seconds": RESET_MINUTES * 60}
+
+
+def reset_password_with_code(project, data, ip=""):
+    from django.core.cache import cache
+    customer = _find_customer(project, data.get("user_id"))
+    new, code = str(data.get("new_password") or ""), str(data.get("reset_code") or "").strip()
+    if len(new) < 8:
+        raise IntegrationError("VALIDATION_ERROR", "The new password must be at least 8 characters.", 422, {"fields": {"new_password": ["At least 8 characters."]}})
+    entry = cache.get(f"int:pwreset:{customer.pk}") if customer else None
+    if not entry or entry["n"] >= 5 or not hmac.compare_digest(entry["h"], hashlib.sha256(code.encode()).hexdigest()):
+        if entry:
+            entry["n"] += 1
+            cache.set(f"int:pwreset:{customer.pk}", entry, RESET_MINUTES * 60)
+        audit(project, "auth.reset_failed", str(data.get("user_id") or ""), ok=False, ip=ip)
+        raise IntegrationError("RESET_CODE_INVALID", "The reset code is invalid or expired.", 400)
+    cache.delete(f"int:pwreset:{customer.pk}")
+    customer.password_hash, customer.must_change_password = make_password(new), False
+    customer.failed_logins, customer.locked_until = 0, None
+    customer.save(update_fields=["password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
+    _revoke_all(customer.license, "password_reset")
+    audit(project, "auth.password_reset", customer.user_id, ip=ip)
+    return {"reset": True}
+
+
 def validate_license(project, data):
     customer = lookup_customer(project, data.get("external_customer_id"), data.get("user_id"), data.get("serial_number"))
     if not customer:

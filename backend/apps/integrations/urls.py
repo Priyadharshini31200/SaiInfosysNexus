@@ -18,6 +18,8 @@ urlpatterns = [
     path("integrations/public/customer-setup/", v.CustomerSetupView.as_view()),
     path(f"{V1}/auth/verify", v.AuthVerifyView.as_view()),
     path(f"{V1}/auth/change-password", v.ChangePasswordView.as_view()),
+    path(f"{V1}/auth/forgot-password", v.ForgotPasswordView.as_view()),
+    path(f"{V1}/auth/reset-password", v.ResetPasswordView.as_view()),
     path(f"{V1}/licenses/validate", v.LicenseValidateView.as_view()),
     path(f"{V1}/activation/request", v.ActivationRequestView.as_view()),
     path(f"{V1}/activation/verify", v.ActivationVerifyView.as_view()),
