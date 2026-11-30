@@ -727,14 +727,7 @@ def forgot_password(project, data, ip=""):
         code = generate_activation_key(9)
         cache.set(f"int:pwreset:{customer.pk}", {"h": hashlib.sha256(code.encode()).hexdigest(), "n": 0}, RESET_MINUTES * 60)
         subject = f"{project.name} password reset code"
-        mailer.deliver(subject, f"Dear {customer.name},
-
-Your {project.name} password reset code is {code}. It is valid for {RESET_MINUTES} minutes and can be used once.
-
-If you did not ask for this, ignore this email.
-
-Regards,
-Sai Infosys",
+        mailer.deliver(subject, f"Dear {customer.name},\n\nYour {project.name} password reset code is {code}. It is valid for {RESET_MINUTES} minutes and can be used once.\n\nIf you did not ask for this, ignore this email.\n\nRegards,\nSai Infosys",
                        customer.email, html=mailer.render_html(subject, "Password reset", [("User ID", customer.user_id), ("Reset code", code), ("Valid for", f"{RESET_MINUTES} minutes")]),
                        kind="int_pwreset", project=project.code, event_id=f"int-pwreset-{customer.pk}-{secrets.token_hex(3)}")
         audit(project, "auth.forgot_password", customer.user_id, ip=ip)
