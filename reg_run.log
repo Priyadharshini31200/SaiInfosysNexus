@@ -1,0 +1,1580 @@
+Found 676 test(s).
+Using existing test database for alias 'default' ('test_SaiInfosysNexus')...
+Schema inspectdb_special creation failed (might already exist): ('42S01', "[42S01] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]There is already an object named 'inspectdb_special' in the database. (2714) (SQLExecDirectW); [42S01] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]CREATE SCHEMA failed due to previous errors. (2759)")
+Schema inspectdb_pascal creation failed (might already exist): ('42S01', "[42S01] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]There is already an object named 'inspectdb_pascal' in the database. (2714) (SQLExecDirectW); [42S01] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]CREATE SCHEMA failed due to previous errors. (2759)")
+Operations to perform:
+  Synchronize unmigrated apps: core, rest_framework
+  Apply all migrations: accounts, auth, contenttypes, dashboard, integrations, registrations, sessions, tallysl
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  No migrations to apply.
+System check identified no issues (0 silenced).
+test_admin_can_view_but_not_edit_without_grant (apps.accounts.test_company.CompanyProfileTests.test_admin_can_view_but_not_edit_without_grant) ... Forbidden: /api/company/profile/
+Unauthorized: /api/company/profile/
+ok
+test_defaults_and_superadmin_save_with_logo_persist (apps.accounts.test_company.CompanyProfileTests.test_defaults_and_superadmin_save_with_logo_persist) ... Not Found: /api/company/logo/
+ok
+test_validation (apps.accounts.test_company.CompanyProfileTests.test_validation) ... Bad Request: /api/company/profile/
+Bad Request: /api/company/profile/
+Bad Request: /api/company/profile/
+Bad Request: /api/company/profile/
+Bad Request: /api/company/profile/
+ok
+test_admin_scope_and_export_grants_apply_to_filtered_documents (apps.accounts.test_consolidated_reports.ConsolidatedReportsTests.test_admin_scope_and_export_grants_apply_to_filtered_documents) ... Forbidden: /api/reports/consolidated/
+Forbidden: /api/reports/consolidated/
+Forbidden: /api/reports/consolidated/
+ok
+test_filters_and_performance_use_recorded_activation_and_login_events (apps.accounts.test_consolidated_reports.ConsolidatedReportsTests.test_filters_and_performance_use_recorded_activation_and_login_events) ... Bad Request: /api/reports/consolidated/
+ok
+test_optional_sort_covers_all_rows_keeps_missing_last_and_default_order (apps.accounts.test_consolidated_reports.ConsolidatedReportsTests.test_optional_sort_covers_all_rows_keeps_missing_last_and_default_order) ... ok
+test_restricted_user_only_reads_assigned_month_and_cannot_export (apps.accounts.test_consolidated_reports.ConsolidatedReportsTests.test_restricted_user_only_reads_assigned_month_and_cannot_export) ... Forbidden: /api/reports/consolidated/
+Forbidden: /api/reports/consolidated/
+Forbidden: /api/reports/consolidated/
+Forbidden: /api/reports/consolidated/
+Forbidden: /api/reports/consolidated/
+Forbidden: /api/staff/expiry-report/
+ok
+test_tss_and_license_dates_remain_distinct_across_month_boundary (apps.accounts.test_consolidated_reports.ConsolidatedReportsTests.test_tss_and_license_dates_remain_distinct_across_month_boundary) ... ok
+test_a_legacy_exact_case_hash_still_works_with_its_exact_text_and_is_upgraded (apps.accounts.test_passwords.StaffPasswordTests.test_a_legacy_exact_case_hash_still_works_with_its_exact_text_and_is_upgraded) ... Superadmin: created
+Admin: created
+ok
+test_an_unmatchable_legacy_hash_is_refused_not_bypassed (apps.accounts.test_passwords.StaffPasswordTests.test_an_unmatchable_legacy_hash_is_refused_not_bypassed) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+ok
+test_change_password_accepts_any_non_empty_password_and_rejects_empty_or_same (apps.accounts.test_passwords.StaffPasswordTests.test_change_password_accepts_any_non_empty_password_and_rejects_empty_or_same) ... Superadmin: created
+Admin: created
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+ok
+test_only_a_hash_is_stored_never_the_text (apps.accounts.test_passwords.StaffPasswordTests.test_only_a_hash_is_stored_never_the_text) ... Superadmin: created
+Admin: created
+ok
+test_reset_command_is_refused_without_debug (apps.accounts.test_passwords.StaffPasswordTests.test_reset_command_is_refused_without_debug) ... Superadmin: created
+Admin: created
+ok
+test_seeded_accounts_sign_in_with_any_case_of_username_and_password (apps.accounts.test_passwords.StaffPasswordTests.test_seeded_accounts_sign_in_with_any_case_of_username_and_password) ... Superadmin: created
+Admin: created
+ok
+test_short_numeric_and_common_passwords_are_accepted_and_case_does_not_matter (apps.accounts.test_passwords.StaffPasswordTests.test_short_numeric_and_common_passwords_are_accepted_and_case_does_not_matter) ... Superadmin: created
+Admin: created
+ok
+test_wrong_and_empty_passwords_are_rejected (apps.accounts.test_passwords.StaffPasswordTests.test_wrong_and_empty_passwords_are_rejected) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+ok
+test_admin_cannot_change_customer_password_with_edit_permission (apps.accounts.test_scoped_access.ScopedAccessTests.test_admin_cannot_change_customer_password_with_edit_permission) ... Forbidden: /api/projects/prn-auto-print/customers/72/
+ok
+test_admin_reset_and_recent_superadmin_change_persist_on_next_login (apps.accounts.test_scoped_access.ScopedAccessTests.test_admin_reset_and_recent_superadmin_change_persist_on_next_login) ... Unauthorized: /api/auth/me/
+ok
+test_approval_only_grant_can_load_requests_and_cannot_create_unrelated_customer (apps.accounts.test_scoped_access.ScopedAccessTests.test_approval_only_grant_can_load_requests_and_cannot_create_unrelated_customer) ... Forbidden: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+ok
+test_console_mail_does_not_print_passwords (apps.accounts.test_scoped_access.ScopedAccessTests.test_console_mail_does_not_print_passwords) ... ok
+test_customer_change_revokes_token_and_notice_failure_preserves_password (apps.accounts.test_scoped_access.ScopedAccessTests.test_customer_change_revokes_token_and_notice_failure_preserves_password) ... ok
+test_dashboard_returns_only_granted_project (apps.accounts.test_scoped_access.ScopedAccessTests.test_dashboard_returns_only_granted_project) ... Forbidden: /api/dashboard/project-usage/prn-auto-print/used/
+ok
+test_device_management_requires_its_own_grant (apps.accounts.test_scoped_access.ScopedAccessTests.test_device_management_requires_its_own_grant) ... Forbidden: /api/projects/prn-auto-print/customers/74/device/
+ok
+test_edit_password_persists_notifies_and_cannot_resend_provisioning (apps.accounts.test_scoped_access.ScopedAccessTests.test_edit_password_persists_notifies_and_cannot_resend_provisioning) ... ok
+test_expiry_counts_and_drilldowns_share_effective_expiry_rules (apps.accounts.test_scoped_access.ScopedAccessTests.test_expiry_counts_and_drilldowns_share_effective_expiry_rules) ... ok
+test_global_switch_cannot_grant_an_unassigned_project (apps.accounts.test_scoped_access.ScopedAccessTests.test_global_switch_cannot_grant_an_unassigned_project) ... ok
+test_old_provisioning_email_is_refused_after_password_change (apps.accounts.test_scoped_access.ScopedAccessTests.test_old_provisioning_email_is_refused_after_password_change) ... ok
+test_only_superadmin_can_assign_and_cannot_target_superadmin (apps.accounts.test_scoped_access.ScopedAccessTests.test_only_superadmin_can_assign_and_cannot_target_superadmin) ... Forbidden: /api/config/project-permissions/
+Bad Request: /api/config/project-permissions/
+ok
+test_password_change_sends_notice_without_credentials (apps.accounts.test_scoped_access.ScopedAccessTests.test_password_change_sends_notice_without_credentials) ... ok
+test_project_grants_are_isolated_and_view_does_not_allow_edit (apps.accounts.test_scoped_access.ScopedAccessTests.test_project_grants_are_isolated_and_view_does_not_allow_edit) ... Forbidden: /api/projects/prn-auto-print/customers/
+Forbidden: /api/projects/gstr2tally/customers/1/
+ok
+test_recent_superadmin_can_change_without_current_password (apps.accounts.test_scoped_access.ScopedAccessTests.test_recent_superadmin_can_change_without_current_password) ... ok
+test_registration_rechecks_request_status_inside_transaction (apps.accounts.test_scoped_access.ScopedAccessTests.test_registration_rechecks_request_status_inside_transaction) ... ok
+test_reports_are_scoped_even_when_calling_api_directly (apps.accounts.test_scoped_access.ScopedAccessTests.test_reports_are_scoped_even_when_calling_api_directly) ... Forbidden: /api/reports/usage/
+ok
+test_admin_only_gets_the_granted_mothys_actions (apps.accounts.test_staff.ApiProjectDelegationTests.test_admin_only_gets_the_granted_mothys_actions) ... Superadmin: created
+Admin: created
+Forbidden: /api/integrations/admin/projects/MOTHYS/reports/expiry/
+Forbidden: /api/integrations/admin/projects/MOTHYS/reports/expiry/
+Forbidden: /api/integrations/admin/projects/MOTHYS/product-customers/1/approve/
+Forbidden: /api/integrations/admin/projects/MOTHYS/product-customers/1/approve/
+Forbidden: /api/integrations/admin/projects/MOTHYS/product-customers/export/
+Forbidden: /api/integrations/admin/projects/MOTHYS/product-customers/export/
+Forbidden: /api/integrations/admin/projects/OTHERP/dashboard/
+Forbidden: /api/integrations/admin/projects/OTHERP/dashboard/
+Forbidden: /api/integrations/admin/projects/
+Forbidden: /api/integrations/admin/projects/
+ok
+test_catalog_lists_real_menus_for_every_kind (apps.accounts.test_staff.ApiProjectDelegationTests.test_catalog_lists_real_menus_for_every_kind) ... Superadmin: created
+Admin: created
+ok
+test_revoking_access_takes_effect_immediately_and_user_role_is_denied (apps.accounts.test_staff.ApiProjectDelegationTests.test_revoking_access_takes_effect_immediately_and_user_role_is_denied) ... Superadmin: created
+Admin: created
+Forbidden: /api/integrations/admin/projects/MOTHYS/dashboard/
+Forbidden: /api/integrations/admin/projects/MOTHYS/dashboard/
+Forbidden: /api/integrations/admin/projects/MOTHYS/dashboard/
+Forbidden: /api/integrations/admin/projects/MOTHYS/dashboard/
+ok
+test_admin_sees_only_granted_and_cannot_manage_other_visibility (apps.accounts.test_staff.StaffTests.test_admin_sees_only_granted_and_cannot_manage_other_visibility) ... Superadmin: created
+Admin: created
+Forbidden: /api/dashboard/card-visibility/prn-auto-print/
+Forbidden: /api/dashboard/card-visibility/prn-auto-print/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/config/staff/
+Forbidden: /api/config/staff/
+ok
+test_create_admin_with_setup_link_and_no_password (apps.accounts.test_staff.StaffTests.test_create_admin_with_setup_link_and_no_password) ... Superadmin: created
+Admin: created
+ok
+test_only_superadmin_manages_staff (apps.accounts.test_staff.StaffTests.test_only_superadmin_manages_staff) ... Superadmin: created
+Admin: created
+Forbidden: /api/config/staff/
+Forbidden: /api/config/staff/
+Forbidden: /api/config/staff/
+Forbidden: /api/config/staff/
+Unauthorized: /api/config/staff/
+Unauthorized: /api/config/staff/
+ok
+test_report_user_is_restricted (apps.accounts.test_staff.StaffTests.test_report_user_is_restricted) ... Superadmin: created
+Admin: created
+Bad Request: /api/staff/expiry-report/
+Bad Request: /api/staff/expiry-report/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/dashboard/sync/
+Forbidden: /api/dashboard/sync/
+Forbidden: /api/reports/license-expiry/
+Forbidden: /api/reports/license-expiry/
+Forbidden: /api/config/staff/
+Forbidden: /api/config/staff/
+Forbidden: /api/config/project-permissions/
+Forbidden: /api/config/project-permissions/
+Forbidden: /api/projects/prn-auto-print/customers/
+Forbidden: /api/projects/prn-auto-print/customers/
+Forbidden: /api/dashboard/card-visibility/gstr2tally/
+Forbidden: /api/dashboard/card-visibility/gstr2tally/
+ok
+test_setup_link_sets_password_once_then_login_works (apps.accounts.test_staff.StaffTests.test_setup_link_sets_password_once_then_login_works) ... Superadmin: created
+Admin: created
+Bad Request: /api/auth/setup-password/
+Bad Request: /api/auth/setup-password/
+ok
+test_update_deactivate_and_no_superadmin_management (apps.accounts.test_staff.StaffTests.test_update_deactivate_and_no_superadmin_management) ... Superadmin: created
+Admin: created
+Not Found: /api/config/staff/551/
+Not Found: /api/config/staff/551/
+ok
+test_validation_and_duplicates (apps.accounts.test_staff.StaffTests.test_validation_and_duplicates) ... Superadmin: created
+Admin: created
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+ok
+test_custom_heading_is_appended_on_and_unmapped (apps.accounts.tests.AdminPermissionTests.test_custom_heading_is_appended_on_and_unmapped) ... Superadmin: created
+Admin: created
+ok
+test_empty_and_duplicate_names_rejected (apps.accounts.tests.AdminPermissionTests.test_empty_and_duplicate_names_rejected) ... Superadmin: created
+Admin: created
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+Bad Request: /api/config/admin-permissions/
+ok
+test_endpoint_guard_returns_403_when_switch_is_off (apps.accounts.tests.AdminPermissionTests.test_endpoint_guard_returns_403_when_switch_is_off) ... Superadmin: created
+Admin: created
+FAIL
+test_heading_matching_an_action_is_mapped_and_enforced (apps.accounts.tests.AdminPermissionTests.test_heading_matching_an_action_is_mapped_and_enforced) ... Superadmin: created
+Admin: created
+FAIL
+test_list_starts_with_entry_edit_delete (apps.accounts.tests.AdminPermissionTests.test_list_starts_with_entry_edit_delete) ... Superadmin: created
+Admin: created
+ok
+test_me_exposes_effective_permissions (apps.accounts.tests.AdminPermissionTests.test_me_exposes_effective_permissions) ... Superadmin: created
+Admin: created
+FAIL
+test_only_superadmin_can_read_or_change (apps.accounts.tests.AdminPermissionTests.test_only_superadmin_can_read_or_change) ... Superadmin: created
+Admin: created
+Unauthorized: /api/config/admin-permissions/
+Unauthorized: /api/config/admin-permissions/
+Forbidden: /api/config/admin-permissions/
+Forbidden: /api/config/admin-permissions/
+Forbidden: /api/config/admin-permissions/
+Forbidden: /api/config/admin-permissions/
+Forbidden: /api/config/admin-permissions/2/
+Forbidden: /api/config/admin-permissions/2/
+ok
+test_toggles_are_enforced_for_admin_in_every_project (apps.accounts.tests.AdminPermissionTests.test_toggles_are_enforced_for_admin_in_every_project) ... Superadmin: created
+Admin: created
+FAIL
+test_unknown_entry_is_404_and_bad_value_400 (apps.accounts.tests.AdminPermissionTests.test_unknown_entry_is_404_and_bad_value_400) ... Superadmin: created
+Admin: created
+Not Found: /api/config/admin-permissions/99999/
+Not Found: /api/config/admin-permissions/99999/
+Bad Request: /api/config/admin-permissions/2/
+Bad Request: /api/config/admin-permissions/2/
+ok
+test_unmapped_heading_grants_nothing (apps.accounts.tests.AdminPermissionTests.test_unmapped_heading_grants_nothing) ... Superadmin: created
+Admin: created
+FAIL
+test_anonymous_blocked (apps.accounts.tests.AuthTests.test_anonymous_blocked) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/me/
+Unauthorized: /api/auth/me/
+Unauthorized: /api/auth/logout/
+Unauthorized: /api/auth/logout/
+Unauthorized: /api/auth/change-password/
+Unauthorized: /api/auth/change-password/
+ok
+test_api_responses_not_cacheable (apps.accounts.tests.AuthTests.test_api_responses_not_cacheable) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/me/
+Unauthorized: /api/auth/me/
+ok
+test_both_accounts_login (apps.accounts.tests.AuthTests.test_both_accounts_login) ... Superadmin: created
+Admin: created
+ok
+test_change_password_flow (apps.accounts.tests.AuthTests.test_change_password_flow) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/me/
+Unauthorized: /api/auth/me/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+ok
+test_change_password_validation (apps.accounts.tests.AuthTests.test_change_password_validation) ... Superadmin: created
+Admin: created
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+Bad Request: /api/auth/change-password/
+ok
+test_login_requires_csrf (apps.accounts.tests.AuthTests.test_login_requires_csrf) ... Superadmin: created
+Admin: created
+Forbidden: /api/auth/login/
+Forbidden: /api/auth/login/
+ok
+test_me_and_logout_invalidate_session (apps.accounts.tests.AuthTests.test_me_and_logout_invalidate_session) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/me/
+Unauthorized: /api/auth/me/
+ok
+test_module_permission_defaults_and_grants (apps.accounts.tests.AuthTests.test_module_permission_defaults_and_grants) ... Superadmin: created
+Admin: created
+FAIL
+test_repeated_wrong_passwords_are_rate_limited_and_the_right_one_is_blocked_meanwhile (apps.accounts.tests.AuthTests.test_repeated_wrong_passwords_are_rate_limited_and_the_right_one_is_blocked_meanwhile) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+Too Many Requests: /api/auth/login/
+Too Many Requests: /api/auth/login/
+Too Many Requests: /api/auth/login/
+Too Many Requests: /api/auth/login/
+ok
+test_required_fields (apps.accounts.tests.AuthTests.test_required_fields) ... Superadmin: created
+Admin: created
+Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+ok
+test_seed_is_idempotent_and_keeps_changed_password (apps.accounts.tests.AuthTests.test_seed_is_idempotent_and_keeps_changed_password) ... Superadmin: created
+Admin: created
+Superadmin: already exists (unchanged)
+Admin: already exists (unchanged)
+ok
+test_superadmin_only_permission (apps.accounts.tests.AuthTests.test_superadmin_only_permission) ... Superadmin: created
+Admin: created
+ok
+test_unknown_user_same_error (apps.accounts.tests.AuthTests.test_unknown_user_same_error) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+ok
+test_username_case_insensitive (apps.accounts.tests.AuthTests.test_username_case_insensitive) ... Superadmin: created
+Admin: created
+ok
+test_wrong_password_rejected (apps.accounts.tests.AuthTests.test_wrong_password_rejected) ... Superadmin: created
+Admin: created
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+ok
+test_creates_missing_accounts_hashed_and_never_touches_existing_ones (apps.accounts.tests.DevBootstrapTests.test_creates_missing_accounts_hashed_and_never_touches_existing_ones) ... Development account Superadmin created (DEBUG is on).
+Development account Admin created (DEBUG is on).
+ok
+test_does_nothing_in_production_mode (apps.accounts.tests.DevBootstrapTests.test_does_nothing_in_production_mode) ... ok
+test_without_configured_passwords_nothing_is_created (apps.accounts.tests.DevBootstrapTests.test_without_configured_passwords_nothing_is_created) ... Development account Superadmin not created: its initial password is not set in the environment.
+Development account Admin not created: its initial password is not set in the environment.
+ok
+test_admin_with_edit_grant_can_manage_prn_and_settings_persist (apps.dashboard.test_card_visibility.CardVisibilityTests.test_admin_with_edit_grant_can_manage_prn_and_settings_persist) ... Superadmin: created
+Admin: created
+Forbidden: /api/dashboard/card-visibility/gstr2tally/
+Forbidden: /api/dashboard/card-visibility/gstr2tally/
+ok
+test_admin_without_grant_denied_and_unauthenticated (apps.dashboard.test_card_visibility.CardVisibilityTests.test_admin_without_grant_denied_and_unauthenticated) ... Superadmin: created
+Admin: created
+Forbidden: /api/dashboard/card-visibility/gstr2tally/
+Forbidden: /api/dashboard/card-visibility/gstr2tally/
+Unauthorized: /api/dashboard/card-visibility/
+Unauthorized: /api/dashboard/card-visibility/
+ok
+test_config_list_includes_hidden_and_respects_grants (apps.dashboard.test_card_visibility.CardVisibilityTests.test_config_list_includes_hidden_and_respects_grants) ... Superadmin: created
+Admin: created
+ok
+test_default_visible_without_rows (apps.dashboard.test_card_visibility.CardVisibilityTests.test_default_visible_without_rows) ... Superadmin: created
+Admin: created
+ok
+test_hide_show_and_audit (apps.dashboard.test_card_visibility.CardVisibilityTests.test_hide_show_and_audit) ... Superadmin: created
+Admin: created
+ok
+test_schedule_requires_future_and_flips_by_server_clock (apps.dashboard.test_card_visibility.CardVisibilityTests.test_schedule_requires_future_and_flips_by_server_clock) ... Superadmin: created
+Admin: created
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+ok
+test_schedule_with_end_time_window (apps.dashboard.test_card_visibility.CardVisibilityTests.test_schedule_with_end_time_window) ... Superadmin: created
+Admin: created
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+ok
+test_show_hidden_clear_schedule (apps.dashboard.test_card_visibility.CardVisibilityTests.test_show_hidden_clear_schedule) ... Superadmin: created
+Admin: created
+ok
+test_stale_version_conflict (apps.dashboard.test_card_visibility.CardVisibilityTests.test_stale_version_conflict) ... Superadmin: created
+Admin: created
+Conflict: /api/dashboard/card-visibility/gstr2tally/
+Conflict: /api/dashboard/card-visibility/gstr2tally/
+ok
+test_unknown_project_and_invalid_mode (apps.dashboard.test_card_visibility.CardVisibilityTests.test_unknown_project_and_invalid_mode) ... Superadmin: created
+Admin: created
+Not Found: /api/dashboard/card-visibility/nope/
+Not Found: /api/dashboard/card-visibility/nope/
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+Bad Request: /api/dashboard/card-visibility/gstr2tally/
+ok
+test_inaccessible_legacy_database_still_counts_nexus_customers_and_says_it_is_incomplete (apps.dashboard.tests.NexusAuthoritativeDashboardTests.test_inaccessible_legacy_database_still_counts_nexus_customers_and_says_it_is_incomplete) ... Dashboard: legacy NoSuchLegacyDb database is not readable (('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchLegacyDb.dbo.Customers'. (208) (SQLExecDirectW)")); counting Nexus customers only
+ok
+test_lists_and_reports_agree_with_counts_without_legacy (apps.dashboard.tests.NexusAuthoritativeDashboardTests.test_lists_and_reports_agree_with_counts_without_legacy) ... Dashboard: legacy NoSuchLegacyDb database is not readable (('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchLegacyDb.dbo.Customers'. (208) (SQLExecDirectW)")); counting Nexus customers only
+Dashboard: legacy NoSuchLegacyDb database is not readable (('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchLegacyDb.dbo.Customers'. (208) (SQLExecDirectW)")); counting Nexus customers only
+Dashboard: legacy NoSuchLegacyDb database is not readable (('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchLegacyDb.dbo.Customers'. (208) (SQLExecDirectW)")); counting Nexus customers only
+ok
+test_readable_legacy_database_is_included_and_complete (apps.dashboard.tests.NexusAuthoritativeDashboardTests.test_readable_legacy_database_is_included_and_complete) ... ok
+test_unconfigured_legacy_database_is_nexus_only (apps.dashboard.tests.NexusAuthoritativeDashboardTests.test_unconfigured_legacy_database_is_nexus_only) ... ok
+test_unreadable_gstr_database_is_unavailable_not_zero (apps.dashboard.tests.NexusAuthoritativeDashboardTests.test_unreadable_gstr_database_is_unavailable_not_zero) ... ok
+test_a_customer_in_both_places_is_one_unit_with_the_latest_use (apps.dashboard.tests.NexusRecordedUsageTests.test_a_customer_in_both_places_is_one_unit_with_the_latest_use) ... ok
+test_cancelled_inactive_and_revoked_are_not_counted_as_active (apps.dashboard.tests.NexusRecordedUsageTests.test_cancelled_inactive_and_revoked_are_not_counted_as_active) ... ok
+test_used_and_not_used_come_from_nexus_device_usage (apps.dashboard.tests.NexusRecordedUsageTests.test_used_and_not_used_come_from_nexus_device_usage) ... FAIL
+test_api_is_superadmin_only (apps.dashboard.tests.ProjectUsageTests.test_api_is_superadmin_only) ... Superadmin: created
+Admin: created
+Unauthorized: /api/dashboard/project-usage/
+Unauthorized: /api/dashboard/project-usage/
+Unauthorized: /api/dashboard/project-usage/gstr2tally/used/
+Unauthorized: /api/dashboard/project-usage/gstr2tally/used/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/dashboard/project-usage/gstr2tally/used/
+Forbidden: /api/dashboard/project-usage/gstr2tally/used/
+ok
+test_api_summary_and_list (apps.dashboard.tests.ProjectUsageTests.test_api_summary_and_list) ... Superadmin: created
+Admin: created
+ok
+test_api_validation (apps.dashboard.tests.ProjectUsageTests.test_api_validation) ... Superadmin: created
+Admin: created
+Not Found: /api/dashboard/project-usage/nope/used/
+Not Found: /api/dashboard/project-usage/nope/used/
+Not Found: /api/dashboard/project-usage/gstr2tally/everything/
+Not Found: /api/dashboard/project-usage/gstr2tally/everything/
+Bad Request: /api/dashboard/project-usage/gstr2tally/used/
+Bad Request: /api/dashboard/project-usage/gstr2tally/used/
+Bad Request: /api/dashboard/project-usage/gstr2tally/used/
+Bad Request: /api/dashboard/project-usage/gstr2tally/used/
+ok
+test_each_registered_unit_is_listed_once (apps.dashboard.tests.ProjectUsageTests.test_each_registered_unit_is_listed_once) ... Superadmin: created
+Admin: created
+ok
+test_expiring_this_month_counts_by_expiry_date_and_status (apps.dashboard.tests.ProjectUsageTests.test_expiring_this_month_counts_by_expiry_date_and_status) ... Superadmin: created
+Admin: created
+ok
+test_gstr_counts (apps.dashboard.tests.ProjectUsageTests.test_gstr_counts) ... Superadmin: created
+Admin: created
+FAIL
+test_last_used_is_latest_event_in_kolkata_time (apps.dashboard.tests.ProjectUsageTests.test_last_used_is_latest_event_in_kolkata_time) ... Superadmin: created
+Admin: created
+ok
+test_lists_match_counts_and_contain_only_their_category (apps.dashboard.tests.ProjectUsageTests.test_lists_match_counts_and_contain_only_their_category) ... Superadmin: created
+Admin: created
+ok
+test_month_bounds_use_kolkata_time (apps.dashboard.tests.ProjectUsageTests.test_month_bounds_use_kolkata_time) ... Superadmin: created
+Admin: created
+ok
+test_prn_counts (apps.dashboard.tests.ProjectUsageTests.test_prn_counts) ... Superadmin: created
+Admin: created
+ok
+test_search_and_pagination (apps.dashboard.tests.ProjectUsageTests.test_search_and_pagination) ... Superadmin: created
+Admin: created
+ok
+test_unavailable_project_is_reported_not_fatal (apps.dashboard.tests.ProjectUsageTests.test_unavailable_project_is_reported_not_fatal) ... Superadmin: created
+Admin: created
+Dashboard: gstr2tally usage data is unavailable
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 260, in _run
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\views.py", line 36, in get
+    entry.update(usage.summary(code))
+                 ~~~~~~~~~~~~~^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 71, in guarded
+    return function(*args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 281, in summary
+    total, used = _run(sql, [])[0]
+                  ~~~~^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 263, in _run
+    raise ProjectUnavailable(str(exc)) from exc
+apps.dashboard.usage.ProjectUnavailable: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+Dashboard: gstr2tally usage list is unavailable
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 260, in _run
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\views.py", line 80, in get
+    data = usage.listing(project, category, search, page, page_size)
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 71, in guarded
+    return function(*args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 314, in listing
+    total = _run(base + f" SELECT COUNT(*) FROM base WHERE {where}", params)[0][0]
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 263, in _run
+    raise ProjectUnavailable(str(exc)) from exc
+apps.dashboard.usage.ProjectUnavailable: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+Service Unavailable: /api/dashboard/project-usage/gstr2tally/used/
+Service Unavailable: /api/dashboard/project-usage/gstr2tally/used/
+ok
+test_usage_report_api_filters_and_permissions (apps.dashboard.tests.ProjectUsageTests.test_usage_report_api_filters_and_permissions) ... Superadmin: created
+Admin: created
+Unauthorized: /api/reports/usage/
+Unauthorized: /api/reports/usage/
+Forbidden: /api/reports/usage/
+Forbidden: /api/reports/usage/
+FAIL
+test_usage_report_export_uses_the_same_filters (apps.dashboard.tests.ProjectUsageTests.test_usage_report_export_uses_the_same_filters) ... Superadmin: created
+Admin: created
+ok
+test_usage_report_one_unavailable_project_is_reported (apps.dashboard.tests.ProjectUsageTests.test_usage_report_one_unavailable_project_is_reported) ... Superadmin: created
+Admin: created
+Usage report: gstr2tally data is unavailable
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 260, in _run
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\report_views.py", line 150, in _usage_rows
+    rows += usage.report_rows(code, status, search)
+            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 71, in guarded
+    return function(*args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 348, in report_rows
+    rows = _run(
+        _base_sql(code)
+    ...<2 lines>...
+        params,
+    )
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 263, in _run
+    raise ProjectUnavailable(str(exc)) from exc
+apps.dashboard.usage.ProjectUnavailable: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+Usage report: gstr2tally data is unavailable
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 260, in _run
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\mssql\base.py", line 1009, in execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\report_views.py", line 150, in _usage_rows
+    rows += usage.report_rows(code, status, search)
+            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 71, in guarded
+    return function(*args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 348, in report_rows
+    rows = _run(
+        _base_sql(code)
+    ...<2 lines>...
+        params,
+    )
+  File "D:\SaiInfosysNexus\backend\apps\dashboard\usage.py", line 263, in _run
+    raise ProjectUnavailable(str(exc)) from exc
+apps.dashboard.usage.ProjectUnavailable: ('42S02', "[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'NoSuchDatabase.dbo.tally_import_job_tbl'. (208) (SQLExecDirectW)")
+Service Unavailable: /api/reports/usage/
+Service Unavailable: /api/reports/usage/
+ok
+test_usage_report_rows_match_counts_and_filters (apps.dashboard.tests.ProjectUsageTests.test_usage_report_rows_match_counts_and_filters) ... Superadmin: created
+Admin: created
+ok
+test_custom_static_header_with_prefix_and_extra_headers (apps.integrations.test_custom_auth.CustomAuthTests.test_custom_static_header_with_prefix_and_extra_headers) ... ok
+test_expired_token_is_renewed_once_after_401 (apps.integrations.test_custom_auth.CustomAuthTests.test_expired_token_is_renewed_once_after_401) ... ok
+test_invalid_credentials_missing_secret_and_rejected_api (apps.integrations.test_custom_auth.CustomAuthTests.test_invalid_credentials_missing_secret_and_rejected_api) ... ok
+test_login_jwt_is_fetched_cached_and_used_for_customer_requests (apps.integrations.test_custom_auth.CustomAuthTests.test_login_jwt_is_fetched_cached_and_used_for_customer_requests) ... ok
+test_none_bearer_and_api_key_unchanged (apps.integrations.test_custom_auth.CustomAuthTests.test_none_bearer_and_api_key_unchanged) ... ok
+test_oauth2_client_credentials (apps.integrations.test_custom_auth.CustomAuthTests.test_oauth2_client_credentials) ... ok
+test_only_superadmin_may_change_custom_auth (apps.integrations.test_custom_auth.CustomAuthTests.test_only_superadmin_may_change_custom_auth) ... Forbidden: /api/integrations/admin/projects/CAL001/api-config/
+ok
+test_save_reopen_without_secret_values_and_project_isolation (apps.integrations.test_custom_auth.CustomAuthTests.test_save_reopen_without_secret_values_and_project_isolation) ... ok
+test_saving_settings_discards_cached_token (apps.integrations.test_custom_auth.CustomAuthTests.test_saving_settings_discards_cached_token) ... ok
+test_token_url_ssrf_guard (apps.integrations.test_custom_auth.CustomAuthTests.test_token_url_ssrf_guard) ... ok
+test_validation_rejects_unsafe_or_unknown_settings (apps.integrations.test_custom_auth.CustomAuthTests.test_validation_rejects_unsafe_or_unknown_settings) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_auto_detect_errors_and_poll_mode_reads_one_sample_without_import (apps.integrations.test_custom_auth.PushModeSyncTests.test_auto_detect_errors_and_poll_mode_reads_one_sample_without_import) ... ok
+test_auto_detect_from_pasted_sample_nested_and_suggestions (apps.integrations.test_custom_auth.PushModeSyncTests.test_auto_detect_from_pasted_sample_nested_and_suggestions) ... ok
+test_end_to_end_webhook_registration_pending_list_save_and_allow_single_email (apps.integrations.test_custom_auth.PushModeSyncTests.test_end_to_end_webhook_registration_pending_list_save_and_allow_single_email) ... Conflict: /api/integrations/v1/customers/register
+ok
+test_inbound_registration_route_scope_mapping_and_audit (apps.integrations.test_custom_auth.PushModeSyncTests.test_inbound_registration_route_scope_mapping_and_audit) ... Conflict: /api/integrations/v1/customers/register
+Forbidden: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/customers/register
+ok
+test_poll_mode_still_pulls (apps.integrations.test_custom_auth.PushModeSyncTests.test_poll_mode_still_pulls) ... ok
+test_sync_now_in_push_mode_makes_no_outbound_call_and_logs_no_failure (apps.integrations.test_custom_auth.PushModeSyncTests.test_sync_now_in_push_mode_makes_no_outbound_call_and_logs_no_failure) ... Conflict: /api/integrations/admin/projects/PSH001/sync/
+ok
+test_webhook_activation_waits_for_a_live_authenticated_event (apps.integrations.test_custom_auth.PushModeSyncTests.test_webhook_activation_waits_for_a_live_authenticated_event) ... Conflict: /api/integrations/admin/projects/PSH001/activate/
+ok
+test_webhook_validation_never_calls_out_and_checks_mapping_against_sample (apps.integrations.test_custom_auth.PushModeSyncTests.test_webhook_validation_never_calls_out_and_checks_mapping_against_sample) ... ok
+test_approval_user_id_password_overrides_and_custom_license (apps.integrations.test_custom_auth.SyncModeValidationTests.test_approval_user_id_password_overrides_and_custom_license) ... Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/156/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/156/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/156/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/156/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/156/approve/
+Conflict: /api/integrations/admin/projects/PSH001/universe-customers/registration/157/approve/
+ok
+test_deleted_test_customer_can_register_again_and_rejections_are_logged (apps.integrations.test_custom_auth.SyncModeValidationTests.test_deleted_test_customer_can_register_again_and_rejections_are_logged) ... Conflict: /api/integrations/v1/customers/register
+FAIL
+test_detect_fields_requires_project_configure_permission (apps.integrations.test_custom_auth.SyncModeValidationTests.test_detect_fields_requires_project_configure_permission) ... Unauthorized: /api/integrations/admin/projects/PSH001/detect-fields/
+Forbidden: /api/integrations/admin/projects/PSH001/detect-fields/
+Forbidden: /api/integrations/admin/projects/MOTHYS/detect-fields/
+ok
+test_developer_email_is_concise_has_client_id_and_single_link_that_rotates_secret_once (apps.integrations.test_custom_auth.SyncModeValidationTests.test_developer_email_is_concise_has_client_id_and_single_link_that_rotates_secret_once) ... Forbidden: /api/integrations/admin/projects/PSH001/send-docs/
+Unauthorized: /api/integrations/v1/customers/register
+Bad Request: /api/integrations/developer-credentials/redeem/
+ok
+test_full_universal_sequence_registration_list_popup_save_and_allow_email_and_logs (apps.integrations.test_custom_auth.SyncModeValidationTests.test_full_universal_sequence_registration_list_popup_save_and_allow_email_and_logs) ... Unauthorized: /api/integrations/v1/customers/register
+ok
+test_handoff_expiry_rotation_tamper_and_duplicate_send (apps.integrations.test_custom_auth.SyncModeValidationTests.test_handoff_expiry_rotation_tamper_and_duplicate_send) ... Conflict: /api/integrations/admin/projects/PSH001/send-docs/
+Bad Request: /api/integrations/developer-credentials/redeem/
+Bad Request: /api/integrations/developer-credentials/redeem/
+Bad Request: /api/integrations/developer-credentials/redeem/
+ok
+test_local_environment_is_labelled (apps.integrations.test_custom_auth.SyncModeValidationTests.test_local_environment_is_labelled) ... ok
+test_polling_keeps_all_its_validation (apps.integrations.test_custom_auth.SyncModeValidationTests.test_polling_keeps_all_its_validation) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_rotation_issues_new_pair_invalidates_old_and_never_logs_the_secret (apps.integrations.test_custom_auth.SyncModeValidationTests.test_rotation_issues_new_pair_invalidates_old_and_never_logs_the_secret) ... Unauthorized: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/admin/projects/PSH001/rotate-credentials/
+ok
+test_switching_poll_to_webhook_keeps_valid_values_and_nexus_credentials_stay_mandatory (apps.integrations.test_custom_auth.SyncModeValidationTests.test_switching_poll_to_webhook_keeps_valid_values_and_nexus_credentials_stay_mandatory) ... Unauthorized: /api/integrations/v1/customers/register
+ok
+test_webhook_save_ignores_polling_only_fields_and_external_auth (apps.integrations.test_custom_auth.SyncModeValidationTests.test_webhook_save_ignores_polling_only_fields_and_external_auth) ... ok
+test_webhook_still_validates_external_auth_when_nexus_calls_other_project_apis (apps.integrations.test_custom_auth.SyncModeValidationTests.test_webhook_still_validates_external_auth_when_nexus_calls_other_project_apis) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_welcome_email_content_no_localhost_link_and_reset_for_approved (apps.integrations.test_custom_auth.SyncModeValidationTests.test_welcome_email_content_no_localhost_link_and_reset_for_approved) ... FAIL
+test_yearly_and_lifetime_terms (apps.integrations.test_custom_auth.SyncModeValidationTests.test_yearly_and_lifetime_terms) ... ok
+test_backend_framework_is_metadata_and_persists (apps.integrations.test_custom_auth.UniversalApiConfigTests.test_backend_framework_is_metadata_and_persists) ... ok
+test_basic_and_oauth2_authentication (apps.integrations.test_custom_auth.UniversalApiConfigTests.test_basic_and_oauth2_authentication) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_default_protocol_is_rest_and_existing_configs_keep_working (apps.integrations.test_custom_auth.UniversalApiConfigTests.test_default_protocol_is_rest_and_existing_configs_keep_working) ... ok
+test_other_protocol_saved_as_draft_but_never_called_or_activated (apps.integrations.test_custom_auth.UniversalApiConfigTests.test_other_protocol_saved_as_draft_but_never_called_or_activated) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_rest_backends_of_different_frameworks_map_by_configuration_only (apps.integrations.test_custom_auth.UniversalApiConfigTests.test_rest_backends_of_different_frameworks_map_by_configuration_only) ... ok
+test_unsupported_protocol_blocks_activation (apps.integrations.test_custom_auth.UniversalApiConfigTests.test_unsupported_protocol_blocks_activation) ... Conflict: /api/integrations/admin/projects/GQL001/activate/
+ok
+test_full_handoff_flow (apps.integrations.test_handoff.HandoffVerification.test_full_handoff_flow) ... Conflict: /api/integrations/v1/customers/register
+Unprocessable Content: /api/integrations/v1/customers/register
+Not Found: /api/integrations/v1/customers/update
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/activation/request
+Bad Request: /api/integrations/v1/activation/verify
+Conflict: /api/integrations/v1/activation/verify
+Conflict: /api/integrations/v1/activation/verify
+HANDOFF PASS POST customers/register [success] -> 201
+HANDOFF PASS POST customers/register [duplicate external id] -> 409
+HANDOFF PASS POST customers/register [validation error] -> 422
+HANDOFF PASS POST customers/update [success] -> 200
+HANDOFF PASS POST customers/update [unknown customer] -> 404
+HANDOFF PASS POST customers/import [success] -> 200
+HANDOFF PASS POST auth/verify [wrong password] -> 401
+HANDOFF PASS POST auth/verify [success] -> 200
+HANDOFF PASS POST auth/change-password [success] -> 200
+HANDOFF PASS POST licenses/validate [success] -> 200
+HANDOFF PASS POST activation/request [email not registered to this account] -> 401
+HANDOFF PASS POST activation/request [success] -> 200
+HANDOFF PASS POST activation/verify [wrong key] -> 400
+HANDOFF PASS POST activation/verify [success] -> 200
+HANDOFF PASS POST sessions/introspect [success] -> 200
+HANDOFF PASS POST auth/verify [login again on the authorised device] -> 200
+HANDOFF PASS POST activation/verify [second device: confirmation required] -> 409
+HANDOFF PASS POST devices/transfer/confirm [cancel] -> 200
+HANDOFF PASS POST devices/transfer/confirm [confirm] -> 200
+HANDOFF PASS POST sessions/introspect [old device after transfer] -> 200
+HANDOFF PASS POST usage/events [success] -> 200
+HANDOFF PASS POST usage/events [success] -> 200
+HANDOFF PASS POST sessions/logout [success] -> 200
+HANDOFF PASS GET projects/{code}/config [success] -> 200
+ok
+test_empty_project_deleted_project_with_customer_protected_edit_keeps_code (apps.integrations.test_manual_flow.DeleteAndEdit.test_empty_project_deleted_project_with_customer_protected_edit_keeps_code) ... Conflict: /api/integrations/admin/projects/HAS001/
+ok
+test_legacy_project_cannot_be_deleted (apps.integrations.test_manual_flow.DeleteAndEdit.test_legacy_project_cannot_be_deleted) ... Forbidden: /api/integrations/admin/projects/MOTHYS/
+ok
+test_admin_without_delete_grant_forbidden (apps.integrations.test_manual_flow.DeleteCustomer.test_admin_without_delete_grant_forbidden) ... Forbidden: /api/integrations/admin/projects/DEL001/universe-customers/customer/155/
+ok
+test_project_scoped_delete_with_history_protection (apps.integrations.test_manual_flow.DeleteCustomer.test_project_scoped_delete_with_history_protection) ... Not Found: /api/integrations/admin/projects/DEL001/universe-customers/customer/158/
+FAIL
+test_summary_counts_are_real_and_archived_filter_works (apps.integrations.test_manual_flow.HubSummary.test_summary_counts_are_real_and_archived_filter_works) ... ok
+test_admin_without_grant_cannot_add (apps.integrations.test_manual_flow.ManualFlow.test_admin_without_grant_cannot_add) ... Forbidden: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+ok
+test_expiry_enforced_edit_extend_renew_keep_identity (apps.integrations.test_manual_flow.ManualFlow.test_expiry_enforced_edit_extend_renew_keep_identity) ... ok
+test_gstin_optional_and_validated (apps.integrations.test_manual_flow.ManualFlow.test_gstin_optional_and_validated) ... Bad Request: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+ok
+test_identity_password_and_gstin (apps.integrations.test_manual_flow.ManualFlow.test_identity_password_and_gstin) ... ok
+test_license_terms (apps.integrations.test_manual_flow.ManualFlow.test_license_terms) ... Unprocessable Content: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+ok
+test_chosen_temporary_password_is_hashed_and_validated (apps.integrations.test_manual_flow.ManualProjectSave.test_chosen_temporary_password_is_hashed_and_validated) ... Bad Request: /api/integrations/admin/universe/manual-project/
+ok
+test_duplicate_project_name_rejected (apps.integrations.test_manual_flow.ManualProjectSave.test_duplicate_project_name_rejected) ... Bad Request: /api/integrations/admin/universe/manual-project/
+ok
+test_invalid_customer_creates_no_project (apps.integrations.test_manual_flow.ManualProjectSave.test_invalid_customer_creates_no_project) ... Unprocessable Content: /api/integrations/admin/universe/manual-project/
+Unprocessable Content: /api/integrations/admin/universe/manual-project/
+ok
+test_project_and_first_customer_in_one_save (apps.integrations.test_manual_flow.ManualProjectSave.test_project_and_first_customer_in_one_save) ... ok
+test_tally_no_project_rejects_manual_customer (apps.integrations.test_manual_flow.TallySlProjects.test_tally_no_project_rejects_manual_customer) ... Bad Request: /api/integrations/admin/projects/TS001/universe-customers/manual/
+ok
+test_tally_yes_and_no_both_api_setup_pending_in_tally_directory (apps.integrations.test_manual_flow.TallySlProjects.test_tally_yes_and_no_both_api_setup_pending_in_tally_directory) ... Bad Request: /api/integrations/admin/projects/
+ok
+test_manual_non_tally_project_and_customer (apps.integrations.test_project_create.ManualProjectTests.test_manual_non_tally_project_and_customer) ... Conflict: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+ok
+test_tally_project_stays_api_and_rejects_manual_add (apps.integrations.test_project_create.ManualProjectTests.test_tally_project_stays_api_and_rejects_manual_add) ... Bad Request: /api/integrations/admin/projects/TALLY001/universe-customers/manual/
+ok
+test_code_is_allocated_by_the_server_and_sequenced (apps.integrations.test_project_create.ProjectCreateTests.test_code_is_allocated_by_the_server_and_sequenced) ... ok
+test_duplicate_name_and_bad_email_rejected (apps.integrations.test_project_create.ProjectCreateTests.test_duplicate_name_and_bad_email_rejected) ... Bad Request: /api/integrations/admin/projects/
+Bad Request: /api/integrations/admin/projects/
+ok
+test_explicit_legacy_code_flow_unchanged (apps.integrations.test_project_create.ProjectCreateTests.test_explicit_legacy_code_flow_unchanged) ... ok
+test_name_is_required_normalised_and_uppercased (apps.integrations.test_project_create.ProjectCreateTests.test_name_is_required_normalised_and_uppercased) ... Bad Request: /api/integrations/admin/projects/
+ok
+test_saved_as_setup_pending_with_defaults_and_preview_does_not_reserve (apps.integrations.test_project_create.ProjectCreateTests.test_saved_as_setup_pending_with_defaults_and_preview_does_not_reserve) ... ok
+test_sequence_continues_beyond_999 (apps.integrations.test_project_create.ProjectCreateTests.test_sequence_continues_beyond_999) ... ok
+test_api_grant_is_project_scoped_and_does_not_grant_lifecycle_or_credentials (apps.integrations.test_project_management.ProjectManagementTests.test_api_grant_is_project_scoped_and_does_not_grant_lifecycle_or_credentials) ... Forbidden: /api/integrations/admin/projects/QA002/api-config/
+Forbidden: /api/integrations/admin/projects/QA001/rotate-credentials/
+Forbidden: /api/integrations/admin/projects/QA001/
+Forbidden: /api/integrations/admin/projects/QA001/
+ok
+test_archive_is_reversible_and_preserves_configuration_and_history (apps.integrations.test_project_management.ProjectManagementTests.test_archive_is_reversible_and_preserves_configuration_and_history) ... Conflict: /api/integrations/admin/projects/QA001/activate/
+ok
+test_archive_waits_for_running_sync_and_retains_customer_licence_and_session (apps.integrations.test_project_management.ProjectManagementTests.test_archive_waits_for_running_sync_and_retains_customer_licence_and_session) ... Conflict: /api/integrations/admin/projects/QA001/
+ok
+test_delete_is_only_for_empty_new_projects (apps.integrations.test_project_management.ProjectManagementTests.test_delete_is_only_for_empty_new_projects)
+Approved design: permanent delete only for an EMPTY new (CALENDAR) project; data -> 409 (archive instead); legacy -> 403. ... Forbidden: /api/integrations/admin/projects/QA001/
+Forbidden: /api/integrations/admin/projects/LEG001/
+Conflict: /api/integrations/admin/projects/BUSY001/
+ok
+test_rename_preserves_identity_and_credentials (apps.integrations.test_project_management.ProjectManagementTests.test_rename_preserves_identity_and_credentials) ... Bad Request: /api/integrations/admin/projects/QA001/
+ok
+test_api_failure_retries_logs_and_resumes_from_checkpoint (apps.integrations.test_pull.PullSyncTests.test_api_failure_retries_logs_and_resumes_from_checkpoint) ... Bad Gateway: /api/integrations/admin/projects/MOTHYS/sync/
+ok
+test_bad_record_is_logged_others_saved (apps.integrations.test_pull.PullSyncTests.test_bad_record_is_logged_others_saved) ... ok
+test_config_validation_and_audit (apps.integrations.test_pull.PullSyncTests.test_config_validation_and_audit) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_disabled_or_unconfigured_project_and_permissions (apps.integrations.test_pull.PullSyncTests.test_disabled_or_unconfigured_project_and_permissions) ... Conflict: /api/integrations/admin/projects/MOTHYS/sync/
+Unauthorized: /api/integrations/admin/projects/MOTHYS/sync/
+ok
+test_redirect_is_not_followed (apps.integrations.test_pull.PullSyncTests.test_redirect_is_not_followed) ... Bad Gateway: /api/integrations/admin/projects/MOTHYS/sync/
+ok
+test_send_docs_records_history_and_never_includes_secret (apps.integrations.test_pull.PullSyncTests.test_send_docs_records_history_and_never_includes_secret) ... Bad Request: /api/integrations/admin/projects/MOTHYS/send-docs/
+ok
+test_ssrf_guard (apps.integrations.test_pull.PullSyncTests.test_ssrf_guard) ... Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+ok
+test_sync_paginates_creates_and_is_idempotent (apps.integrations.test_pull.PullSyncTests.test_sync_paginates_creates_and_is_idempotent) ... ok
+test_email_has_user_id_and_one_time_link_but_no_secret (apps.integrations.test_setup_email.SetupEmail.test_email_has_user_id_and_one_time_link_but_no_secret) ... ok
+test_link_sets_password_once_and_expires_on_use (apps.integrations.test_setup_email.SetupEmail.test_link_sets_password_once_and_expires_on_use) ... Bad Request: /api/integrations/public/customer-setup/
+Bad Request: /api/integrations/public/customer-setup/
+Bad Request: /api/integrations/public/customer-setup/
+ok
+test_mail_failure_never_undoes_the_approval (apps.integrations.test_setup_email.SetupEmail.test_mail_failure_never_undoes_the_approval) ... ok
+test_resend_setup_link_is_a_staff_action_and_sends_again (apps.integrations.test_setup_email.SetupEmail.test_resend_setup_link_is_a_staff_action_and_sends_again) ... ok
+test_expired_licence_is_denied_everywhere_for_a_new_universal_project (apps.integrations.test_universal.CalendarLicenceTests.test_expired_licence_is_denied_everywhere_for_a_new_universal_project) ... Forbidden: /api/integrations/v1/auth/verify
+Forbidden: /api/integrations/v1/activation/request
+ok
+test_leap_day_rule (apps.integrations.test_universal.CalendarLicenceTests.test_leap_day_rule) ... ok
+test_legacy_project_keeps_its_contract_and_adds_an_explicit_authorized_flag (apps.integrations.test_universal.CalendarLicenceTests.test_legacy_project_keeps_its_contract_and_adds_an_explicit_authorized_flag) ... Forbidden: /api/integrations/v1/activation/request
+ok
+test_lifetime_has_no_expiry (apps.integrations.test_universal.CalendarLicenceTests.test_lifetime_has_no_expiry) ... ok
+test_new_projects_use_calendar_years_and_trial_3 (apps.integrations.test_universal.CalendarLicenceTests.test_new_projects_use_calendar_years_and_trial_3) ... ok
+test_yearly_renewal_calendar_vs_legacy_and_history (apps.integrations.test_universal.CalendarLicenceTests.test_yearly_renewal_calendar_vs_legacy_and_history) ... ok
+test_seeded_mothys_keeps_legacy_rules (apps.integrations.test_universal.RealMothysCompatibilityTests.test_seeded_mothys_keeps_legacy_rules) ... ok
+test_seeded_mothys_still_grants_and_renews_with_the_365_day_rule (apps.integrations.test_universal.RealMothysCompatibilityTests.test_seeded_mothys_still_grants_and_renews_with_the_365_day_rule) ... ok
+test_due_project_syncs_automatically_then_waits_for_its_interval (apps.integrations.test_universal.SchedulerTests.test_due_project_syncs_automatically_then_waits_for_its_interval) ... ok
+test_failure_is_logged_and_retried_with_backoff (apps.integrations.test_universal.SchedulerTests.test_failure_is_logged_and_retried_with_backoff) ... ok
+test_scheduler_is_off_in_tests_and_one_off_commands (apps.integrations.test_universal.SchedulerTests.test_scheduler_is_off_in_tests_and_one_off_commands) ... ok
+test_second_worker_cannot_sync_the_same_project_at_once (apps.integrations.test_universal.SchedulerTests.test_second_worker_cannot_sync_the_same_project_at_once) ... ok
+test_each_mandatory_field_is_enforced (apps.integrations.test_universal.TallyVerificationTests.test_each_mandatory_field_is_enforced) ... ok
+test_missing_tally_data_is_pending_with_no_licence_or_serial (apps.integrations.test_universal.TallyVerificationTests.test_missing_tally_data_is_pending_with_no_licence_or_serial) ... ok
+test_non_tally_project_is_unchanged (apps.integrations.test_universal.TallyVerificationTests.test_non_tally_project_is_unchanged) ... ok
+test_pull_sync_saves_pending_and_verified_tally_customers (apps.integrations.test_universal.TallyVerificationTests.test_pull_sync_saves_pending_and_verified_tally_customers) ... ok
+test_requirement_change_is_superadmin_only_and_audited (apps.integrations.test_universal.TallyVerificationTests.test_requirement_change_is_superadmin_only_and_audited) ... Forbidden: /api/integrations/admin/projects/MOTHYS/
+ok
+test_retry_verifies_a_pending_customer_and_duplicate_serial_is_refused (apps.integrations.test_universal.TallyVerificationTests.test_retry_verifies_a_pending_customer_and_duplicate_serial_is_refused) ... Conflict: /api/integrations/admin/projects/MOTHYS/tally-pending/9/retry/
+ok
+test_valid_tally_uses_tally_serial_as_user_id_and_stores_details (apps.integrations.test_universal.TallyVerificationTests.test_valid_tally_uses_tally_serial_as_user_id_and_stores_details) ... ok
+test_device_transfer_history_lists_from_and_to_devices (apps.integrations.test_universal.UsageReportTests.test_device_transfer_history_lists_from_and_to_devices) ... ok
+test_durations_come_from_heartbeats_and_idle_markers_only (apps.integrations.test_universal.UsageReportTests.test_durations_come_from_heartbeats_and_idle_markers_only) ... ok
+test_filters_and_staff_permissions (apps.integrations.test_universal.UsageReportTests.test_filters_and_staff_permissions) ... Forbidden: /api/integrations/admin/projects/MOTHYS/usage-report/
+Forbidden: /api/integrations/admin/projects/MOTHYS/renewals/
+ok
+test_no_heartbeat_means_no_duration_claim (apps.integrations.test_universal.UsageReportTests.test_no_heartbeat_means_no_duration_claim) ... ok
+test_expiry_notifications_are_deduplicated_scoped_and_open_the_customer (apps.integrations.test_universe_customers.ConsolidatedExpiryAndNotifications.test_expiry_notifications_are_deduplicated_scoped_and_open_the_customer) ... ok
+test_report_access_is_project_scoped_for_admin_and_user (apps.integrations.test_universe_customers.ConsolidatedExpiryAndNotifications.test_report_access_is_project_scoped_for_admin_and_user) ... Bad Request: /api/staff/expiry-report/
+ok
+test_report_includes_universe_and_legacy_deduplicated_with_filters (apps.integrations.test_universe_customers.ConsolidatedExpiryAndNotifications.test_report_includes_universe_and_legacy_deduplicated_with_filters) ... FAIL
+test_set_license_custom_days_persists_and_validates (apps.integrations.test_universe_customers.CustomDaysLicenseChange.test_set_license_custom_days_persists_and_validates) ... Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/200/set-license/
+Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/200/set-license/
+ok
+test_admin_password_lifetime_confirm_and_extend_audit (apps.integrations.test_universe_customers.CustomersListAndPopup.test_admin_password_lifetime_confirm_and_extend_audit) ... Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/201/extend-trial/
+Conflict: /api/integrations/admin/projects/PMP/universe-customers/customer/201/set-license/
+ok
+test_edit_extend_renew_change_type_suspend_and_reset_password (apps.integrations.test_universe_customers.CustomersListAndPopup.test_edit_extend_renew_change_type_suspend_and_reset_password) ... Conflict: /api/integrations/admin/projects/PMP/universe-customers/customer/202/
+Conflict: /api/integrations/admin/projects/PMP/universe-customers/customer/202/renew/
+ok
+test_edit_registration_before_approval_and_hold_reject (apps.integrations.test_universe_customers.CustomersListAndPopup.test_edit_registration_before_approval_and_hold_reject) ... Conflict: /api/integrations/admin/projects/PMP/universe-customers/registration/203/approve/
+Bad Request: /api/integrations/admin/projects/PMP/universe-customers/registration/203/extend-trial/
+ok
+test_list_shows_fetched_customers_with_mapped_fields_before_approval (apps.integrations.test_universe_customers.CustomersListAndPopup.test_list_shows_fetched_customers_with_mapped_fields_before_approval) ... ok
+test_popup_preview_then_save_and_allow_then_view_mode_never_exposes_secrets (apps.integrations.test_universe_customers.CustomersListAndPopup.test_popup_preview_then_save_and_allow_then_view_mode_never_exposes_secrets) ... ok
+test_view_mode_sections_usage_devices_history (apps.integrations.test_universe_customers.CustomersListAndPopup.test_view_mode_sections_usage_devices_history) ... ok
+test_legacy_customer_already_present_as_universal_is_not_repeated (apps.integrations.test_universe_customers.LegacyConsolidatedView.test_legacy_customer_already_present_as_universal_is_not_repeated) ... ok
+test_legacy_rows_are_labelled_read_only_and_unchanged (apps.integrations.test_universe_customers.LegacyConsolidatedView.test_legacy_rows_are_labelled_read_only_and_unchanged) ... ok
+test_unmapped_projects_show_no_legacy_rows (apps.integrations.test_universe_customers.LegacyConsolidatedView.test_unmapped_projects_show_no_legacy_rows) ... ok
+test_dismiss_is_per_user_persistent_and_keeps_business_data (apps.integrations.test_universe_customers.NotificationDismiss.test_dismiss_is_per_user_persistent_and_keeps_business_data) ... Not Found: /api/integrations/admin/notifications/999999/dismiss/
+ok
+test_enabled_universe_projects_get_cards_even_while_setup_pending (apps.integrations.test_universe_customers.OverallDashboardCards.test_enabled_universe_projects_get_cards_even_while_setup_pending) ... ok
+test_admin_sees_and_does_only_what_was_granted (apps.integrations.test_universe_customers.PermissionsAndIsolation.test_admin_sees_and_does_only_what_was_granted) ... Forbidden: /api/integrations/admin/projects/PMP/universe-customers/registration/220/approve/
+Forbidden: /api/integrations/admin/projects/PMP/universe-customers/registration/220/
+Forbidden: /api/integrations/admin/projects/OTHER2/universe-customers/
+Not Found: /api/integrations/admin/projects/PMP/universe-customers/registration/222/
+Not Found: /api/integrations/admin/projects/PMP/universe-customers/registration/222/
+ok
+test_restricted_user_and_developer_have_no_universe_access (apps.integrations.test_universe_customers.PermissionsAndIsolation.test_restricted_user_and_developer_have_no_universe_access) ... Forbidden: /api/integrations/admin/universe/projects/
+Forbidden: /api/integrations/admin/universe/cards/
+Forbidden: /api/integrations/admin/projects/PMP/universe-customers/
+Forbidden: /api/integrations/admin/projects/PMP/universe-dashboard/
+Forbidden: /api/integrations/admin/universe/projects/
+Forbidden: /api/integrations/admin/universe/cards/
+Forbidden: /api/integrations/admin/projects/PMP/universe-customers/
+Forbidden: /api/integrations/admin/projects/PMP/universe-dashboard/
+ok
+test_sidebar_registry_is_permission_aware_and_excludes_legacy_products (apps.integrations.test_universe_customers.PermissionsAndIsolation.test_sidebar_registry_is_permission_aware_and_excludes_legacy_products) ... ok
+test_classification_is_unavailable_without_telemetry_and_real_with_it (apps.integrations.test_universe_customers.ProjectDashboard.test_classification_is_unavailable_without_telemetry_and_real_with_it) ... ok
+test_not_a_universe_project (apps.integrations.test_universe_customers.ProjectDashboard.test_not_a_universe_project) ... Not Found: /api/integrations/admin/projects/MOTHYS/universe-dashboard/
+ok
+test_recent_device_transfers_count (apps.integrations.test_universe_customers.ProjectDashboard.test_recent_device_transfers_count) ... ok
+test_admin_list_is_filtered_by_the_api_and_cannot_configure (apps.integrations.test_universe_customers.ProjectHub.test_admin_list_is_filtered_by_the_api_and_cannot_configure) ... ok
+test_pagination_search_type_status_run_on_the_server (apps.integrations.test_universe_customers.ProjectHub.test_pagination_search_type_status_run_on_the_server) ... ok
+test_project_detail_not_found_forbidden_ok (apps.integrations.test_universe_customers.ProjectHub.test_project_detail_not_found_forbidden_ok) ... Not Found: /api/integrations/admin/universe/projects/NOSUCH/
+Not Found: /api/integrations/admin/universe/projects/MOTHYS/
+Forbidden: /api/integrations/admin/universe/projects/H001/
+ok
+test_row_shape_customer_count_and_last_sync (apps.integrations.test_universe_customers.ProjectHub.test_row_shape_customer_count_and_last_sync) ... ok
+test_user_and_developer_roles_have_no_hub_access (apps.integrations.test_universe_customers.ProjectHub.test_user_and_developer_roles_have_no_hub_access) ... Forbidden: /api/integrations/admin/universe/hub/
+Forbidden: /api/integrations/admin/universe/projects/PMP/
+Forbidden: /api/integrations/admin/universe/hub/
+Forbidden: /api/integrations/admin/universe/projects/PMP/
+ok
+test_numeric_password_saved_as_hash_emailed_and_must_change (apps.integrations.test_universe_customers.SimpleTemporaryPassword.test_numeric_password_saved_as_hash_emailed_and_must_change) ... Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/registration/246/approve/
+ok
+test_policy_accepts_short_simple_passwords_and_rejects_empty (apps.integrations.test_universe_customers.SimpleTemporaryPassword.test_policy_accepts_short_simple_passwords_and_rejects_empty) ... ok
+test_tally_section_blocks_approval_until_verified_and_user_id_is_the_serial (apps.integrations.test_universe_customers.TallyPopup.test_tally_section_blocks_approval_until_verified_and_user_id_is_the_serial) ... Conflict: /api/integrations/admin/projects/PMPT/universe-customers/registration/249/approve/
+ok
+test_migrated_customer_logs_in_with_original_password_and_expiry_and_only_in_own_project (apps.integrations.test_universe_customers.TallyslMigratedLogin.test_migrated_customer_logs_in_with_original_password_and_expiry_and_only_in_own_project) ... ok
+test_preserves_identity_and_expiry_is_idempotent_and_issues_no_trial (apps.integrations.test_universe_customers.TallyslMigratedLogin.test_preserves_identity_and_expiry_is_idempotent_and_issues_no_trial) ... ok
+test_preserves_identity_and_expiry_is_idempotent_and_issues_no_trial (apps.integrations.test_universe_customers.TallyslMigration.test_preserves_identity_and_expiry_is_idempotent_and_issues_no_trial) ... ok
+test_existing_customers_listed_once_per_serial_even_with_shared_email_and_repeated_reads (apps.integrations.test_universe_customers.TallyslRealCustomersView.test_existing_customers_listed_once_per_serial_even_with_shared_email_and_repeated_reads) ... ok
+test_expired_and_unmapped (apps.integrations.test_universe_customers.TallyslRealCustomersView.test_expired_and_unmapped) ... ok
+test_paid_enforced_years_custom_lifetime_extend_and_credentials_unchanged (apps.integrations.test_universe_customers.UniverseActivationPopupAdapter.test_paid_enforced_years_custom_lifetime_extend_and_credentials_unchanged) ... Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/215/set-license/
+ok
+test_forgot_and_reset (apps.integrations.test_universe_delete.ForgotReset.test_forgot_and_reset) ... Bad Request: /api/integrations/v1/auth/reset-password
+Bad Request: /api/integrations/v1/auth/reset-password
+ok
+test_restore (apps.integrations.test_universe_delete.Restore.test_restore) ... Not Found: /api/integrations/admin/projects/PMR/universe-customers/customer/217/restore/
+ok
+test_restore_license_keeps_validity_and_password (apps.integrations.test_universe_delete.RestoreLicense.test_restore_license_keeps_validity_and_password) ... Conflict: /api/integrations/admin/projects/PML/universe-customers/customer/218/restore-license/
+ok
+test_delete_revokes_hides_and_lookup_tolerates_prefix (apps.integrations.test_universe_delete.SafeDeleteAndLookup.test_delete_revokes_hides_and_lookup_tolerates_prefix) ... Not Found: /api/integrations/v1/licenses/validate
+Unauthorized: /api/integrations/v1/auth/verify
+ok
+test_developer_can_configure_and_test_only_the_assigned_project (apps.integrations.test_universe_lifecycle.DeveloperWorkspace.test_developer_can_configure_and_test_only_the_assigned_project) ... Forbidden: /api/integrations/dev/projects/OTHERPRJ/
+Forbidden: /api/integrations/dev/projects/OTHERPRJ/api-config/
+Forbidden: /api/integrations/dev/projects/OTHERPRJ/docs/markdown/
+Forbidden: /api/integrations/dev/projects/OTHERPRJ/api-config/
+ok
+test_developer_is_denied_everything_else (apps.integrations.test_universe_lifecycle.DeveloperWorkspace.test_developer_is_denied_everything_else) ... Forbidden: /api/integrations/admin/registrations/
+Forbidden: /api/integrations/admin/registrations/271/approve/
+Forbidden: /api/integrations/admin/projects/
+Forbidden: /api/integrations/admin/projects/PMP/activate/
+Forbidden: /api/integrations/admin/projects/PMP/sync/
+Forbidden: /api/integrations/admin/projects/PMP/send-docs/
+Forbidden: /api/integrations/admin/projects/PMP/rotate-credentials/
+Forbidden: /api/integrations/admin/projects/PMP/customers/
+Forbidden: /api/config/staff/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/integrations/admin/notifications/
+ok
+test_only_superadmin_can_assign_developers_and_codes_are_validated (apps.integrations.test_universe_lifecycle.DeveloperWorkspace.test_only_superadmin_can_assign_developers_and_codes_are_validated) ... Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Forbidden: /api/config/staff/
+ok
+test_cancel_keeps_system_a_and_ok_revokes_it_atomically (apps.integrations.test_universe_lifecycle.DeviceTransfer.test_cancel_keeps_system_a_and_ok_revokes_it_atomically) ... Conflict: /api/integrations/v1/devices/authorize
+ok
+test_same_device_relogin_does_not_ask_for_confirmation (apps.integrations.test_universe_lifecycle.DeviceTransfer.test_same_device_relogin_does_not_ask_for_confirmation) ... ok
+test_mothys_is_not_universe (apps.integrations.test_universe_lifecycle.LegacyUnchanged.test_mothys_is_not_universe) ... ok
+test_activity_events_appear_in_the_usage_report (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_activity_events_appear_in_the_usage_report) ... ok
+test_bad_mapping_and_unreachable_api_give_actionable_messages_and_block_activation (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_bad_mapping_and_unreachable_api_give_actionable_messages_and_block_activation) ... Conflict: /api/integrations/admin/projects/PMP/activate/
+ok
+test_config_validation_and_activation_gate (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_config_validation_and_activation_gate) ... Conflict: /api/integrations/admin/projects/PMP/activate/
+ok
+test_expired_license_is_denied_and_renewal_restores_access (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_expired_license_is_denied_and_renewal_restores_access) ... Forbidden: /api/integrations/v1/auth/verify
+Forbidden: /api/integrations/v1/devices/authorize
+ok
+test_hold_reject_and_no_access_before_approval (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_hold_reject_and_no_access_before_approval) ... Conflict: /api/integrations/admin/registrations/281/approve/
+Unauthorized: /api/integrations/v1/auth/verify
+ok
+test_license_types_and_validation (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_license_types_and_validation) ... Unprocessable Content: /api/integrations/admin/registrations/282/approve/
+Unprocessable Content: /api/integrations/admin/registrations/282/approve/
+Unprocessable Content: /api/integrations/admin/registrations/282/approve/
+ok
+test_login_verification_password_change_and_device_authorization (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_login_verification_password_change_and_device_authorization) ... Unauthorized: /api/integrations/v1/auth/verify
+Forbidden: /api/integrations/v1/activation/request
+ok
+test_push_registration_is_queued_too (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_push_registration_is_queued_too) ... Conflict: /api/integrations/v1/customers/register
+ok
+test_repeated_push_never_auto_approves_a_registration_queued_by_sync_or_held (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_repeated_push_never_auto_approves_a_registration_queued_by_sync_or_held) ... ok
+test_save_and_allow_generates_credentials_and_is_idempotent (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_save_and_allow_generates_credentials_and_is_idempotent) ... ok
+test_staff_scope_registrations_are_superadmin_only (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_staff_scope_registrations_are_superadmin_only) ... Forbidden: /api/integrations/admin/registrations/
+Forbidden: /api/integrations/admin/registrations/292/approve/
+ok
+test_sync_queues_registrations_notifies_and_issues_nothing (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_sync_queues_registrations_notifies_and_issues_nothing) ... ok
+test_trial_customer_can_log_in_immediately_but_device_authorization_still_applies (apps.integrations.test_universe_lifecycle.NonTallyLifecycle.test_trial_customer_can_log_in_immediately_but_device_authorization_still_applies) ... Conflict: /api/integrations/v1/devices/authorize
+ok
+test_admin_approval_of_a_synced_tally_registration_still_works (apps.integrations.test_universe_lifecycle.TallyLifecycle.test_admin_approval_of_a_synced_tally_registration_still_works) ... ok
+test_retry_verification_through_the_configured_tally_api (apps.integrations.test_universe_lifecycle.TallyLifecycle.test_retry_verification_through_the_configured_tally_api) ... Conflict: /api/integrations/admin/registrations/297/retry-tally/
+ok
+test_tally_api_validation_and_activation_requires_it (apps.integrations.test_universe_lifecycle.TallyLifecycle.test_tally_api_validation_and_activation_requires_it) ... Conflict: /api/integrations/admin/projects/PMPT/activate/
+ok
+test_verified_tally_data_starts_the_automatic_trial_and_keeps_the_tally_serial (apps.integrations.test_universe_lifecycle.TallyLifecycle.test_verified_tally_data_starts_the_automatic_trial_and_keeps_the_tally_serial) ... Conflict: /api/integrations/v1/tally/submit
+ok
+test_without_mandatory_tally_data_nothing_is_issued_and_approval_is_refused (apps.integrations.test_universe_lifecycle.TallyLifecycle.test_without_mandatory_tally_data_nothing_is_issued_and_approval_is_refused) ... Conflict: /api/integrations/admin/registrations/300/approve/
+ok
+test_connection_test_creates_nothing_and_is_not_a_live_registration (apps.integrations.test_universe_lifecycle.WebhookConnectionTest.test_connection_test_creates_nothing_and_is_not_a_live_registration) ... Unauthorized: /api/integrations/v1/webhook/test
+Forbidden: /api/integrations/v1/webhook/test
+ok
+test_activation_key_rules_and_session (apps.integrations.tests.ActivationTests.test_activation_key_rules_and_session) ... Unauthorized: /api/integrations/v1/activation/request
+Bad Request: /api/integrations/v1/activation/verify
+Bad Request: /api/integrations/v1/activation/verify
+ok
+test_device_transfer_confirm_revokes_old_device_and_cancel_keeps_it (apps.integrations.tests.ActivationTests.test_device_transfer_confirm_revokes_old_device_and_cancel_keeps_it) ... Conflict: /api/integrations/v1/activation/verify
+Conflict: /api/integrations/v1/activation/verify
+ok
+test_key_expiry_rate_limit_and_attempt_cap (apps.integrations.tests.ActivationTests.test_key_expiry_rate_limit_and_attempt_cap) ... Bad Request: /api/integrations/v1/activation/verify
+Too Many Requests: /api/integrations/v1/activation/request
+Bad Request: /api/integrations/v1/activation/verify
+ok
+test_session_of_another_project_is_not_visible (apps.integrations.tests.ActivationTests.test_session_of_another_project_is_not_visible) ... ok
+test_transfer_disabled_and_expired_licence_and_logout (apps.integrations.tests.ActivationTests.test_transfer_disabled_and_expired_licence_and_logout) ... Forbidden: /api/integrations/v1/activation/verify
+ok
+test_sync_updates_inactivation_and_failure_log (apps.integrations.tests.AuthTests.test_sync_updates_inactivation_and_failure_log) ... Not Found: /api/integrations/v1/customers/update
+Unprocessable Content: /api/integrations/v1/customers/update
+Not Found: /api/integrations/admin/failed-sync/27/retry/
+ok
+test_verify_lockout_and_password_change (apps.integrations.tests.AuthTests.test_verify_lockout_and_password_change) ... Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Locked: /api/integrations/v1/auth/verify
+ok
+test_activate_license_popup_action_custom_days_password_and_email (apps.integrations.tests.MothysProductTests.test_activate_license_popup_action_custom_days_password_and_email) ... Conflict: /api/integrations/admin/projects/MOTHYS/product-customers/240/set-license/
+Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/240/set-license/
+ok
+test_cancel_and_inactivate_revoke_session_immediately (apps.integrations.tests.MothysProductTests.test_cancel_and_inactivate_revoke_session_immediately) ... ok
+test_customers_list_filters_dashboard_counts_match (apps.integrations.tests.MothysProductTests.test_customers_list_filters_dashboard_counts_match) ... ok
+test_detail_histories_and_export_and_staff_only (apps.integrations.tests.MothysProductTests.test_detail_histories_and_export_and_staff_only) ... Conflict: /api/integrations/v1/activation/verify
+Forbidden: /api/integrations/admin/projects/MOTHYS/product-customers/
+ok
+test_e2e_register_trial_login_paid_years_lifetime_custom_extend (apps.integrations.tests.MothysProductTests.test_e2e_register_trial_login_paid_years_lifetime_custom_extend) ... Conflict: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/auth/verify
+Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/246/set-license/
+ok
+test_emailed_password_matches_stored_hash_and_error_codes_are_distinct (apps.integrations.tests.MothysProductTests.test_emailed_password_matches_stored_hash_and_error_codes_are_distinct) ... Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Conflict: /api/integrations/v1/customers/register
+ok
+test_license_actions_trial_annual_lifetime (apps.integrations.tests.MothysProductTests.test_license_actions_trial_annual_lifetime) ... Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/248/extend-trial/
+Conflict: /api/integrations/admin/projects/MOTHYS/product-customers/248/renew/
+Conflict: /api/integrations/admin/projects/MOTHYS/product-customers/248/cancel-trial/
+ok
+test_new_registration_trial_default_three_days_active_and_login_works (apps.integrations.tests.MothysProductTests.test_new_registration_trial_default_three_days_active_and_login_works) ... Unauthorized: /api/integrations/v1/auth/verify
+ok
+test_paid_registration_pending_then_approved_and_scoped_to_project (apps.integrations.tests.MothysProductTests.test_paid_registration_pending_then_approved_and_scoped_to_project) ... Not Found: /api/integrations/admin/projects/OTHER/product-customers/250/
+ok
+test_paid_required_custom_date_credentials_unchanged_and_trial_extend (apps.integrations.tests.MothysProductTests.test_paid_required_custom_date_credentials_unchanged_and_trial_extend) ... Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/251/set-license/
+Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/251/set-license/
+ok
+test_seed_migration_defaults (apps.integrations.tests.MothysProductTests.test_seed_migration_defaults) ... ok
+test_ten_customers_each_get_unique_id_one_email_active_trial_and_working_login (apps.integrations.tests.MothysProductTests.test_ten_customers_each_get_unique_id_one_email_active_trial_and_working_login) ... Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+ok
+test_three_reports_scoped_filtered_and_exported (apps.integrations.tests.MothysReportTests.test_three_reports_scoped_filtered_and_exported) ... Not Found: /api/integrations/admin/projects/MOTHYS/reports/nope/
+Forbidden: /api/integrations/admin/projects/MOTHYS/reports/expiry/
+ok
+test_health_check_alone_does_not_verify_integration (apps.integrations.tests.ProjectTests.test_health_check_alone_does_not_verify_integration) ... ok
+test_new_project_is_setup_pending_with_one_time_secret_and_hashed_storage (apps.integrations.tests.ProjectTests.test_new_project_is_setup_pending_with_one_time_secret_and_hashed_storage) ... ok
+test_rotation_kills_old_secret_and_docs_match_routes (apps.integrations.tests.ProjectTests.test_rotation_kills_old_secret_and_docs_match_routes) ... Unauthorized: /api/integrations/v1/customers/register
+ok
+test_staff_only_and_tally_serial_projects_refused (apps.integrations.tests.ProjectTests.test_staff_only_and_tally_serial_projects_refused) ... Forbidden: /api/integrations/admin/projects/
+Unauthorized: /api/integrations/admin/projects/
+ok
+test_failed_welcome_can_be_resent_with_new_password (apps.integrations.tests.RegistrationTests.test_failed_welcome_can_be_resent_with_new_password) ... Unauthorized: /api/integrations/v1/auth/verify
+ok
+test_paid_licence_is_not_auto_activated (apps.integrations.tests.RegistrationTests.test_paid_licence_is_not_auto_activated) ... Forbidden: /api/integrations/v1/activation/request
+ok
+test_register_creates_serial_userid_trial_and_one_welcome_email_without_activation_key (apps.integrations.tests.RegistrationTests.test_register_creates_serial_userid_trial_and_one_welcome_email_without_activation_key) ... ok
+test_serials_unique_and_bulk_import_reports_failures (apps.integrations.tests.RegistrationTests.test_serials_unique_and_bulk_import_reports_failures) ... ok
+test_validation_duplicates_and_idempotency (apps.integrations.tests.RegistrationTests.test_validation_duplicates_and_idempotency) ... Unprocessable Content: /api/integrations/v1/customers/register
+Unprocessable Content: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+ok
+test_existing_urls_unchanged (apps.integrations.tests.RegressionIsolation.test_existing_urls_unchanged) ... ok
+test_consistent_error_envelope_and_bad_json (apps.integrations.tests.SecurityTests.test_consistent_error_envelope_and_bad_json) ... Bad Request: /api/integrations/v1/customers/register
+ok
+test_credentials_and_project_scope (apps.integrations.tests.SecurityTests.test_credentials_and_project_scope) ... Unauthorized: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/customers/register
+Forbidden: /api/integrations/v1/customers/register
+Forbidden: /api/integrations/v1/customers/register
+ok
+test_rate_limit (apps.integrations.tests.SecurityTests.test_rate_limit) ... Not Found: /api/integrations/v1/licenses/validate
+Not Found: /api/integrations/v1/licenses/validate
+Not Found: /api/integrations/v1/licenses/validate
+Too Many Requests: /api/integrations/v1/licenses/validate
+Too Many Requests: /api/integrations/v1/licenses/validate
+ok
+test_default_rejects_shared_email_and_enabled_project_allows_distinct_customers (apps.integrations.tests.SharedEmailPolicyTests.test_default_rejects_shared_email_and_enabled_project_allows_distinct_customers) ... Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+ok
+test_registration_creates_exactly_one_universal_customer_and_licence_and_no_legacy_record (apps.integrations.tests.UniversalOnlyRegistrationTests.test_registration_creates_exactly_one_universal_customer_and_licence_and_no_legacy_record) ... Conflict: /api/integrations/v1/customers/register
+ok
+test_classification_is_ordered_and_non_overlapping (apps.integrations.tests.UsageDashboardTests.test_classification_is_ordered_and_non_overlapping) ... ok
+test_expiry_counts (apps.integrations.tests.UsageDashboardTests.test_expiry_counts) ... ok
+test_usage_events_integration_status_and_dashboard (apps.integrations.tests.UsageDashboardTests.test_usage_events_integration_status_and_dashboard) ... Unprocessable Content: /api/integrations/v1/usage/events
+ok
+test_activation_fails_closed_without_a_signing_key (apps.registrations.test_activation.ActivationTests.test_activation_fails_closed_without_a_signing_key) ... Service Unavailable: /api/device/prn-auto-print/activate/
+ok
+test_cancelled_inactive_and_expired_licences_cannot_activate (apps.registrations.test_activation.ActivationTests.test_cancelled_inactive_and_expired_licences_cannot_activate) ... Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/activate/
+ok
+test_full_first_run_flow_activate_sign_in_change_password_then_work (apps.registrations.test_activation.ActivationTests.test_full_first_run_flow_activate_sign_in_change_password_then_work) ... Forbidden: /api/device/prn-auto-print/usage/
+Unauthorized: /api/device/prn-auto-print/login/
+ok
+test_key_is_forgiving_about_case_and_dashes_and_the_api_is_prn_only (apps.registrations.test_activation.ActivationTests.test_key_is_forgiving_about_case_and_dashes_and_the_api_is_prn_only) ... Not Found: /api/device/gstr2tally/activate/
+ok
+test_only_one_computer_per_licence_and_reinstall_keeps_dates (apps.registrations.test_activation.ActivationTests.test_only_one_computer_per_licence_and_reinstall_keeps_dates) ... Conflict: /api/device/prn-auto-print/activate/
+Unauthorized: /api/device/prn-auto-print/entitlement/
+ok
+test_serial_and_key_issue_a_signed_device_bound_entitlement_without_a_password (apps.registrations.test_activation.ActivationTests.test_serial_and_key_issue_a_signed_device_bound_entitlement_without_a_password) ... ok
+test_staff_device_view_shows_usage_but_no_secrets (apps.registrations.test_activation.ActivationTests.test_staff_device_view_shows_usage_but_no_secrets) ... Superadmin: created
+Admin: created
+ok
+test_usage_is_recorded_only_for_a_signed_in_active_device (apps.registrations.test_activation.ActivationTests.test_usage_is_recorded_only_for_a_signed_in_active_device) ... Bad Request: /api/device/prn-auto-print/usage/
+Bad Request: /api/device/prn-auto-print/usage/
+ok
+test_usage_needs_a_valid_signature_token_and_licence (apps.registrations.test_activation.ActivationTests.test_usage_needs_a_valid_signature_token_and_licence) ... Unauthorized: /api/device/prn-auto-print/usage/
+Unauthorized: /api/device/prn-auto-print/usage/
+Forbidden: /api/device/prn-auto-print/usage/
+ok
+test_wrong_serial_or_key_are_indistinguishable_and_change_nothing (apps.registrations.test_activation.ActivationTests.test_wrong_serial_or_key_are_indistinguishable_and_change_nothing) ... activation rejected project=prn-auto-print reason=key_mismatch serial=...678 key_chars=16
+Unauthorized: /api/device/prn-auto-print/activate/
+activation rejected project=prn-auto-print reason=unknown_serial serial=...999 key_chars=16
+Unauthorized: /api/device/prn-auto-print/activate/
+Bad Request: /api/device/prn-auto-print/activate/
+Bad Request: /api/device/prn-auto-print/activate/
+ok
+test_a_computer_registered_to_another_customer_is_still_a_first_activation_for_a_new_customer (apps.registrations.test_activation_approval.ActivationApprovalTests.test_a_computer_registered_to_another_customer_is_still_a_first_activation_for_a_new_customer) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+ok
+test_an_expired_licence_blocks_only_that_customer_on_a_shared_laptop (apps.registrations.test_activation_approval.ActivationApprovalTests.test_an_expired_licence_blocks_only_that_customer_on_a_shared_laptop) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+ok
+test_approval_binds_the_device_starts_the_validity_and_the_customer_then_signs_in (apps.registrations.test_activation_approval.ActivationApprovalTests.test_approval_binds_the_device_starts_the_validity_and_the_customer_then_signs_in) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+ok
+test_approval_twice_or_after_the_customer_was_bound_elsewhere_is_refused (apps.registrations.test_activation_approval.ActivationApprovalTests.test_approval_twice_or_after_the_customer_was_bound_elsewhere_is_refused) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/14/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/14/approve/
+ok
+test_customers_a_b_and_c_use_the_same_laptop_after_their_own_approvals (apps.registrations.test_activation_approval.ActivationApprovalTests.test_customers_a_b_and_c_use_the_same_laptop_after_their_own_approvals) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/login/
+Unauthorized: /api/device/prn-auto-print/login/
+ok
+test_existing_customers_with_a_registered_device_are_unaffected_by_the_approval_rule (apps.registrations.test_activation_approval.ActivationApprovalTests.test_existing_customers_with_a_registered_device_are_unaffected_by_the_approval_rule) ... Superadmin: created
+Admin: created
+ok
+test_first_installation_waits_as_a_pending_first_activation_and_binds_nothing (apps.registrations.test_activation_approval.ActivationApprovalTests.test_first_installation_waits_as_a_pending_first_activation_and_binds_nothing) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+ok
+test_only_a_super_admin_can_list_or_decide (apps.registrations.test_activation_approval.ActivationApprovalTests.test_only_a_super_admin_can_list_or_decide) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/19/approve/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/19/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/19/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/19/approve/
+ok
+test_reactivation_after_a_revoke_needs_no_second_first_activation (apps.registrations.test_activation_approval.ActivationApprovalTests.test_reactivation_after_a_revoke_needs_no_second_first_activation) ... Superadmin: created
+Admin: created
+ok
+test_rejection_binds_nothing_and_the_same_computer_cannot_spam_new_requests (apps.registrations.test_activation_approval.ActivationApprovalTests.test_rejection_binds_nothing_and_the_same_computer_cannot_spam_new_requests) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+ok
+test_repeated_attempts_never_create_duplicate_pending_requests (apps.registrations.test_activation_approval.ActivationApprovalTests.test_repeated_attempts_never_create_duplicate_pending_requests) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+activation rejected project=prn-auto-print reason=key_mismatch serial=...678 key_chars=1
+Unauthorized: /api/device/prn-auto-print/activate/
+Unauthorized: /api/device/prn-auto-print/activate/
+ok
+test_revoke_needs_explicit_confirmation_is_recorded_and_never_approves_anything (apps.registrations.test_activation_approval.ActivationApprovalTests.test_revoke_needs_explicit_confirmation_is_recorded_and_never_approves_anything) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Bad Request: /api/projects/prn-auto-print/customers/147/device/revoke/
+Bad Request: /api/projects/prn-auto-print/customers/147/device/revoke/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/25/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/25/approve/
+Forbidden: /api/projects/prn-auto-print/customers/147/device/revoke/
+Forbidden: /api/projects/prn-auto-print/customers/147/device/revoke/
+ok
+test_revoking_one_customer_leaves_the_other_customers_on_the_same_laptop_working (apps.registrations.test_activation_approval.ActivationApprovalTests.test_revoking_one_customer_leaves_the_other_customers_on_the_same_laptop_working) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+ok
+test_status_endpoint_reports_the_waiting_activation (apps.registrations.test_activation_approval.ActivationApprovalTests.test_status_endpoint_reports_the_waiting_activation) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+ok
+test_the_same_customer_on_a_second_laptop_still_needs_a_transfer_even_when_others_share_that_laptop (apps.registrations.test_activation_approval.ActivationApprovalTests.test_the_same_customer_on_a_second_laptop_still_needs_a_transfer_even_when_others_share_that_laptop) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+ok
+test_transfer_is_only_for_a_different_laptop_of_the_same_customer_and_approval_moves_the_binding_atomically (apps.registrations.test_activation_approval.ActivationApprovalTests.test_transfer_is_only_for_a_different_laptop_of_the_same_customer_and_approval_moves_the_binding_atomically) ... Superadmin: created
+Admin: created
+Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+ok
+test_unapproved_customer_cannot_log_in_and_a_wrong_password_or_key_is_refused (apps.registrations.test_activation_approval.ActivationApprovalTests.test_unapproved_customer_cannot_log_in_and_a_wrong_password_or_key_is_refused) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+activation rejected project=prn-auto-print reason=key_mismatch serial=...003 key_chars=8
+Unauthorized: /api/device/prn-auto-print/activate/
+Unauthorized: /api/device/prn-auto-print/activate/
+ok
+test_a_conflict_from_sql_server_is_retried_with_a_new_number_within_a_limit (apps.registrations.test_add_customer.AddCustomerTests.test_a_conflict_from_sql_server_is_retried_with_a_new_number_within_a_limit) ... Superadmin: created
+Admin: created
+Conflict: /api/projects/prn-auto-print/customers/
+ok
+test_a_failed_save_is_atomic_nothing_half_written_and_the_key_stays_usable (apps.registrations.test_add_customer.AddCustomerTests.test_a_failed_save_is_atomic_nothing_half_written_and_the_key_stays_usable) ... Superadmin: created
+Admin: created
+Unhandled error in CustomerListView
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\rest_framework\views.py", line 523, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\registrations\views.py", line 88, in post
+    customer, replaced = services.register_with_unique_serial(project, serializer.validated_data, request.user)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 172, in register_with_unique_serial
+    return register(project, data, user), replaced
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 282, in register
+    audit.record(user, "REGISTERED", f"{customer.name} ({customer.company_name}): {detail}", project, customer)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: boom
+Internal Server Error: /api/projects/prn-auto-print/customers/
+ok
+test_a_server_that_does_not_know_the_newer_columns_can_still_insert (apps.registrations.test_add_customer.AddCustomerTests.test_a_server_that_does_not_know_the_newer_columns_can_still_insert)
+A backend left running after an update inserts without the newer NOT NULL columns; the database now defaults them. ... Superadmin: created
+Admin: created
+ok
+test_a_taken_serial_is_replaced_never_reused_and_the_existing_customer_is_untouched (apps.registrations.test_add_customer.AddCustomerTests.test_a_taken_serial_is_replaced_never_reused_and_the_existing_customer_is_untouched) ... Superadmin: created
+Admin: created
+ok
+test_a_taken_user_id_that_differs_from_its_serial_is_also_never_reused (apps.registrations.test_add_customer.AddCustomerTests.test_a_taken_user_id_that_differs_from_its_serial_is_also_never_reused) ... Superadmin: created
+Admin: created
+ok
+test_credentials_email_is_processed_once_after_the_save (apps.registrations.test_add_customer.AddCustomerTests.test_credentials_email_is_processed_once_after_the_save) ... Superadmin: created
+Admin: created
+ok
+test_many_consecutive_saves_all_get_distinct_numbers_and_appear_in_the_list (apps.registrations.test_add_customer.AddCustomerTests.test_many_consecutive_saves_all_get_distinct_numbers_and_appear_in_the_list) ... Superadmin: created
+Admin: created
+ok
+test_other_database_refusals_are_reported_as_they_are_not_as_a_duplicate_serial (apps.registrations.test_add_customer.AddCustomerTests.test_other_database_refusals_are_reported_as_they_are_not_as_a_duplicate_serial) ... Superadmin: created
+Admin: created
+Customer save refused by the database (missing_value)
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 172, in register_with_unique_serial
+    return register(project, data, user), replaced
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+django.db.utils.IntegrityError: Cannot insert the value NULL into column 'device_blocked', table 'x'; column does not allow nulls. INSERT fails.
+Conflict: /api/projects/prn-auto-print/customers/
+Customer save refused by the database (other)
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 172, in register_with_unique_serial
+    return register(project, data, user), replaced
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+django.db.utils.IntegrityError: some other constraint
+Conflict: /api/projects/prn-auto-print/customers/
+ok
+test_save_creates_the_customer_licence_key_and_user_id_equals_serial (apps.registrations.test_add_customer.AddCustomerTests.test_save_creates_the_customer_licence_key_and_user_id_equals_serial) ... Superadmin: created
+Admin: created
+ok
+test_sending_the_same_save_again_returns_the_same_customer_and_one_email (apps.registrations.test_add_customer.AddCustomerTests.test_sending_the_same_save_again_returns_the_same_customer_and_one_email) ... Superadmin: created
+Admin: created
+Bad Request: /api/projects/prn-auto-print/customers/
+ok
+test_the_form_serial_field_cannot_be_used_to_overwrite_a_customer (apps.registrations.test_add_customer.AddCustomerTests.test_the_form_serial_field_cannot_be_used_to_overwrite_a_customer) ... Superadmin: created
+Admin: created
+ok
+test_validation_errors_are_returned_as_they_are (apps.registrations.test_add_customer.AddCustomerTests.test_validation_errors_are_returned_as_they_are) ... Superadmin: created
+Admin: created
+Bad Request: /api/projects/prn-auto-print/customers/
+ok
+test_a_development_console_backend_is_never_reported_as_delivered (apps.registrations.test_credentials.CredentialsEmailTests.test_a_development_console_backend_is_never_reported_as_delivered) ... Superadmin: created
+Admin: created
+ok
+test_a_mail_failure_is_recorded_and_reported_without_losing_the_customer (apps.registrations.test_credentials.CredentialsEmailTests.test_a_mail_failure_is_recorded_and_reported_without_losing_the_customer) ... Superadmin: created
+Admin: created
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-190-1796043964478); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+ok
+test_add_customer_form_emails_the_generated_key_and_password_too (apps.registrations.test_credentials.CredentialsEmailTests.test_add_customer_form_emails_the_generated_key_and_password_too) ... Superadmin: created
+Admin: created
+ok
+test_an_existing_customer_never_gets_new_credentials_by_being_viewed_edited_or_re_approved (apps.registrations.test_credentials.CredentialsEmailTests.test_an_existing_customer_never_gets_new_credentials_by_being_viewed_edited_or_re_approved) ... Superadmin: created
+Admin: created
+Conflict: /api/projects/prn-auto-print/registration-requests/5/approve/
+ok
+test_approval_email_carries_everything_the_customer_needs_and_nothing_secret (apps.registrations.test_credentials.CredentialsEmailTests.test_approval_email_carries_everything_the_customer_needs_and_nothing_secret) ... Superadmin: created
+Admin: created
+ok
+test_every_customer_gets_their_own_unique_credentials (apps.registrations.test_credentials.CredentialsEmailTests.test_every_customer_gets_their_own_unique_credentials) ... Superadmin: created
+Admin: created
+ok
+test_a_key_works_only_for_its_own_product (apps.registrations.test_credentials.IssuedCredentialsWorkEndToEndTests.test_a_key_works_only_for_its_own_product) ... Superadmin: created
+Admin: created
+Not Found: /api/device/gstr2tally/activate/
+activation rejected project=prn-auto-print reason=unknown_serial serial=...192 key_chars=9
+Unauthorized: /api/device/prn-auto-print/activate/
+ok
+test_a_second_computer_is_refused_and_existing_customers_and_products_are_untouched (apps.registrations.test_credentials.IssuedCredentialsWorkEndToEndTests.test_a_second_computer_is_refused_and_existing_customers_and_products_are_untouched) ... Superadmin: created
+Admin: created
+Conflict: /api/device/prn-auto-print/activate/
+ok
+test_expired_cancelled_and_inactive_licences_are_refused_with_their_reason (apps.registrations.test_credentials.IssuedCredentialsWorkEndToEndTests.test_expired_cancelled_and_inactive_licences_are_refused_with_their_reason) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/entitlement/
+ok
+test_issued_credentials_activate_sign_in_change_password_and_report_usage (apps.registrations.test_credentials.IssuedCredentialsWorkEndToEndTests.test_issued_credentials_activate_sign_in_change_password_and_report_usage) ... Superadmin: created
+Admin: created
+Forbidden: /api/device/prn-auto-print/usage/
+Unauthorized: /api/device/prn-auto-print/login/
+ok
+test_wrong_or_foreign_credentials_are_refused_without_saying_which_part_is_wrong (apps.registrations.test_credentials.IssuedCredentialsWorkEndToEndTests.test_wrong_or_foreign_credentials_are_refused_without_saying_which_part_is_wrong) ... Superadmin: created
+Admin: created
+activation rejected project=prn-auto-print reason=key_mismatch serial=...415 key_chars=16
+Unauthorized: /api/device/prn-auto-print/activate/
+activation rejected project=prn-auto-print reason=unknown_serial serial=...999 key_chars=9
+Unauthorized: /api/device/prn-auto-print/activate/
+Bad Request: /api/device/prn-auto-print/activate/
+ok
+test_only_the_super_admin_and_never_for_an_inactive_licence (apps.registrations.test_credentials.ReissueKeyTests.test_only_the_super_admin_and_never_for_an_inactive_licence) ... Superadmin: created
+Admin: created
+Forbidden: /api/projects/prn-auto-print/customers/212/reissue-activation-key/
+Conflict: /api/projects/prn-auto-print/customers/212/reissue-activation-key/
+Unauthorized: /api/projects/prn-auto-print/customers/212/reissue-activation-key/
+ok
+test_reissue_replaces_only_the_key_and_emails_it_without_the_password (apps.registrations.test_credentials.ReissueKeyTests.test_reissue_replaces_only_the_key_and_emails_it_without_the_password) ... Superadmin: created
+Admin: created
+activation rejected project=prn-auto-print reason=key_mismatch serial=...807 key_chars=9
+Unauthorized: /api/device/prn-auto-print/activate/
+ok
+test_when_no_email_goes_out_the_new_key_is_shown_once (apps.registrations.test_credentials.ReissueKeyTests.test_when_no_email_goes_out_the_new_key_is_shown_once) ... Superadmin: created
+Admin: created
+ok
+test_a_key_already_held_by_a_customer_is_never_issued_again (apps.registrations.test_customer_form.ActivationKeyFormatTests.test_a_key_already_held_by_a_customer_is_never_issued_again) ... Superadmin: created
+Admin: created
+ok
+test_a_key_that_is_not_nine_characters_is_refused_for_a_new_customer (apps.registrations.test_customer_form.ActivationKeyFormatTests.test_a_key_that_is_not_nine_characters_is_refused_for_a_new_customer) ... Superadmin: created
+Admin: created
+Bad Request: /api/projects/prn-auto-print/customers/
+ok
+test_generate_returns_exactly_nine_uppercase_alphanumerics_never_shaped_like_a_serial (apps.registrations.test_customer_form.ActivationKeyFormatTests.test_generate_returns_exactly_nine_uppercase_alphanumerics_never_shaped_like_a_serial) ... Superadmin: created
+Admin: created
+ok
+test_older_sixteen_character_keys_still_display_in_groups (apps.registrations.test_customer_form.ActivationKeyFormatTests.test_older_sixteen_character_keys_still_display_in_groups) ... Superadmin: created
+Admin: created
+ok
+test_the_credentials_email_shows_the_nine_character_key_and_it_is_stored_only_hashed (apps.registrations.test_customer_form.ActivationKeyFormatTests.test_the_credentials_email_shows_the_nine_character_key_and_it_is_stored_only_hashed) ... Superadmin: created
+Admin: created
+ok
+test_the_generator_skips_all_digit_and_all_letter_candidates (apps.registrations.test_customer_form.ActivationKeyFormatTests.test_the_generator_skips_all_digit_and_all_letter_candidates) ... Superadmin: created
+Admin: created
+ok
+test_a_chosen_license_type_is_kept (apps.registrations.test_customer_form.OptionalFieldsTests.test_a_chosen_license_type_is_kept) ... Superadmin: created
+Admin: created
+ok
+test_a_gstin_that_is_given_must_still_be_valid (apps.registrations.test_customer_form.OptionalFieldsTests.test_a_gstin_that_is_given_must_still_be_valid) ... Superadmin: created
+Admin: created
+Bad Request: /api/projects/prn-auto-print/customers/
+ok
+test_blank_company_name_address_and_gstin_are_accepted (apps.registrations.test_customer_form.OptionalFieldsTests.test_blank_company_name_address_and_gstin_are_accepted) ... Superadmin: created
+Admin: created
+ok
+test_edit_can_clear_optional_fields_and_leaves_omitted_ones_alone (apps.registrations.test_customer_form.OptionalFieldsTests.test_edit_can_clear_optional_fields_and_leaves_omitted_ones_alone) ... Superadmin: created
+Admin: created
+ok
+test_other_mandatory_fields_are_still_required (apps.registrations.test_customer_form.OptionalFieldsTests.test_other_mandatory_fields_are_still_required) ... Superadmin: created
+Admin: created
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+ok
+test_saves_without_company_name_address_or_license_type (apps.registrations.test_customer_form.OptionalFieldsTests.test_saves_without_company_name_address_or_license_type) ... Superadmin: created
+Admin: created
+ok
+test_admin_without_delete_is_refused_and_nothing_is_removed (apps.registrations.test_delete_customer.DeleteCustomerTests.test_admin_without_delete_is_refused_and_nothing_is_removed) ... Superadmin: created
+Admin: created
+Forbidden: /api/projects/prn-auto-print/customers/224/
+ok
+test_customer_with_device_history_is_blocked (apps.registrations.test_delete_customer.DeleteCustomerTests.test_customer_with_device_history_is_blocked) ... Superadmin: created
+Admin: created
