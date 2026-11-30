@@ -266,6 +266,15 @@ class UniverseCustomerListView(ProductView):
         for r in rows:
             r.setdefault("source", "Universal")
             r.setdefault("last_sync_at", p.last_sync_at)
+        if q.get("status") == "Deleted":  # soft-deleted customers (restorable); never mixed into the normal list
+            dl = []
+            for c in IntegrationCustomer.objects.select_related("license").filter(project=p, deleted_at__isnull=False):
+                lic = getattr(c, "license", None)
+                dl.append({"kind": "deleted", "id": c.pk, "name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "project": p.name,
+                           "user_id": c.user_id, "license_type": TYPE_LABEL.get(lic.license_type, lic.license_type) if lic else "", "expires_at": lic.expires_at if lic else None,
+                           "status": "Deleted", "status_key": "deleted", "usage_category": None, "used": False, "registered_at": c.deleted_at, "source": "Universal", "last_sync_at": None, "read_only": True})
+            return Response({"total": len(dl), "page": 1, "page_size": len(dl) or 25, "results": dl, "statuses": ["Deleted"],
+                             "project": {"code": p.code, "name": p.name, "tally_required": p.tally_serial_required, "manual": p.registration_method == "MANUAL"}})
         real = tallysl_rows(p, now)
         serials = {r["user_id"] for r in real}
         rows += real + [r for r in legacy_rows(p, now) if r["user_id"] not in serials]   # one row per Tally serial
@@ -526,7 +535,7 @@ UniverseCustomerView.delete = _delete_customer
 
 class UniverseCustomerActionView(UniverseCustomerView):
     NEEDS = {"approve": "approve", "hold": "approve", "reject": "approve", "retry-tally": "approve", "extend-trial": "extend_trial", "renew": "renew", "set-license": "edit",
-             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "reset-password": "edit", "resend-setup": "edit"}
+             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "reset-password": "edit", "resend-setup": "edit"}
     REG_ACTIONS = ("approve", "hold", "reject", "retry-tally")
 
     def required(self, request, code):
@@ -534,6 +543,15 @@ class UniverseCustomerActionView(UniverseCustomerView):
         return [(code, need)] if need else None
 
     def post(self, request, code, kind, pk, action):
+        if action == "restore":
+            p = self.project(code)
+            c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=False).first()  # project-scoped
+            if not c:
+                raise NotFound("Unknown deleted customer.")
+            pw = s.restore_customer(c, actor=self.actor())
+            mail_status = universe.send_setup_email(c, request.headers.get("Origin", ""), self.actor(), temporary_password=pw)
+            c = IntegrationCustomer.objects.select_related("license", "project").get(pk=c.pk)
+            return Response({"record": customer_detail(p, c, request.user), "result": {"restored": True, "setup_email": mail_status, "license_review_required": True}})
         p, reg, c = self._target(code, kind, pk)
         who, body = self.actor(), request.data
         if (action in self.REG_ACTIONS) != (kind == "registration"):
