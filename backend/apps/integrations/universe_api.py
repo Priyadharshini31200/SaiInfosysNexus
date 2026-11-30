@@ -530,8 +530,9 @@ def _delete_customer(self, request, code, kind, pk):
         raise NotFound("Unknown customer.")
     if s.has_business_history(c):  # protected report / transaction history: never remove; Inactivate / Reactivate only
         raise s.IntegrationError("HISTORY_PROTECTED", "This customer has report / transaction history and cannot be deleted. Use Inactivate instead (Reactivate restores access).", 409)
-    s.delete_customer(c, actor=self.actor())  # revoke access first, then free every identifier so the same serial / email can register afresh
-    s.permanent_delete_customer(c, actor=self.actor())
+    with transaction.atomic():  # revoke access, free identifiers and drop the registration mapping together or not at all
+        s.delete_customer(c, actor=self.actor())
+        s.permanent_delete_customer(c, actor=self.actor())
     return Response(status=204)
 
 
