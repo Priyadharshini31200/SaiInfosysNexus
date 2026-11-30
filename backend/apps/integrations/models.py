@@ -20,6 +20,7 @@ class IntegrationProject(models.Model):
     health_path = models.CharField(max_length=100, blank=True, default="/health")
     registration_method = models.CharField(max_length=30, default="API")
     tally_serial_required = models.BooleanField(default=False)
+    tss_verification_required = models.BooleanField(default=True)  # No: TSS status / expiry are optional (shown "Not Available" when not provided)
     allow_shared_email = models.BooleanField(default=False)  # True: customers of this project may share an e-mail; identity stays serial/external id
     serial_prefix = models.CharField(max_length=4, default="9")
     serial_length = models.PositiveSmallIntegerField(default=9)
@@ -252,7 +253,7 @@ class IntegrationTallyInfo(models.Model):
     customer = models.OneToOneField(IntegrationCustomer, on_delete=models.CASCADE, related_name="tally_info")
     tally_serial = models.CharField(max_length=20)
     edition = models.CharField(max_length=40)
-    tss_active = models.BooleanField(default=True)
+    tss_active = models.BooleanField(null=True, blank=True, default=None)  # None = not provided (never fabricated)
     tss_expiry = models.DateField(null=True, blank=True)
     license_admin = models.CharField(max_length=120)
     virtual_user_limit = models.PositiveIntegerField(null=True, blank=True)

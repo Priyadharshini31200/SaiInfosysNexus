@@ -17,6 +17,12 @@ export function TallyPanel({ code, project, onChanged }) {
     setBusy('flip');
     try { await integrationsApi.updateProject(code, { tally_serial_required: !required }); await onChanged(); setMsg('Setting saved.'); } catch (e) { setMsg(e.message); } finally { setBusy(''); }
   };
+  const tss = project.tss_verification_required !== false;
+  const flipTss = async () => {
+    if (!window.confirm(`Change "TSS Verification Required" to ${tss ? 'No' : 'Yes'}? Audited; applies to NEW verifications. When No, TSS status / expiry are optional and shown as Not Available if not sent.`)) return;
+    setBusy('tss');
+    try { await integrationsApi.updateProject(code, { tss_verification_required: !tss }); await onChanged(); setMsg('Setting saved.'); } catch (e) { setMsg(e.message); } finally { setBusy(''); }
+  };
   const retry = async (row) => {
     setBusy(row.id); setMsg('');
     try {
@@ -35,6 +41,7 @@ export function TallyPanel({ code, project, onChanged }) {
           : 'Tally verification is skipped; Nexus generates the serial / User ID.'}
       </p>
       {project.license_policy !== 'CALENDAR' && <button className={`${styles.btn} ${styles.ghost}`} disabled={!!busy} onClick={flip}>Set Tally Required = {required ? 'No' : 'Yes'}</button>}
+      {required && <p className={styles.note}>TSS Verification Required: <b>{tss ? 'Yes' : 'No'}</b>. Tally Serial Number, Edition and License Administrator are always mandatory. <button className={`${styles.btn} ${styles.ghost}`} disabled={!!busy} onClick={flipTss}>Set TSS Required = {tss ? 'No' : 'Yes'}</button></p>}
       {msg && <p role="status" className={styles.note}>{msg}</p>}
       {rows.length > 0 && (
         <div className={styles.tableWrap}>

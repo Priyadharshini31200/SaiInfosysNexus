@@ -86,7 +86,7 @@ def _evaluate(reg, c, tally_data):
     if reg.status in (Reg.APPROVED, Reg.REJECTED, Reg.HELD):
         return
     if reg.project.tally_serial_required:
-        clean, problems = tally.validate_tally(tally_data, c)
+        clean, problems = tally.validate_tally(tally_data, c, reg.project.tss_verification_required)
         if not problems:
             s.purge_stale_deleted(reg.project, "", clean["tally_serial"], "")
         if not problems and IntegrationCustomer.objects.filter(serial_number=clean["tally_serial"]).exists():
@@ -263,7 +263,7 @@ def approve(reg_id, license_type, trial_days=None, years=None, actor="", app_url
             raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
         info = None
         if project.tally_serial_required:  # revalidated at approval time, not trusted from the earlier check
-            clean, problems = tally.validate_tally(json.loads(reg.tally_payload or "{}"), c)
+            clean, problems = tally.validate_tally(json.loads(reg.tally_payload or "{}"), c, project.tss_verification_required)
             if problems:
                 raise IntegrationError("TALLY_VERIFICATION_REQUIRED", f"{tally.TITLE}: " + " ".join(problems), 409, {"title": tally.TITLE, "problems": problems})
             serial = uid = clean["tally_serial"]
@@ -463,7 +463,7 @@ def row(reg, now=None):
     c = {"external_customer_id": reg.external_customer_id, "customer_name": reg.name, "email": reg.email, "contact_number": reg.contact_number}
     tally_result = "Not required"
     if p.tally_serial_required:
-        _, problems = tally.validate_tally(json.loads(reg.tally_payload or "{}"), c)
+        _, problems = tally.validate_tally(json.loads(reg.tally_payload or "{}"), c, p.tss_verification_required)
         tally_result = "Verified" if not problems and not reg.tally_error else "Tally License Details Required"  # same verdict as the stored status (incl. duplicate serial)
     t = term(p, "TRIAL", None, None, now)
     customer = reg.customer

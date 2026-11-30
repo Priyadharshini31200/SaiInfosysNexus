@@ -565,7 +565,7 @@ def probe(project, kind, sample_id="", sample=None):
                 return {"ok": False, "message": "No sample customer id available; enter one to test with."}
             fetched = fetch_tally(project, ident) or {}
             from . import tally as _t
-            clean, problems = _t.validate_tally(fetched, {"email": "", "external_customer_id": str(ident)})
+            clean, problems = _t.validate_tally(fetched, {"email": "", "external_customer_id": str(ident)}, project.tss_verification_required)
             problems = [p for p in problems if "different customer" not in p]
             return {"ok": not problems, "message": "Tally details are complete." if not problems else "Tally details incomplete: " + " ".join(problems), "mapped": {k: ("***" if k == "serial" else v) for k, v in fetched.items()}}
     except IntegrationError as exc:
