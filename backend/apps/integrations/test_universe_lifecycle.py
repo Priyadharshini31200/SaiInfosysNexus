@@ -209,7 +209,7 @@ class NonTallyLifecycle(Lifecycle):
         self.assertEqual((v["verified"], v["authorized"], v["must_change_password"]), (True, True, False))
         IntegrationCustomer.objects.filter(user_id=uid).update(must_change_password=True)  # e.g. after an admin password reset
         denied = self.v1("devices/authorize", {"user_id": uid, "password": pw, "device_id": "A"})
-        self.assertEqual((denied.status_code, denied.data["error"]["code"]), (403, "PASSWORD_CHANGE_REQUIRED"))
+        self.assertEqual(denied.status_code, 200)  # a pending password change no longer blocks device authorisation
         self.assertEqual(self.v1("auth/change-password", {"user_id": uid, "current_password": pw, "new_password": "Better#Pass1"}).status_code, 200)
         ok = self.v1("devices/authorize", {"user_id": uid, "password": "Better#Pass1", "device_id": "A", "device_name": "PC A"}).data["data"]
         self.assertEqual((ok["status"], ok["authorized"], ok["offline_lease_seconds"]), ("AUTHORIZED", True, universe.OFFLINE_LEASE_SECONDS))
