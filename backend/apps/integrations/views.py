@@ -162,6 +162,16 @@ class ChangePasswordView(V1View):
         return s.change_password(project, data)
 
 
+class ForgotPasswordView(V1View):
+    def process(self, project, data, request):
+        return s.forgot_password(project, data, client_ip(request))
+
+
+class ResetPasswordView(V1View):
+    def process(self, project, data, request):
+        return s.reset_password_with_code(project, data, client_ip(request))
+
+
 class LicenseValidateView(V1View):
     def process(self, project, data, request):
         return s.validate_license(project, data)

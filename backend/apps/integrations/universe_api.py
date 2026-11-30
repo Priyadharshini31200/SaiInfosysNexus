@@ -256,7 +256,7 @@ class UniverseCustomerListView(ProductView):
         p = self.project(code)
         q = request.query_params
         now = timezone.now()
-        companies = dict(IntegrationCustomer.objects.filter(project=p).values_list("pk", "company_name"))
+        companies = dict(IntegrationCustomer.objects.filter(project=p, deleted_at__isnull=True).values_list("pk", "company_name"))
         rows = [_reg_row(r) for r in Reg.objects.select_related("project").filter(project=p).exclude(status=Reg.APPROVED)]
         for r in usage.customer_rows(p, now):
             rows.append({"kind": "customer", "id": r["id"], "name": r["name"], "company_name": companies.get(r["id"], ""), "email": r["email"], "contact_number": r["contact_number"],
@@ -459,7 +459,7 @@ class UniverseCustomerView(ProductView):
                 raise NotFound("Unknown registration.")
             return p, reg, None
         if kind == "customer":
-            c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk).first()
+            c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=True).first()
             if not c:
                 raise NotFound("Unknown customer.")
             return p, None, c
@@ -510,20 +510,14 @@ class UniverseCustomerView(ProductView):
 
 
 def _delete_customer(self, request, code, kind, pk):
-    """Project-scoped customer delete. Only an approved customer with NO sessions or usage history; anything else is protected (409): inactivate instead."""
+    """Project-scoped safe delete (soft): revokes sessions/devices/keys, locks access, keeps audit + history, hides the customer everywhere (no legacy fallback)."""
     p = self.project(code)
     if kind != "customer":
         raise ValidationError({"kind": ["Only an approved customer can be deleted."]})
-    c = IntegrationCustomer.objects.select_related("license").filter(project=p, pk=pk).first()  # scoped by the URL project
+    c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=True).first()  # scoped by the URL project
     if not c:
         raise NotFound("Unknown customer.")
-    lic = getattr(c, "license", None)
-    if lic and (IntegrationSession.objects.filter(license=lic).exists() or IntegrationUsageEvent.objects.filter(license=lic).exists()):
-        raise IntegrationError("CUSTOMER_HAS_HISTORY", "This customer has device sessions or usage history, so it cannot be deleted. Inactivate the customer instead; nothing is lost.", 409)
-    with transaction.atomic():
-        s.audit(p, "customer.deleted", c.user_id, actor=self.actor())
-        Reg.objects.filter(project=p, customer=c).delete()
-        c.delete()
+    s.delete_customer(c, actor=self.actor())
     return Response(status=204)
 
 
@@ -532,7 +526,7 @@ UniverseCustomerView.delete = _delete_customer
 
 class UniverseCustomerActionView(UniverseCustomerView):
     NEEDS = {"approve": "approve", "hold": "approve", "reject": "approve", "retry-tally": "approve", "extend-trial": "extend_trial", "renew": "renew", "set-license": "edit",
-             "inactivate": "inactivate", "reactivate": "inactivate", "reset-password": "edit", "resend-setup": "edit"}
+             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "reset-password": "edit", "resend-setup": "edit"}
     REG_ACTIONS = ("approve", "hold", "reject", "retry-tally")
 
     def required(self, request, code):
@@ -575,6 +569,10 @@ class UniverseCustomerActionView(UniverseCustomerView):
                 lic.paid, lic.paid_at = True, _tz.now()
                 lic.save(update_fields=["paid", "paid_at"])
                 s.audit(c.project, "license.paid_confirmed", c.user_id, actor=who)
+        elif action == "cancel":
+            s.cancel_license(lic, who)
+        elif action == "expire":
+            s.expire_license(lic, who)
         elif action == "inactivate":
             s.set_customer_active(c, False, who)
         elif action == "reactivate":

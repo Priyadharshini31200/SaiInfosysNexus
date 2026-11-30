@@ -11,6 +11,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.registrations import mailer
@@ -478,9 +479,11 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
         return replay[0], {**replay[1], "idempotent_replay": True}
     if IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).exists():
         existing = IntegrationCustomer.objects.select_related("license").get(project=project, external_customer_id=c["external_customer_id"])
+        if existing.deleted_at:
+            raise IntegrationError("CUSTOMER_DELETED", "This external customer id belongs to a deleted customer; restore it from Nexus Universal.", 409, {"customer_id": existing.pk})
         raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409,
                                {"customer_id": existing.pk, "license_id": existing.license.pk, "serial_number": existing.serial_number})
-    if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
+    if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=c["email"], deleted_at__isnull=True).exists():
         raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
     if serial_override and IntegrationCustomer.objects.filter(serial_number=serial_override).exists():
         raise IntegrationError("DUPLICATE_TALLY_SERIAL", "This Tally Serial Number is already registered in Nexus.", 409)
@@ -555,7 +558,7 @@ def sync_customer(project, data, retry_of=None):
     try:
         if event not in SYNC_EVENTS:
             raise IntegrationError("VALIDATION_ERROR", f"event must be one of {', '.join(SYNC_EVENTS)}.", 422)
-        customer = IntegrationCustomer.objects.select_related("license").filter(project=project, external_customer_id=external_id).first()
+        customer = lookup_customer(project, external_id)
         if not customer:
             raise IntegrationError("CUSTOMER_NOT_FOUND", "No customer is registered for this external customer id.", 404)
         with transaction.atomic():
@@ -616,8 +619,29 @@ def retry_sync(log):
 
 # ------------------------------------------------------------------ authentication
 def _find_customer(project, user_id):
-    customer = IntegrationCustomer.objects.select_related("license", "project").filter(project=project, user_id=str(user_id or "").strip()).first()
+    customer = IntegrationCustomer.objects.select_related("license", "project").filter(project=project, user_id=str(user_id or "").strip(), deleted_at__isnull=True).first()
     return customer
+
+
+def lookup_customer(project, external_id="", user_id="", serial=""):
+    """Project-scoped, non-deleted lookup. external id first, then tolerant fallbacks: `GSTR-{serial}` <-> serial_number/user_id (migrated customers)."""
+    qs = IntegrationCustomer.objects.select_related("license", "project").filter(project=project, deleted_at__isnull=True)
+    ext, uid, ser = str(external_id or "").strip(), str(user_id or "").strip(), str(serial or "").strip()
+    if ext:
+        c = qs.filter(external_customer_id=ext).first() or qs.filter(external_customer_id__iexact=ext).first()
+        if c:
+            return c
+        tail = ext.split("-", 1)[1] if "-" in ext else ext
+        c = qs.filter(Q(serial_number=tail) | Q(user_id=tail) | Q(external_customer_id=f"GSTR-{tail}")).first()
+        if c:
+            return c
+    if uid:
+        c = qs.filter(user_id=uid).first()
+        if c:
+            return c
+    if ser:
+        return qs.filter(Q(serial_number=ser) | Q(external_customer_id=f"GSTR-{ser}")).first()
+    return None
 
 
 def _verify(project, user_id, matches, ip=""):
@@ -690,12 +714,50 @@ def change_password(project, data):
     return {"changed": True}
 
 
+RESET_MINUTES = 15
+
+
+def forgot_password(project, data, ip=""):
+    """Emails a one-time 9-digit reset code. Same response for unknown / non-matching users (no account enumeration)."""
+    from django.core.cache import cache
+    from apps.registrations import mailer
+    customer = _find_customer(project, data.get("user_id"))
+    email = str(data.get("email") or "").strip().lower()
+    if customer and customer.active and email and customer.email.lower() == email:
+        code = generate_activation_key(9)
+        cache.set(f"int:pwreset:{customer.pk}", {"h": hashlib.sha256(code.encode()).hexdigest(), "n": 0}, RESET_MINUTES * 60)
+        subject = f"{project.name} password reset code"
+        mailer.deliver(subject, f"Dear {customer.name},\n\nYour {project.name} password reset code is {code}. It is valid for {RESET_MINUTES} minutes and can be used once.\n\nIf you did not ask for this, ignore this email.\n\nRegards,\nSai Infosys",
+                       customer.email, html=mailer.render_html(subject, "Password reset", [("User ID", customer.user_id), ("Reset code", code), ("Valid for", f"{RESET_MINUTES} minutes")]),
+                       kind="int_pwreset", project=project.code, event_id=f"int-pwreset-{customer.pk}-{secrets.token_hex(3)}")
+        audit(project, "auth.forgot_password", customer.user_id, ip=ip)
+    return {"sent": True, "expires_in_seconds": RESET_MINUTES * 60}
+
+
+def reset_password_with_code(project, data, ip=""):
+    from django.core.cache import cache
+    customer = _find_customer(project, data.get("user_id"))
+    new, code = str(data.get("new_password") or ""), str(data.get("reset_code") or "").strip()
+    if len(new) < 8:
+        raise IntegrationError("VALIDATION_ERROR", "The new password must be at least 8 characters.", 422, {"fields": {"new_password": ["At least 8 characters."]}})
+    entry = cache.get(f"int:pwreset:{customer.pk}") if customer else None
+    if not entry or entry["n"] >= 5 or not hmac.compare_digest(entry["h"], hashlib.sha256(code.encode()).hexdigest()):
+        if entry:
+            entry["n"] += 1
+            cache.set(f"int:pwreset:{customer.pk}", entry, RESET_MINUTES * 60)
+        audit(project, "auth.reset_failed", str(data.get("user_id") or ""), ok=False, ip=ip)
+        raise IntegrationError("RESET_CODE_INVALID", "The reset code is invalid or expired.", 400)
+    cache.delete(f"int:pwreset:{customer.pk}")
+    customer.password_hash, customer.must_change_password = make_password(new), False
+    customer.failed_logins, customer.locked_until = 0, None
+    customer.save(update_fields=["password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
+    _revoke_all(customer.license, "password_reset")
+    audit(project, "auth.password_reset", customer.user_id, ip=ip)
+    return {"reset": True}
+
+
 def validate_license(project, data):
-    customer = _find_customer(project, data.get("user_id")) if data.get("user_id") else None
-    if not customer and data.get("serial_number"):
-        customer = IntegrationCustomer.objects.select_related("license").filter(project=project, serial_number=str(data["serial_number"]).strip()).first()
-    if not customer and data.get("external_customer_id"):
-        customer = IntegrationCustomer.objects.select_related("license").filter(project=project, external_customer_id=str(data["external_customer_id"])).first()
+    customer = lookup_customer(project, data.get("external_customer_id"), data.get("user_id"), data.get("serial_number"))
     if not customer:
         raise IntegrationError("CUSTOMER_NOT_FOUND", "No customer matches the supplied identifier.", 404)
     lic = customer.license
@@ -1010,6 +1072,46 @@ def set_license_type(lic, license_type, trial_days=None, actor="", years=None, c
         grant(lic, license_type, days=int(trial_days) if trial_days else None, years=int(years) if years else None, actor=actor)
     audit(lic.customer.project, "license.type_set", lic.customer.user_id, actor=actor, detail=license_type)
     return lic
+
+
+def expire_license(lic, actor=""):
+    """Immediately end the licence (expires_at = now). Reversible with renew / set-license."""
+    with transaction.atomic():
+        lic = _lic_locked(lic)
+        lic.expires_at = timezone.now()
+        if lic.status == IntegrationLicense.PENDING:
+            lic.status = IntegrationLicense.ACTIVE
+        lic.save(update_fields=["expires_at", "status"])
+        _revoke_all(lic, "license_expired")
+    audit(lic.customer.project, "license.expired", lic.customer.user_id, actor=actor)
+    return lic
+
+
+def cancel_license(lic, actor=""):
+    with transaction.atomic():
+        lic = _lic_locked(lic)
+        lic.status = IntegrationLicense.CANCELLED
+        lic.save(update_fields=["status"])
+        _revoke_all(lic, "license_cancelled")
+    audit(lic.customer.project, "license.cancelled", lic.customer.user_id, actor=actor)
+    return lic
+
+
+def delete_customer(customer, actor=""):
+    """Safe delete: revoke sessions, void activation keys / pending transfers, lock out, soft-delete. Audit, usage and sync history are retained.
+    The row stays (tombstone) so legacy/GSTR2Tally fallback never re-lists it and the serial / User ID cannot be reissued."""
+    with transaction.atomic():
+        lic = getattr(customer, "license", None)
+        if lic:
+            _revoke_all(lic, "customer_deleted")
+            lic.activation_keys.filter(used_at__isnull=True).update(expires_at=timezone.now(), transfer_hash="", pending_expires_at=None)
+            lic.status = IntegrationLicense.CANCELLED
+            lic.save(update_fields=["status"])
+        customer.active, customer.deleted_at = False, timezone.now()
+        customer.password_hash = make_password(secrets.token_urlsafe(24))
+        customer.save(update_fields=["active", "deleted_at", "password_hash", "updated_at"])
+    audit(customer.project, "customer.deleted", customer.user_id, actor=actor, detail="soft delete; access revoked; history retained")
+    return customer
 
 
 def set_customer_active(customer, active, actor=""):

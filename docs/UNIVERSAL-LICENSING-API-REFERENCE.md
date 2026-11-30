@@ -492,3 +492,7 @@ Response (200):
 
 ## Offline clients
 Revocation on the server is immediate: the next `sessions/introspect` returns `active:false`. A client that is offline keeps its local login only until it reconnects; call introspect on reconnect and on every protected request.
+## Password recovery (added in 4fc5871, verified by test_universe_delete)
+POST `auth/forgot-password` `{project_code,user_id,email}` -> `{sent:true,expires_in_seconds:900}` (identical reply for unknown users; 9-digit code emailed).
+POST `auth/reset-password` `{project_code,user_id,reset_code,new_password(>=8)}` -> `{reset:true}`; 400 `RESET_CODE_INVALID` (single use, 5 tries), 422 `VALIDATION_ERROR`; all sessions revoked.
+Headers for all calls: `X-Client-Id`, `X-Client-Secret`. Call server-to-server only.
