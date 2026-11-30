@@ -212,6 +212,42 @@ def legacy_rows(project, now):
     return out
 
 
+TALLYSL_TYPE = {"TRIAL": "Trial", "LICENSED": "Yearly", "LIFETIME": "Lifetime"}
+
+
+def tallysl_rows(project, now):
+    """READ-ONLY rows from the real GSTR2Tally registry (TallyCustomer + TallyLicense) for the product mapped to this project.
+    Identity = Tally serial (customers sharing an e-mail stay separate). Nothing is created or changed: no trial, no approval, no licence."""
+    from django.conf import settings
+    from apps.tallysl.models import TallyCustomer, TallyLicense
+    code = (getattr(settings, "UNIVERSE_LEGACY_PROJECT_MAP", {}) or {}).get(project.code)
+    if not code:
+        return []
+    known = set(IntegrationCustomer.objects.filter(project=project).values_list("user_id", flat=True))
+    out = []
+    for c in TallyCustomer.objects.filter(product__code=code).select_related("license").order_by("pk"):
+        if c.tally_serial in known:
+            continue
+        lic = getattr(c, "license", None)
+        if lic is None:
+            status = "Pending Approval"
+        elif lic.status == TallyLicense.TRIAL_CANCELLED:
+            status = "Cancelled"
+        elif lic.status == TallyLicense.INACTIVE:
+            status = "Suspended"
+        elif lic.status == TallyLicense.PENDING:
+            status = "Pending Activation"
+        elif lic.expires_at and lic.expires_at <= now:
+            status = "Expired"
+        else:
+            status = "Active"
+        out.append({"kind": "tallysl", "id": c.pk, "name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "project": project.name,
+                    "user_id": c.tally_serial, "license_type": {"TRIAL": "Trial", "LICENSED": "Yearly", "LIFETIME": "Lifetime"}.get(lic.license_type, lic.license_type) if lic else "", "expires_at": lic.expires_at if lic else None,
+                    "activated_at": lic.activated_at if lic else None, "status": status, "status_key": status.lower().replace(" ", "_"), "usage_category": None, "used": False,
+                    "registered_at": c.registered_at, "source": "GSTR2Tally", "last_sync_at": None, "read_only": True})
+    return out
+
+
 class UniverseCustomerListView(ProductView):
     def required(self, request, code):
         return [(code, "view")]
@@ -230,7 +266,9 @@ class UniverseCustomerListView(ProductView):
         for r in rows:
             r.setdefault("source", "Universal")
             r.setdefault("last_sync_at", p.last_sync_at)
-        rows += legacy_rows(p, now)
+        real = tallysl_rows(p, now)
+        serials = {r["user_id"] for r in real}
+        rows += real + [r for r in legacy_rows(p, now) if r["user_id"] not in serials]   # one row per Tally serial
         needle = (q.get("search") or "").strip().lower()
         if needle:
             rows = [r for r in rows if needle in " ".join(str(r.get(k) or "") for k in ("name", "company_name", "email", "contact_number", "user_id")).lower()]

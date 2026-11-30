@@ -20,6 +20,7 @@ class IntegrationProject(models.Model):
     health_path = models.CharField(max_length=100, blank=True, default="/health")
     registration_method = models.CharField(max_length=30, default="API")
     tally_serial_required = models.BooleanField(default=False)
+    allow_shared_email = models.BooleanField(default=False)  # True: customers of this project may share an e-mail; identity stays serial/external id
     serial_prefix = models.CharField(max_length=4, default="9")
     serial_length = models.PositiveSmallIntegerField(default=9)
     activation_key_length = models.PositiveSmallIntegerField(default=9)
@@ -95,9 +96,9 @@ class IntegrationCustomer(models.Model):
 
     class Meta:
         ordering = ["-id"]
+        indexes = [models.Index(fields=["project", "email"], name="int_customer_email_idx")]
         constraints = [
             models.UniqueConstraint(fields=["project", "external_customer_id"], name="uniq_int_customer_external"),
-            models.UniqueConstraint(fields=["project", "email"], name="uniq_int_customer_email"),
         ]
 
 

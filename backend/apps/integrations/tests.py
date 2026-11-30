@@ -616,3 +616,33 @@ class MothysReportTests(Base):
         c = APIClient()
         c.force_authenticate(admin)
         self.assertEqual(c.get(ADM + "projects/MOTHYS/reports/expiry/").status_code, 403)
+
+
+class SharedEmailPolicyTests(Base):
+    """Shared e-mail is a per-project setting; identity is always the external id / serial, never the e-mail."""
+
+    def test_default_rejects_shared_email_and_enabled_project_allows_distinct_customers(self):
+        self.assertEqual(self.register(external_customer_id="E1").status_code, 201)
+        dup = self.register(external_customer_id="E2")
+        self.assertEqual(dup.status_code, 409)                      # default: unchanged behaviour
+        IntegrationProject.objects.filter(pk=self.project.pk).update(allow_shared_email=True)
+        ok = self.register(external_customer_id="E2")
+        self.assertEqual(ok.status_code, 201, ok.data)
+        self.assertEqual(IntegrationCustomer.objects.filter(project=self.project, email=REG["email"]).count(), 2)
+        self.assertEqual(len({c.user_id for c in IntegrationCustomer.objects.filter(project=self.project)}), 2)
+        again = self.register(external_customer_id="E2")            # same external id is still a duplicate, never a second customer
+        self.assertEqual(again.status_code, 409)
+        self.assertEqual(IntegrationLicense.objects.filter(customer__project=self.project).count(), 2)
+
+
+class UniversalOnlyRegistrationTests(Base):
+    def test_registration_creates_exactly_one_universal_customer_and_licence_and_no_legacy_record(self):
+        from apps.tallysl.models import TallyCustomer, TallyLicense
+        r = self.register(external_customer_id="GSTR-700000009")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(self.register(external_customer_id="GSTR-700000009").status_code in (200, 409), True)   # replay never makes a 2nd customer
+        self.assertEqual((IntegrationCustomer.objects.count(), IntegrationLicense.objects.count()), (1, 1))
+        self.assertEqual((TallyCustomer.objects.count(), TallyLicense.objects.count()), (0, 0))
+        user, pw = r.data["data"]["user_id"], self.password()
+        self.assertEqual(self.call("auth/verify", {"user_id": user, "password": pw}).status_code, 200)
+        self.assertEqual(self.call("licenses/validate", {"user_id": user}).status_code in (200, 403), True)

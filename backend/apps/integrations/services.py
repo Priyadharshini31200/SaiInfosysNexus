@@ -147,7 +147,7 @@ def authenticate_client(client_id, secret):
 
 
 PROJECT_FIELDS = (
-    "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required",
+    "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required", "allow_shared_email",
     "serial_prefix", "serial_length", "activation_key_length", "device_limit", "default_license_type", "trial_days",
     "transfer_policy", "auto_sync", "usage_tracking", "welcome_email_mode", "activation_email_mode", "validity_years",
 )
@@ -210,7 +210,7 @@ def validate_project_data(data, creating=True):
     for f in PROJECT_FIELDS:
         if f in data and f not in clean:
             clean[f] = data[f]
-    for f in ("tally_serial_required", "auto_sync", "usage_tracking"):
+    for f in ("tally_serial_required", "allow_shared_email", "auto_sync", "usage_tracking"):
         if f in clean:  # a form posts "true"/"false" strings: never treat the text "false" as True
             clean[f] = clean[f].strip().lower() in ("true", "1", "yes", "on") if isinstance(clean[f], str) else bool(clean[f])
     for f, lo, hi in (("serial_length", 6, 18), ("activation_key_length", 6, 12), ("device_limit", 1, 20), ("trial_days", 1, 365), ("validity_years", 1, 10)):
@@ -480,7 +480,7 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
         existing = IntegrationCustomer.objects.select_related("license").get(project=project, external_customer_id=c["external_customer_id"])
         raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409,
                                {"customer_id": existing.pk, "license_id": existing.license.pk, "serial_number": existing.serial_number})
-    if IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
+    if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
         raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
     if serial_override and IntegrationCustomer.objects.filter(serial_number=serial_override).exists():
         raise IntegrationError("DUPLICATE_TALLY_SERIAL", "This Tally Serial Number is already registered in Nexus.", 409)
@@ -515,7 +515,7 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
                 return replay[0], {**replay[1], "idempotent_replay": True}
             if IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).exists():
                 raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409)
-            if IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
+            if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
                 raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
             if attempt == 4:
                 raise IntegrationError("SERIAL_EXHAUSTED", "Could not allocate a free serial number.", 503)
@@ -567,7 +567,7 @@ def sync_customer(project, data, retry_of=None):
                 if "customer_name" in clean:
                     customer.name = clean["customer_name"]
                 if "email" in clean:
-                    if IntegrationCustomer.objects.filter(project=project, email=clean["email"]).exclude(pk=customer.pk).exists():
+                    if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=clean["email"]).exclude(pk=customer.pk).exists():
                         raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
                     customer.email = clean["email"]
                 if "contact_number" in clean:
@@ -1024,7 +1024,7 @@ def set_customer_active(customer, active, actor=""):
 
 def edit_customer(customer, data, actor=""):
     clean = _clean_customer({"external_customer_id": customer.external_customer_id, **{k: data[k] for k in ("customer_name", "email", "contact_number") if k in data}}, require_all=False)
-    if "email" in clean and IntegrationCustomer.objects.filter(project=customer.project, email=clean["email"]).exclude(pk=customer.pk).exists():
+    if "email" in clean and not customer.project.allow_shared_email and IntegrationCustomer.objects.filter(project=customer.project, email=clean["email"]).exclude(pk=customer.pk).exists():
         raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this product already uses this email address.", 409)
     for src, dst in (("customer_name", "name"), ("email", "email"), ("contact_number", "contact_number")):
         if src in clean:
