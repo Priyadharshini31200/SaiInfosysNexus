@@ -254,7 +254,10 @@ def approve(reg_id, license_type, trial_days=None, years=None, actor="", app_url
             raise IntegrationError("INVALID_STATE", f"A {reg.status.lower().replace('_', ' ')} registration cannot be approved.", 409)
         t = term(project, license_type, trial_days, years, custom_days=custom_days)
         password = check_password(password) if password is not None else None  # admin-chosen temporary password (validated, hashed below)
-        uid = check_user_id(user_id) if user_id not in (None, "") else new_user_id()  # admin-edited or generated Nexus User ID
+        if project.tally_serial_required:
+            uid = None  # Tally project: the User ID IS the verified Tally serial (set below, once validated)
+        else:
+            uid = check_user_id(user_id) if user_id not in (None, "") else new_user_id()  # admin-edited or generated 9-digit User ID starting with 9
         c = s._clean_customer({"external_customer_id": reg.external_customer_id, "customer_name": reg.name, "email": reg.email, "contact_number": reg.contact_number})
         if not project.allow_shared_email and IntegrationCustomer.objects.filter(project=project, email=c["email"]).exists():
             raise IntegrationError("DUPLICATE_EMAIL", "Another customer of this project already uses this email address.", 409)
@@ -263,13 +266,13 @@ def approve(reg_id, license_type, trial_days=None, years=None, actor="", app_url
             clean, problems = tally.validate_tally(json.loads(reg.tally_payload or "{}"), c)
             if problems:
                 raise IntegrationError("TALLY_VERIFICATION_REQUIRED", f"{tally.TITLE}: " + " ".join(problems), 409, {"title": tally.TITLE, "problems": problems})
-            serial = clean["tally_serial"]
+            serial = uid = clean["tally_serial"]
             info = {k: clean[k] for k in tally.INFO_KEYS}
-            if IntegrationCustomer.objects.filter(serial_number=serial).exists():
+            if IntegrationCustomer.objects.filter(Q(serial_number=serial) | Q(user_id=serial)).exists():
                 raise IntegrationError("DUPLICATE_TALLY_SERIAL", "This Tally Serial Number is already registered in Nexus.", 409)
         else:
             serial = uid  # Non-Tally: the Nexus User ID is also the product serial
-        # Tally projects keep the verified Tally serial in serial_number (+ IntegrationTallyInfo) and get a separate 9-digit Nexus User ID.
+        # Tally projects: serial = User ID = verified Tally serial. Non-Tally: serial = User ID = generated 9-digit number starting with 9.
         password, key = password or temp_password(), internal_key()  # stored only as a hash; key = internal activation reference (hash only)
         try:
             customer = IntegrationCustomer.objects.create(project=project, external_customer_id=reg.external_customer_id, name=c["customer_name"], email=c["email"],

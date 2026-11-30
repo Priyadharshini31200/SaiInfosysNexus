@@ -179,6 +179,23 @@ class OrphanRegistration(Lifecycle):
         self.assertNotEqual(reg.status, Reg.APPROVED)
 
 
+class StuckPushRegistration(Lifecycle):
+    code = "PMW"
+
+    def test_repeat_push_of_a_pending_push_registration_gets_the_trial_and_user_id_is_serial(self):
+        from django.core import mail
+        from . import universe
+        from .models import IntegrationRegistration as Reg
+        rec = {"project_code": self.project.code, "external_customer_id": "STK-1", "customer_name": "Stuck One", "email": "stk@example.com", "contact_number": "9876543210"}
+        Reg.objects.create(project=self.project, external_customer_id="STK-1", name="Stuck One", email="stk@example.com", contact_number="9876543210", source="PUSH", status=Reg.PENDING_REVIEW)
+        mail.outbox.clear()
+        r = self.v1("customers/register", rec)
+        self.assertEqual((r.status_code, r.data["data"]["status"], r.data["data"]["license_type"]), (201, "REGISTERED", "TRIAL"))
+        self.assertRegex(r.data["data"]["user_id"], r"^9\d{8}$")
+        self.assertEqual(r.data["data"]["user_id"], r.data["data"]["serial_number"])
+        self.assertEqual(len(mail.outbox), 1)
+
+
 class OtpAndHistory(Lifecycle):
     code = "PMO"
 
