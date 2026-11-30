@@ -174,8 +174,8 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
                   </div>
                 )}
                 <div className={styles.grid} style={{ marginTop: 8 }}>
-                  <KV k="Tally Serial Number" mono>{r.tally.serial}</KV><KV k="Tally Edition">{r.tally.edition}</KV><KV k="Tally Software Services (TSS)">{r.tally.tss_active === true || r.tally.tss_active === 'true' ? 'Active' : r.tally.tss_active ? String(r.tally.tss_active) : null}</KV>
-                  <KV k="License Administrator">{r.tally.license_admin}</KV><KV k="TSS Expiry">{r.tally.tss_expiry}</KV><KV k="Virtual User Limit">{r.tally.virtual_user_limit}</KV>
+                  <KV k="Tally Serial Number" mono>{r.tally.serial}</KV><KV k="Tally Edition">{r.tally.edition}</KV><KV k="Tally Software Services (TSS)">{r.tally.tss_active === true || r.tally.tss_active === 'true' ? 'Active' : r.tally.tss_active ? String(r.tally.tss_active) : 'Not Available'}</KV>
+                  <KV k="License Administrator">{r.tally.license_admin}</KV><KV k="TSS Expiry">{r.tally.tss_expiry || 'Not Available'}</KV><KV k="Virtual User Limit">{r.tally.virtual_user_limit}</KV>
                   <KV k="Company">{r.tally.company_name || '—'}</KV><KV k="GSTIN">{r.tally.gstin || '—'}</KV><KV k="Gateway Server">{r.tally.gateway_server}</KV>{r.tally.verified_at && <KV k="Verified on">{dt(r.tally.verified_at)}</KV>}
                 </div>
               </section>

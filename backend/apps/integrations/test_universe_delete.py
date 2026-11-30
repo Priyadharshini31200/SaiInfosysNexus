@@ -196,6 +196,39 @@ class StuckPushRegistration(Lifecycle):
         self.assertEqual(len(mail.outbox), 1)
 
 
+class TssOptional(Lifecycle):
+    code = "PMT"
+
+    def test_tss_optional_when_not_required_and_never_fabricated(self):
+        from django.core import mail
+        from . import tally
+        c = {"email": "a@x.com", "external_customer_id": "E1"}
+        t = {"serial": "756123456", "edition": "Silver", "license_admin": "Ravi"}
+        _, problems = tally.validate_tally(t, c)  # default: TSS required
+        self.assertTrue(any("TSS" in p for p in problems))
+        clean, problems = tally.validate_tally(t, c, require_tss=False)
+        self.assertEqual((problems, clean["tss_active"], clean["tss_expiry"]), ([], None, None))
+        _, problems = tally.validate_tally({**t, "serial": ""}, c, require_tss=False)  # serial stays mandatory
+        self.assertTrue(problems)
+        _, problems = tally.validate_tally({**t, "edition": ""}, c, require_tss=False)
+        self.assertTrue(problems)
+        _, problems = tally.validate_tally({**t, "license_admin": ""}, c, require_tss=False)
+        self.assertTrue(problems)
+
+    def test_register_without_tss_when_project_does_not_require_it(self):
+        from django.core import mail
+        from .models import IntegrationTallyInfo
+        self.project.tally_serial_required, self.project.tss_verification_required = True, False
+        self.project.save()
+        mail.outbox.clear()
+        r = self.v1("customers/register", {"project_code": self.project.code, "external_customer_id": "TS-1", "customer_name": "Tess One", "email": "ts@example.com",
+                                          "contact_number": "9876543210", "tally": {"serial": "756123457", "edition": "Gold", "license_admin": "Ravi"}})
+        self.assertEqual((r.status_code, r.data["data"]["status"], r.data["data"]["user_id"], r.data["data"]["license_type"]), (201, "REGISTERED", "756123457", "TRIAL"))
+        self.assertEqual(len(mail.outbox), 1)
+        info = IntegrationTallyInfo.objects.get(tally_serial="756123457")
+        self.assertEqual((info.tss_active, info.tss_expiry), (None, None))
+
+
 class OtpAndHistory(Lifecycle):
     code = "PMO"
 

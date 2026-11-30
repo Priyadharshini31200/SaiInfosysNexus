@@ -148,7 +148,7 @@ def authenticate_client(client_id, secret):
 
 
 PROJECT_FIELDS = (
-    "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required", "allow_shared_email",
+    "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required", "tss_verification_required", "allow_shared_email",
     "serial_prefix", "serial_length", "activation_key_length", "device_limit", "default_license_type", "trial_days",
     "transfer_policy", "auto_sync", "usage_tracking", "welcome_email_mode", "activation_email_mode", "validity_years",
 )
@@ -215,7 +215,7 @@ def validate_project_data(data, creating=True):
     for f in PROJECT_FIELDS:
         if f in data and f not in clean:
             clean[f] = data[f]
-    for f in ("tally_serial_required", "allow_shared_email", "auto_sync", "usage_tracking"):
+    for f in ("tally_serial_required", "tss_verification_required", "allow_shared_email", "auto_sync", "usage_tracking"):
         if f in clean:  # a form posts "true"/"false" strings: never treat the text "false" as True
             clean[f] = clean[f].strip().lower() in ("true", "1", "yes", "on") if isinstance(clean[f], str) else bool(clean[f])
     for f, lo, hi in (("serial_length", 6, 18), ("activation_key_length", 6, 12), ("device_limit", 1, 20), ("trial_days", 1, 365), ("validity_years", 1, 10)):

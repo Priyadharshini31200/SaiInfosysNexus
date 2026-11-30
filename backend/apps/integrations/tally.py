@@ -29,7 +29,7 @@ def _truthy(v):
     return v is True or str(v).strip().lower() in TRUE
 
 
-def validate_tally(tally, customer):
+def validate_tally(tally, customer, require_tss=True):
     """Returns (clean, problems). `customer` is the cleaned registration (email / external id) the details must belong to."""
     t = tally if isinstance(tally, dict) else {}
     problems, clean = [], {}
@@ -41,15 +41,16 @@ def validate_tally(tally, customer):
     if not edition:
         problems.append("Tally Edition is missing.")
     clean["edition"] = edition[:40]
-    if not _truthy(t.get("tss_active")):
+    provided = t.get("tss_active") not in (None, "")
+    if require_tss and not _truthy(t.get("tss_active")):
         problems.append("Tally Software Services (TSS) is not active or was not provided.")
-    clean["tss_active"] = _truthy(t.get("tss_active"))
+    clean["tss_active"] = _truthy(t.get("tss_active")) if (provided or require_tss) else None  # optional + not sent = Not Available, never invented
     expiry = None
     if t.get("tss_expiry"):
         expiry = parse_date(str(t["tss_expiry"])[:10])
         if expiry is None:
             problems.append("TSS expiry is not a valid date.")
-        elif expiry < date.today():
+        elif expiry < date.today() and require_tss:
             problems.append("TSS has expired.")
     clean["tss_expiry"] = expiry
     admin = str(t.get("license_admin") or "").strip()
@@ -101,7 +102,7 @@ def register_tally_customer(project, record, tally, idem_key="", send_email=True
     if existing:
         raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409,
                                {"customer_id": existing.pk, "license_id": existing.license.pk, "serial_number": existing.serial_number})
-    clean, problems = validate_tally(tally, c)
+    clean, problems = validate_tally(tally, c, project.tss_verification_required)
     if not problems:
         s.purge_stale_deleted(project, "", clean["tally_serial"], "")
     if not problems and IntegrationCustomer.objects.filter(serial_number=clean["tally_serial"]).exists():
