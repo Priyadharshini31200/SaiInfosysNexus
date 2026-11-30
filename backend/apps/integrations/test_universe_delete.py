@@ -43,3 +43,29 @@ class ForgotReset(Lifecycle):
         self.assertEqual(self.v1("auth/reset-password", {"user_id": uid, "reset_code": code, "new_password": "Another#99"}).status_code, 200)
         self.assertEqual(self.v1("auth/verify", {"user_id": uid, "password": "Another#99"}).status_code, 200)
         self.assertEqual(self.v1("auth/reset-password", {"user_id": uid, "reset_code": code, "new_password": "Third#999"}).status_code, 400)
+
+
+class Restore(Lifecycle):
+    code = "PMR"
+
+    def test_restore(self):
+        from django.core import mail
+        uid, pw, out = self.ready()
+        c = IntegrationCustomer.objects.get(user_id=uid)
+        base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
+        self.staff.delete(base)
+        exp = c.license.expires_at
+        lst = self.staff.get(f"{ADM}projects/{self.code}/universe-customers/?status=Deleted").data["results"]
+        self.assertEqual([r["id"] for r in lst], [c.pk])
+        mail.outbox.clear()
+        r = self.staff.post(base + "restore/")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertIn("Temporary Password", mail.outbox[-1].body)
+        c.refresh_from_db()
+        self.assertIsNone(c.deleted_at)
+        self.assertFalse(c.active)
+        self.assertEqual(c.user_id, uid)
+        self.assertEqual(c.license.expires_at, exp)
+        self.assertEqual(IntegrationCustomer.objects.filter(project=self.project).count(), 1)
+        self.assertEqual(self.v1("licenses/validate", {"user_id": uid}).data["data"]["state"], "INACTIVE")
+        self.assertEqual(self.staff.post(base + "restore/").status_code, 404)

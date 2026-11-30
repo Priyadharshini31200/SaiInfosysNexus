@@ -72,7 +72,7 @@ export default function UniverseCustomersPage() {
         ) : null}
         {!data.project?.manual && <div className={styles.listToolbar} role="search" aria-label="Customer filters">
           <input type="search" className={styles.listSearch} placeholder="Search name, company, email, contact, User ID" value={filters.search} onChange={(e) => up({ search: e.target.value })} aria-label="Search customers" />
-          <select value={filters.status} onChange={(e) => up({ status: e.target.value })} aria-label="Status"><option value="all">All statuses</option>{['Pending Review', 'Pending Tally Verification', 'On Hold', 'Pending Activation', 'Active', 'Expired', 'Suspended', 'Rejected'].map((s) => <option key={s} value={s}>{LABEL[s] || s}</option>)}</select>
+          <select value={filters.status} onChange={(e) => up({ status: e.target.value })} aria-label="Status"><option value="all">All statuses</option>{['Pending Review', 'Pending Tally Verification', 'On Hold', 'Pending Activation', 'Active', 'Expired', 'Suspended', 'Rejected', 'Deleted'].map((s) => <option key={s} value={s}>{LABEL[s] || s}</option>)}</select>
           <select value={filters.license_type} onChange={(e) => up({ license_type: e.target.value })} aria-label="License type"><option value="all">All license types</option><option>Trial</option><option>Yearly</option><option>Lifetime</option></select>
           <select value={filters.usage} onChange={(e) => up({ usage: e.target.value })} aria-label="Usage category"><option value="all">All usage categories</option><option value="used">Used</option><option value="speed">Speed</option><option value="normal">Normal</option><option value="new">New</option><option value="one_time">One-Time</option><option value="not_used">Not used</option></select>
           {!push && mode && user?.role === 'SUPERADMIN' && <button type="button" className={`${styles.btn} ${styles.ghost} ${styles.toolBtn}`} disabled={busy} onClick={sync}>{busy ? 'Syncing…' : 'Sync Now'}</button>}
@@ -98,7 +98,7 @@ export default function UniverseCustomersPage() {
                   <td title={r.company_name || ''}>{r.company_name || '—'}</td><td title={r.email}>{r.email}</td><td>{r.contact_number}</td><td title={r.project}>{r.project}</td><td className={styles.mono}>{r.user_id || '—'}</td>
                   <td>{r.license_type || '—'}</td><td>{r.kind === 'customer' ? (r.expires_at ? formatDateTime(r.expires_at) : r.license_type === 'Lifetime' ? 'No expiry' : '—') : '—'}</td>
                   <td><span className={`${styles.badge} ${TONE[r.status] || styles.pending}`}>{LABEL[r.status] || r.status}</span></td>
-                  <td><span className={`${styles.badge} ${r.source === 'Legacy' ? styles.pending : styles.ok}`}>{r.source || 'Universal'}</span></td>
+                  <td>{r.kind === 'deleted' ? <button type="button" className={`${styles.btn} ${styles.ghost}`} onClick={async () => { if (!window.confirm('Restore this customer? A new temporary password is emailed. The licence stays cancelled and the customer inactive until you review and reactivate it.')) return; try { await integrationsApi.universeAction(code, 'customer', r.id, 'restore'); setMsg('Customer restored (inactive). Review the licence and reactivate.'); await load(); } catch (e) { setMsg(e.message); } }}>Restore</button> : <span className={`${styles.badge} ${r.source === 'Legacy' ? styles.pending : styles.ok}`}>{r.source || 'Universal'}</span>}</td>
                   <td>{r.last_sync_at ? formatDateTime(r.last_sync_at) : '—'}</td>
                 </tr>
               ))}

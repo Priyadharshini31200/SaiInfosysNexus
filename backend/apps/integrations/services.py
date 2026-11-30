@@ -1114,6 +1114,22 @@ def delete_customer(customer, actor=""):
     return customer
 
 
+def restore_customer(customer, actor=""):
+    """Undo a soft delete. Same record / User ID. Stays INACTIVE and the licence stays CANCELLED with its expiry untouched: the admin must review and
+    reactivate / re-license explicitly. Returns the NEW temporary password (hash stored; old sessions stay revoked)."""
+    if not customer.deleted_at:
+        raise IntegrationError("INVALID_STATE", "This customer is not deleted.", 409)
+    from . import universe
+    pw = universe.temp_password()
+    with transaction.atomic():
+        customer.deleted_at, customer.active = None, False
+        customer.password_hash, customer.must_change_password = make_password(pw), True
+        customer.failed_logins, customer.locked_until = 0, None
+        customer.save(update_fields=["deleted_at", "active", "password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
+    audit(customer.project, "customer.restored", customer.user_id, actor=actor, detail="restored inactive; licence review required")
+    return pw
+
+
 def set_customer_active(customer, active, actor=""):
     with transaction.atomic():
         customer.active = bool(active)
