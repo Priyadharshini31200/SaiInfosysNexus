@@ -190,6 +190,8 @@ def legacy_rows(project, now):
     from django.conf import settings
     from apps.registrations.models import ProjectCustomer
     legacy_code = (getattr(settings, "UNIVERSE_LEGACY_PROJECT_MAP", {}) or {}).get(project.code)
+    if legacy_code in getattr(settings, "LEGACY_DISABLED_PRODUCT_CODES", []):
+        return []   # hardcoded module disabled: Universal records only
     if not legacy_code:
         return []
     known_email = {e.lower() for e in IntegrationCustomer.objects.filter(project=project).values_list("email", flat=True)}

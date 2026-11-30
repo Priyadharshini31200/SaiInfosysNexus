@@ -86,9 +86,11 @@ export default function App() {
           <Route path="/reports" element={<ConsolidatedReportsPage />} />
           <Route path="/reports/license-expiry" element={<ReportRedirect report="expiry" />} />
           <Route path="/reports/usage" element={<ReportRedirect report="performance" />} />
+          {/* BEGIN DISABLED HARDCODED GSTR2TALLY ROUTES (restore: uncomment; backend flag LEGACY_GSTR2TALLY_ENABLED)
           <Route path="/tally/reports/license-expiry" element={<ReportRedirect report="expiry" project="gstr2tally" />} />
           <Route path="/tally/reports/tally-details" element={<ReportRedirect report="tally" project="gstr2tally" />} />
           <Route path="/tally/reports/user-performance" element={<ReportRedirect report="performance" project="gstr2tally" />} />
+          END DISABLED HARDCODED GSTR2TALLY ROUTES */}
           <Route path="/tally/:product/dashboard" element={<TallyDashboardPage />} />
           <Route path="/tally/:product/usage/:category" element={<TallyUsageListPage />} />
           <Route path="/tally/:product/transfers" element={<TallyTransfersPage />} />

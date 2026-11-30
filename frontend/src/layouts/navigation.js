@@ -7,7 +7,9 @@ export const NAV_ITEMS = [{ to: '/dashboard', label: 'Dashboard', icon: Dashboar
 // /api/projects/<slug>/ endpoints (and registered in apps/registrations/models.py). Every project listed
 // here automatically gets the same Add Customer / Customer List submenu, pages and API client.
 export const PROJECT_ITEMS = [
-  { slug: 'gstr2tally', label: 'GSTR2Tally', icon: FolderIcon },
+  // BEGIN DISABLED HARDCODED GSTR2TALLY (restore by uncommenting)
+  // { slug: 'gstr2tally', label: 'GSTR2Tally', icon: FolderIcon },
+  // END DISABLED HARDCODED GSTR2TALLY
   { slug: 'prn-auto-print', label: 'Barcode AutoPrint', icon: PrinterIcon },
 ];
 

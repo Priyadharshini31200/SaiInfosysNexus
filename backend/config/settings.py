@@ -257,3 +257,9 @@ NEXUS_FRONTEND_BASE_PATH = env("NEXUS_FRONTEND_BASE_PATH", "/nexus")
 # --- UNIVERSE <-> legacy product bridge (read-only consolidated customer view; no data is copied or migrated) ---
 # "UNIVERSE_CODE:legacy_registry_code" pairs, comma separated. Example: GSTR001:gstr2tally
 UNIVERSE_LEGACY_PROJECT_MAP = {k.strip().upper(): v.strip() for k, _, v in (x.partition(":") for x in env("UNIVERSE_LEGACY_PROJECT_MAP", "GSTR001:gstr2tally").split(",")) if k.strip() and v.strip()}
+
+
+# Reversible kill-switch for the hardcoded GSTR2Tally module. False (default): the "gstr2tally" product is hidden from every
+# TallyProduct lookup (routes 404, no cards/listing/auth/licensing) and Universal GSTR001 reads no legacy rows. Source and data are kept.
+LEGACY_GSTR2TALLY_ENABLED = env_bool("LEGACY_GSTR2TALLY_ENABLED", False)
+LEGACY_DISABLED_PRODUCT_CODES = [] if LEGACY_GSTR2TALLY_ENABLED else ["gstr2tally"]

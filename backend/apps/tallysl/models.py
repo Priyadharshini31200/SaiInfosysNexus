@@ -10,6 +10,15 @@ from django.db import models
 from django.db.models import Q
 
 
+class EnabledProductManager(models.Manager):
+    """Hides products switched off via settings.LEGACY_DISABLED_PRODUCT_CODES (reversible; rows are kept)."""
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        disabled = getattr(settings, "LEGACY_DISABLED_PRODUCT_CODES", [])
+        return qs.exclude(code__in=disabled) if disabled else qs
+
+
 class TallyProduct(models.Model):
     """The product registry. A new Tally SL application is a row here (plus an API key) - no code change."""
 
@@ -21,6 +30,8 @@ class TallyProduct(models.Model):
     password_reset_url = models.CharField(max_length=300, blank=True, default="")  # e.g. gstr2tally://reset-password
     activation_link_base = models.CharField(max_length=300, blank=True, default="")  # e.g. gstr2tally://activate
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = EnabledProductManager()
 
     class Meta:
         ordering = ["name"]
