@@ -138,3 +138,17 @@
 .scroll5::-webkit-scrollbar { width: 6px; height: 6px; }
 .scroll5::-webkit-scrollbar-thumb { background: #9fb6d1; border-radius: 3px; }
 .scroll5 thead th { position: sticky; top: 0; z-index: 1; background: #f1f6fc; }
+
+/* Account / License Actions: one compact row - Password [Generate][View][Copy] [Activate License] [⋮] */
+.actRow1 { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; }
+.actRow1 > * { flex: none; }
+.actRow1 .pwOut, .actRow1 .regenBtn, .actRow1 .iconLite, .actRow1 .btn { height: 36px; box-sizing: border-box; }
+.actRow1 .regenBtn, .actRow1 .iconLite { width: 36px; }
+.actRow1 .pwOut { width: 130px; }
+.actRow1 .btn { padding: 0 12px; white-space: nowrap; }
+.moreMenu { position: fixed; inset: auto; margin: 0; min-width: 200px; padding: 6px; border: 1px solid #b9cde4; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(0,43,73,.18); }
+.moreMenu:popover-open { display: grid; gap: 2px; }
+.moreMenu button { height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; text-align: left; font: inherit; cursor: pointer; }
+.moreMenu button:hover:not(:disabled) { background: #eef5fd; }
+.moreMenu button.danger { color: #b3261e; }
+.moreMenu button:disabled { opacity: .5; cursor: not-allowed; }
