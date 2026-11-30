@@ -310,6 +310,12 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
           </div>
 
           {/* ---- Customer card actions (bottom-right): Edit opens the CUSTOMER edit form (never Edit Project); Delete asks for confirmation ---- */}
+          {isReg && can.delete && r.registration?.status !== 'Approved' && (
+            <div className={styles.cardActions}>
+              <button type="button" className={`${styles.iconAct} ${styles.iconDanger}`} title="Delete Registration" aria-label="Delete Registration" disabled={!!busy}
+                onClick={() => { setDelError(''); setDelOpen(true); }}><TrashIcon size={18} aria-hidden="true" /></button>
+            </div>
+          )}
           {!isReg && !edit && (can.edit || can.delete) && (
             <div className={styles.cardActions}>
               {can.edit && <button type="button" className={styles.iconAct} title="Edit Customer" aria-label="Edit Customer" disabled={!!busy}
@@ -360,14 +366,14 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
         </Modal>
       )}
     {delOpen && (
-      <Modal title="Delete Customer" onClose={delBusy ? () => {} : () => setDelOpen(false)}>
+      <Modal title={isReg ? 'Delete Registration' : 'Delete Customer'} onClose={delBusy ? () => {} : () => setDelOpen(false)}>
         <p>Delete <strong>{r?.registration?.name}</strong>? This cannot be undone. A customer with device, usage or licence history is protected; Inactivate it instead.</p>
         {delError && <Alert type="error">{delError}</Alert>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" className={`${styles.btn} ${styles.ghost}`} disabled={delBusy} onClick={() => setDelOpen(false)}>Cancel</button>
           <button type="button" className={styles.btn} disabled={delBusy} onClick={async () => {
             setDelBusy(true); setDelError('');
-            try { await integrationsApi.deleteUniverseCustomer(code, 'customer', curId); setDelOpen(false); await onChanged(); onClose(); } catch (e) { setDelError(e.message); } finally { setDelBusy(false); }
+            try { await integrationsApi.deleteUniverseCustomer(code, isReg ? 'registration' : 'customer', curId); setDelOpen(false); await onChanged(); onClose(); } catch (e) { setDelError(e.message); } finally { setDelBusy(false); }
           }}>{delBusy ? 'Deleting…' : 'Delete Customer'}</button>
         </div>
       </Modal>

@@ -470,7 +470,7 @@ def row(reg, now=None):
     return {
         "id": reg.pk, "project": p.name, "project_code": p.code, "external_customer_id": reg.external_customer_id, "name": reg.name, "contact_number": reg.contact_number,
         "email": reg.email, "registered_at": reg.created_at, "tally_required": p.tally_serial_required, "tally_result": tally_result, "tally_error": reg.tally_error,
-        "user_id": customer.user_id if customer else "Assigned on approval",  # Nexus User ID (9 digits, starts with 9) - separate from the Tally serial
+        "user_id": customer.user_id if customer else "Assigned on approval",  # Tally project: the Tally serial; Non-Tally: 9-digit serial starting with 9
         "tally_serial": (customer.serial_number if customer else json.loads(reg.tally_payload or "{}").get("serial")) if p.tally_serial_required and (customer or tally_result == "Verified") else None,
         "password_status": "Set (temporary, hashed)" if customer else "Generated on approval",
         "activation_status": "Provisioned (internal)" if customer else "Generated on approval",
