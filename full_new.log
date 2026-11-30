@@ -1,0 +1,1593 @@
+Creating test database for alias 'default'...
+Got an error creating the test database: ('42000', "[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Database 'test_SaiInfosysNexus' already exists. Choose a different database name. (1801) (SQLExecDirectW)")
+Destroying old test database for alias 'default'...
+......Forbidden: /api/integrations/admin/projects/CAL001/api-config/
+....Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+...Conflict: /api/integrations/v1/customers/register
+.Conflict: /api/integrations/v1/customers/register
+Forbidden: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/customers/register
+..Conflict: /api/integrations/admin/projects/PSH001/sync/
+.Conflict: /api/integrations/admin/projects/PSH001/activate/
+..Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/6/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/6/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/6/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/6/approve/
+Unprocessable Content: /api/integrations/admin/projects/PSH001/universe-customers/registration/6/approve/
+Conflict: /api/integrations/admin/projects/PSH001/universe-customers/registration/7/approve/
+.Conflict: /api/integrations/v1/customers/register
+.Unauthorized: /api/integrations/admin/projects/PSH001/detect-fields/
+Forbidden: /api/integrations/admin/projects/PSH001/detect-fields/
+Forbidden: /api/integrations/admin/projects/MOTHYS/detect-fields/
+.Forbidden: /api/integrations/admin/projects/PSH001/send-docs/
+Unauthorized: /api/integrations/v1/customers/register
+Bad Request: /api/integrations/developer-credentials/redeem/
+.Unauthorized: /api/integrations/v1/customers/register
+.Conflict: /api/integrations/admin/projects/PSH001/send-docs/
+Bad Request: /api/integrations/developer-credentials/redeem/
+Bad Request: /api/integrations/developer-credentials/redeem/
+Bad Request: /api/integrations/developer-credentials/redeem/
+..Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+.Unauthorized: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/admin/projects/PSH001/rotate-credentials/
+.Unauthorized: /api/integrations/v1/customers/register
+..Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+....Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+..Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+..Conflict: /api/integrations/admin/projects/GQL001/activate/
+.Conflict: /api/integrations/v1/customers/register
+Unprocessable Content: /api/integrations/v1/customers/register
+Not Found: /api/integrations/v1/customers/update
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/activation/request
+Bad Request: /api/integrations/v1/activation/verify
+Conflict: /api/integrations/v1/activation/verify
+Conflict: /api/integrations/v1/activation/verify
+.Conflict: /api/integrations/admin/projects/HAS001/
+.Forbidden: /api/integrations/admin/projects/MOTHYS/
+.Forbidden: /api/integrations/admin/projects/DEL001/universe-customers/customer/17/
+.Not Found: /api/integrations/admin/projects/DEL001/universe-customers/customer/20/
+Conflict: /api/integrations/admin/projects/DEL001/universe-customers/customer/19/
+..Forbidden: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+..Bad Request: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+..Unprocessable Content: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+.Bad Request: /api/integrations/admin/universe/manual-project/
+.Bad Request: /api/integrations/admin/universe/manual-project/
+.Unprocessable Content: /api/integrations/admin/universe/manual-project/
+Unprocessable Content: /api/integrations/admin/universe/manual-project/
+..Bad Request: /api/integrations/admin/projects/TS001/universe-customers/manual/
+.Bad Request: /api/integrations/admin/projects/
+.Conflict: /api/integrations/admin/projects/MANUAL001/universe-customers/manual/
+.Bad Request: /api/integrations/admin/projects/TALLY001/universe-customers/manual/
+..Bad Request: /api/integrations/admin/projects/
+Bad Request: /api/integrations/admin/projects/
+..Bad Request: /api/integrations/admin/projects/
+...Forbidden: /api/integrations/admin/projects/QA002/api-config/
+Forbidden: /api/integrations/admin/projects/QA001/rotate-credentials/
+Forbidden: /api/integrations/admin/projects/QA001/
+Forbidden: /api/integrations/admin/projects/QA001/
+.Conflict: /api/integrations/admin/projects/QA001/activate/
+.Conflict: /api/integrations/admin/projects/QA001/
+.Forbidden: /api/integrations/admin/projects/QA001/
+Forbidden: /api/integrations/admin/projects/LEG001/
+Conflict: /api/integrations/admin/projects/BUSY001/
+.Bad Request: /api/integrations/admin/projects/QA001/
+.Bad Gateway: /api/integrations/admin/projects/MOTHYS/sync/
+..Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+.Conflict: /api/integrations/admin/projects/MOTHYS/sync/
+Unauthorized: /api/integrations/admin/projects/MOTHYS/sync/
+.Bad Gateway: /api/integrations/admin/projects/MOTHYS/sync/
+.Bad Request: /api/integrations/admin/projects/MOTHYS/send-docs/
+.Bad Request: /api/integrations/admin/projects/MOTHYS/api-config/
+...Bad Request: /api/integrations/public/customer-setup/
+Bad Request: /api/integrations/public/customer-setup/
+Bad Request: /api/integrations/public/customer-setup/
+...Forbidden: /api/integrations/v1/auth/verify
+Forbidden: /api/integrations/v1/activation/request
+..Forbidden: /api/integrations/v1/activation/request
+..............Forbidden: /api/integrations/admin/projects/MOTHYS/
+.Conflict: /api/integrations/admin/projects/MOTHYS/tally-pending/4/retry/
+....Forbidden: /api/integrations/admin/projects/MOTHYS/usage-report/
+Forbidden: /api/integrations/admin/projects/MOTHYS/renewals/
+...Bad Request: /api/staff/expiry-report/
+.Bad Request: /api/staff/expiry-report/
+.Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/62/set-license/
+Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/62/set-license/
+.Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/63/extend-trial/
+Conflict: /api/integrations/admin/projects/PMP/universe-customers/customer/63/set-license/
+.Conflict: /api/integrations/admin/projects/PMP/universe-customers/customer/64/
+Conflict: /api/integrations/admin/projects/PMP/universe-customers/customer/64/renew/
+.Conflict: /api/integrations/admin/projects/PMP/universe-customers/registration/54/approve/
+Bad Request: /api/integrations/admin/projects/PMP/universe-customers/registration/54/extend-trial/
+.......Not Found: /api/integrations/admin/notifications/999999/dismiss/
+..Forbidden: /api/integrations/admin/projects/PMP/universe-customers/registration/71/approve/
+Forbidden: /api/integrations/admin/projects/PMP/universe-customers/registration/71/
+Forbidden: /api/integrations/admin/projects/OTHER2/universe-customers/
+Not Found: /api/integrations/admin/projects/PMP/universe-customers/registration/73/
+Not Found: /api/integrations/admin/projects/PMP/universe-customers/registration/73/
+.Forbidden: /api/integrations/admin/universe/projects/
+Forbidden: /api/integrations/admin/universe/cards/
+Forbidden: /api/integrations/admin/projects/PMP/universe-customers/
+Forbidden: /api/integrations/admin/projects/PMP/universe-dashboard/
+Forbidden: /api/integrations/admin/universe/projects/
+Forbidden: /api/integrations/admin/universe/cards/
+Forbidden: /api/integrations/admin/projects/PMP/universe-customers/
+Forbidden: /api/integrations/admin/projects/PMP/universe-dashboard/
+...Not Found: /api/integrations/admin/projects/MOTHYS/universe-dashboard/
+....Not Found: /api/integrations/admin/universe/projects/NOSUCH/
+Not Found: /api/integrations/admin/universe/projects/MOTHYS/
+Forbidden: /api/integrations/admin/universe/projects/H001/
+..Forbidden: /api/integrations/admin/universe/hub/
+Forbidden: /api/integrations/admin/universe/projects/PMP/
+Forbidden: /api/integrations/admin/universe/hub/
+Forbidden: /api/integrations/admin/universe/projects/PMP/
+.Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/registration/97/approve/
+..Conflict: /api/integrations/admin/projects/PMPT/universe-customers/registration/100/approve/
+.Unprocessable Content: /api/integrations/admin/projects/PMP/universe-customers/customer/74/set-license/
+.Forbidden: /api/integrations/dev/projects/OTHERPRJ/
+Forbidden: /api/integrations/dev/projects/OTHERPRJ/api-config/
+Forbidden: /api/integrations/dev/projects/OTHERPRJ/docs/markdown/
+Forbidden: /api/integrations/dev/projects/OTHERPRJ/api-config/
+.Forbidden: /api/integrations/admin/registrations/
+Forbidden: /api/integrations/admin/registrations/104/approve/
+Forbidden: /api/integrations/admin/projects/
+Forbidden: /api/integrations/admin/projects/PMP/activate/
+Forbidden: /api/integrations/admin/projects/PMP/sync/
+Forbidden: /api/integrations/admin/projects/PMP/send-docs/
+Forbidden: /api/integrations/admin/projects/PMP/rotate-credentials/
+Forbidden: /api/integrations/admin/projects/PMP/customers/
+Forbidden: /api/config/staff/
+Forbidden: /api/dashboard/project-usage/
+Forbidden: /api/integrations/admin/notifications/
+.Bad Request: /api/config/staff/
+Bad Request: /api/config/staff/
+Forbidden: /api/config/staff/
+.Conflict: /api/integrations/v1/devices/authorize
+....Conflict: /api/integrations/admin/projects/PMP/activate/
+.Conflict: /api/integrations/admin/projects/PMP/activate/
+.Forbidden: /api/integrations/v1/auth/verify
+Forbidden: /api/integrations/v1/devices/authorize
+.Conflict: /api/integrations/admin/registrations/114/approve/
+Unauthorized: /api/integrations/v1/auth/verify
+.Unprocessable Content: /api/integrations/admin/registrations/115/approve/
+Unprocessable Content: /api/integrations/admin/registrations/115/approve/
+Unprocessable Content: /api/integrations/admin/registrations/115/approve/
+.Forbidden: /api/integrations/v1/devices/authorize
+Unauthorized: /api/integrations/v1/auth/verify
+Forbidden: /api/integrations/v1/activation/request
+.Conflict: /api/integrations/v1/customers/register
+...Forbidden: /api/integrations/admin/registrations/
+Forbidden: /api/integrations/admin/registrations/125/approve/
+..Conflict: /api/integrations/v1/devices/authorize
+..Conflict: /api/integrations/admin/registrations/130/retry-tally/
+.Conflict: /api/integrations/admin/projects/PMPT/activate/
+.Conflict: /api/integrations/v1/tally/submit
+.Conflict: /api/integrations/admin/registrations/133/approve/
+.Unauthorized: /api/integrations/v1/webhook/test
+Forbidden: /api/integrations/v1/webhook/test
+.Unauthorized: /api/integrations/v1/activation/request
+Bad Request: /api/integrations/v1/activation/verify
+Bad Request: /api/integrations/v1/activation/verify
+.Conflict: /api/integrations/v1/activation/verify
+Conflict: /api/integrations/v1/activation/verify
+.Bad Request: /api/integrations/v1/activation/verify
+Too Many Requests: /api/integrations/v1/activation/request
+Bad Request: /api/integrations/v1/activation/verify
+..Forbidden: /api/integrations/v1/activation/verify
+.Not Found: /api/integrations/v1/customers/update
+Unprocessable Content: /api/integrations/v1/customers/update
+Not Found: /api/integrations/admin/failed-sync/12/retry/
+.Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Locked: /api/integrations/v1/auth/verify
+.Conflict: /api/integrations/admin/projects/MOTHYS/product-customers/95/set-license/
+Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/95/set-license/
+...Conflict: /api/integrations/v1/activation/verify
+Forbidden: /api/integrations/admin/projects/MOTHYS/product-customers/
+.Conflict: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/auth/verify
+Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/101/set-license/
+.Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Conflict: /api/integrations/v1/customers/register
+.Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/103/extend-trial/
+Conflict: /api/integrations/admin/projects/MOTHYS/product-customers/103/renew/
+Conflict: /api/integrations/admin/projects/MOTHYS/product-customers/103/cancel-trial/
+.Unauthorized: /api/integrations/v1/auth/verify
+.Not Found: /api/integrations/admin/projects/OTHER/product-customers/105/
+.Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/106/set-license/
+Unprocessable Content: /api/integrations/admin/projects/MOTHYS/product-customers/106/set-license/
+..Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+Unauthorized: /api/integrations/v1/auth/verify
+.Not Found: /api/integrations/admin/projects/MOTHYS/reports/nope/
+Forbidden: /api/integrations/admin/projects/MOTHYS/reports/expiry/
+...Unauthorized: /api/integrations/v1/customers/register
+.Forbidden: /api/integrations/admin/projects/
+Unauthorized: /api/integrations/admin/projects/
+.Unauthorized: /api/integrations/v1/auth/verify
+.Forbidden: /api/integrations/v1/activation/request
+...Unprocessable Content: /api/integrations/v1/customers/register
+Unprocessable Content: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+Conflict: /api/integrations/v1/customers/register
+..Bad Request: /api/integrations/v1/customers/register
+.Unauthorized: /api/integrations/v1/customers/register
+Unauthorized: /api/integrations/v1/customers/register
+Forbidden: /api/integrations/v1/customers/register
+Forbidden: /api/integrations/v1/customers/register
+.Not Found: /api/integrations/v1/licenses/validate
+Not Found: /api/integrations/v1/licenses/validate
+Not Found: /api/integrations/v1/licenses/validate
+Too Many Requests: /api/integrations/v1/licenses/validate
+Too Many Requests: /api/integrations/v1/licenses/validate
+...Unprocessable Content: /api/integrations/v1/usage/events
+.Service Unavailable: /api/device/prn-auto-print/activate/
+.Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/activate/
+.Forbidden: /api/device/prn-auto-print/usage/
+Unauthorized: /api/device/prn-auto-print/login/
+.Not Found: /api/device/gstr2tally/activate/
+.Conflict: /api/device/prn-auto-print/activate/
+Unauthorized: /api/device/prn-auto-print/entitlement/
+...Bad Request: /api/device/prn-auto-print/usage/
+Bad Request: /api/device/prn-auto-print/usage/
+.Unauthorized: /api/device/prn-auto-print/usage/
+Unauthorized: /api/device/prn-auto-print/usage/
+Forbidden: /api/device/prn-auto-print/usage/
+.activation rejected project=prn-auto-print reason=key_mismatch serial=...678 key_chars=16
+Unauthorized: /api/device/prn-auto-print/activate/
+activation rejected project=prn-auto-print reason=unknown_serial serial=...999 key_chars=16
+Unauthorized: /api/device/prn-auto-print/activate/
+Bad Request: /api/device/prn-auto-print/activate/
+Bad Request: /api/device/prn-auto-print/activate/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/6/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/6/approve/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/login/
+Unauthorized: /api/device/prn-auto-print/login/
+..Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/11/approve/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/11/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/11/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/11/approve/
+..Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+activation rejected project=prn-auto-print reason=key_mismatch serial=...678 key_chars=1
+Unauthorized: /api/device/prn-auto-print/activate/
+Unauthorized: /api/device/prn-auto-print/activate/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Bad Request: /api/projects/prn-auto-print/customers/32/device/revoke/
+Bad Request: /api/projects/prn-auto-print/customers/32/device/revoke/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/17/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/17/approve/
+Forbidden: /api/projects/prn-auto-print/customers/32/device/revoke/
+Forbidden: /api/projects/prn-auto-print/customers/32/device/revoke/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+.Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+activation rejected project=prn-auto-print reason=key_mismatch serial=...003 key_chars=8
+Unauthorized: /api/device/prn-auto-print/activate/
+Unauthorized: /api/device/prn-auto-print/activate/
+.Conflict: /api/projects/prn-auto-print/customers/
+.Unhandled error in CustomerListView
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\rest_framework\views.py", line 523, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\registrations\views.py", line 88, in post
+    customer, replaced = services.register_with_unique_serial(project, serializer.validated_data, request.user)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 172, in register_with_unique_serial
+    return register(project, data, user), replaced
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 282, in register
+    audit.record(user, "REGISTERED", f"{customer.name} ({customer.company_name}): {detail}", project, customer)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: boom
+Internal Server Error: /api/projects/prn-auto-print/customers/
+......Customer save refused by the database (missing_value)
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 172, in register_with_unique_serial
+    return register(project, data, user), replaced
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+django.db.utils.IntegrityError: Cannot insert the value NULL into column 'device_blocked', table 'x'; column does not allow nulls. INSERT fails.
+Conflict: /api/projects/prn-auto-print/customers/
+Customer save refused by the database (other)
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\services.py", line 172, in register_with_unique_serial
+    return register(project, data, user), replaced
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+django.db.utils.IntegrityError: some other constraint
+Conflict: /api/projects/prn-auto-print/customers/
+..Bad Request: /api/projects/prn-auto-print/customers/
+..Bad Request: /api/projects/prn-auto-print/customers/
+..Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-75-1795866290388); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+..Conflict: /api/projects/prn-auto-print/registration-requests/3/approve/
+...Not Found: /api/device/gstr2tally/activate/
+activation rejected project=prn-auto-print reason=unknown_serial serial=...440 key_chars=9
+Unauthorized: /api/device/prn-auto-print/activate/
+.Conflict: /api/device/prn-auto-print/activate/
+.Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/usage/
+Unauthorized: /api/device/prn-auto-print/login/
+.activation rejected project=prn-auto-print reason=key_mismatch serial=...832 key_chars=16
+Unauthorized: /api/device/prn-auto-print/activate/
+activation rejected project=prn-auto-print reason=unknown_serial serial=...999 key_chars=9
+Unauthorized: /api/device/prn-auto-print/activate/
+Bad Request: /api/device/prn-auto-print/activate/
+.Forbidden: /api/projects/prn-auto-print/customers/97/reissue-activation-key/
+Conflict: /api/projects/prn-auto-print/customers/97/reissue-activation-key/
+Unauthorized: /api/projects/prn-auto-print/customers/97/reissue-activation-key/
+.activation rejected project=prn-auto-print reason=key_mismatch serial=...750 key_chars=9
+Unauthorized: /api/device/prn-auto-print/activate/
+...Bad Request: /api/projects/prn-auto-print/customers/
+......Bad Request: /api/projects/prn-auto-print/customers/
+...Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+..Forbidden: /api/projects/prn-auto-print/customers/109/
+.Conflict: /api/projects/prn-auto-print/customers/111/
+.Not Found: /api/projects/prn-auto-print/customers/113/
+.Forbidden: /api/projects/prn-auto-print/customers/115/
+FNot Found: /api/projects/gstr2tally/customers/117/
+..Bad Request: /api/projects/prn-auto-print/customers/121/
+.Forbidden: /api/device/prn-auto-print/license/status/
+Forbidden: /api/device/prn-auto-print/account/
+..Not Found: /api/device/gstr2tally/enroll/
+.Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/login/
+.Unauthorized: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Too Many Requests: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/enroll/
+Too Many Requests: /api/device/prn-auto-print/enroll/
+.Unauthorized: /api/device/prn-auto-print/enroll/
+Bad Request: /api/device/prn-auto-print/enroll/
+Bad Request: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.....Conflict: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/entitlement/
+.Unauthorized: /api/device/prn-auto-print/account/
+Unauthorized: /api/device/prn-auto-print/login/
+.Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/license/status/
+Unauthorized: /api/device/prn-auto-print/entitlement/
+Unauthorized: /api/device/prn-auto-print/license/status/
+.Service Unavailable: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/projects/prn-auto-print/customers/138/device/revoke/
+Forbidden: /api/projects/prn-auto-print/customers/138/device/revoke/
+Forbidden: /api/projects/prn-auto-print/customers/138/device/
+Forbidden: /api/projects/prn-auto-print/customers/138/device/
+Conflict: /api/projects/prn-auto-print/customers/138/device/revoke/
+Conflict: /api/projects/prn-auto-print/customers/138/device/revoke/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+....Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+.Conflict: /api/device/prn-auto-print/transfer-request/
+Conflict: /api/device/prn-auto-print/transfer-request/
+.Forbidden: /api/device/prn-auto-print/transfer-request/
+Forbidden: /api/device/prn-auto-print/transfer-request/
+..Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/33/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/33/approve/
+.Unauthorized: /api/device/prn-auto-print/login/
+Unauthorized: /api/device/prn-auto-print/login/
+.Forbidden: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/34/approve/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/34/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/34/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/34/approve/
+..Unauthorized: /api/device/prn-auto-print/transfer-request/
+Unauthorized: /api/device/prn-auto-print/transfer-request/
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-162-1795866525111); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: down
+Conflict: /api/projects/prn-auto-print/customers/162/retry-credentials-email/
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-164-1795866528608); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: down
+..Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-168-1795866536144); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: down
+Conflict: /api/projects/prn-auto-print/customers/168/retry-credentials-email/
+....Email 'Your Barcode AutoPrint account - SAI INFOSYS' to c1-15632@example.com failed while sending (event nexus-cred-174-1795866551170); not retried to avoid a duplicate: TimeoutError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to c1-15632@example.com FAILED after 1 attempt(s): TimeoutError: no reply after DATA
+.......Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-184-1795866577181); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+...Conflict: /api/projects/prn-auto-print/customers/190/resend-credentials/
+.Not Found: /api/projects/gstr2tally/customers/192/resend-credentials/
+Unauthorized: /api/projects/prn-auto-print/customers/192/resend-credentials/
+.Conflict: /api/projects/prn-auto-print/customers/194/retry-credentials-email/
+.Email 's' to x@example.com failed while sending (event -); not retried to avoid a duplicate: SMTPAuthenticationError
+Email 's' to x@example.com FAILED after 1 attempt(s): SMTPAuthenticationError: (535, b'5.7.8 Username and Password not accepted')
+.Email 's' to x@example.com: could not connect (attempt 1/3): OSError
+Email 's' to x@example.com: could not connect (attempt 2/3): OSError
+Email 's' to x@example.com: could not connect (attempt 3/3): OSError
+Email 's' to x@example.com FAILED after 3 attempt(s): OSError: connect timed out
+Email 's' to x@example.com failed while sending (event -); not retried to avoid a duplicate: OSError
+Email 's' to x@example.com FAILED after 1 attempt(s): OSError: timed out waiting for the reply
+..Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com: could not connect (attempt 1/3): OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com: could not connect (attempt 2/3): OSError
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-201-1795866602048); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+........Forbidden: /api/portal/prn-auto-print/license/status/
+.Unhandled error in CustomerListView
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\.venv\Lib\site-packages\rest_framework\views.py", line 523, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "D:\SaiInfosysNexus\backend\apps\registrations\views.py", line 67, in get
+    return Response({"results": [customer_data(c) for c in ProjectCustomer.objects.filter(project=project).select_related("created_by", "updated_by")]})
+                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Intel\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+django.db.utils.OperationalError: login timeout expired
+Service Unavailable: /api/projects/prn-auto-print/customers/
+.Service Unavailable: /api/health/
+..Not Found: /api/device/prn-auto-print/public/register-request/status/
+..Not Found: /api/portal/prn-auto-print/register-request/status/
+Not Found: /api/portal/prn-auto-print/register-request/status/
+.Forbidden: /api/portal/prn-auto-print/license/status/
+..Conflict: /api/projects/prn-auto-print/registration-requests/53/approve/
+Conflict: /api/projects/prn-auto-print/registration-requests/53/reject/
+.Unauthorized: /api/projects/prn-auto-print/registration-requests/54/reject/
+Unauthorized: /api/projects/prn-auto-print/registration-requests/54/approve/
+..Forbidden: /api/projects/prn-auto-print/registration-requests/56/reject/
+Not Found: /api/projects/gstr2tally/registration-requests/56/reject/
+..Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-229-1795866661372); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+Conflict: /api/projects/prn-auto-print/customers/229/retry-credentials-email/
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-231-1795866666344); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-233-1795866671440); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+Conflict: /api/projects/prn-auto-print/customers/233/retry-credentials-email/
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com failed while sending (event nexus-cred-235-1795866674994); not retried to avoid a duplicate: OSError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to new.customer@example.com FAILED after 1 attempt(s): OSError: smtp down
+Not Found: /api/projects/gstr2tally/customers/235/retry-credentials-email/
+Unauthorized: /api/projects/prn-auto-print/customers/235/retry-credentials-email/
+.Bad Request: /api/device/prn-auto-print/public/reset-password-otp/
+Bad Request: /api/device/prn-auto-print/public/reset-password-otp/
+.Not Found: /api/device/prn-auto-print/../../../projects/prn-auto-print/device-transfer-requests/36/approve/
+Not Found: /api/device/prn-auto-print/../../../projects/prn-auto-print/device-transfer-requests/36/approve/
+.Conflict: /api/projects/prn-auto-print/device-transfer-requests/37/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/37/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/37/reject/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/37/reject/
+.Unauthorized: /api/device/prn-auto-print/transfer-request/
+Unauthorized: /api/device/prn-auto-print/transfer-request/
+.Conflict: /api/device/prn-auto-print/activate/
+Conflict: /api/device/prn-auto-print/activate/
+.Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/transfer-request/
+Forbidden: /api/device/prn-auto-print/transfer-request/
+..Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/transfer-request/
+Forbidden: /api/device/prn-auto-print/transfer-request/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Conflict: /api/device/prn-auto-print/transfer-request/
+Conflict: /api/device/prn-auto-print/transfer-request/
+..Bad Request: /api/device/prn-auto-print/transfer-request/
+Bad Request: /api/device/prn-auto-print/transfer-request/
+.Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+..Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/45/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/45/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/45/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/45/approve/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/
+Unauthorized: /api/projects/prn-auto-print/device-transfer-requests/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/45/approve/
+Forbidden: /api/projects/prn-auto-print/device-transfer-requests/45/approve/
+.Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+.Conflict: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/enroll/
+.Conflict: /api/device/prn-auto-print/transfer-request/
+Conflict: /api/device/prn-auto-print/transfer-request/
+..Unauthorized: /api/device/prn-auto-print/transfer-request/
+Unauthorized: /api/device/prn-auto-print/transfer-request/
+Unauthorized: /api/device/prn-auto-print/transfer-request/
+Unauthorized: /api/device/prn-auto-print/transfer-request/
+..Forbidden: /api/projects/prn-auto-print/customers/259/device/
+Forbidden: /api/projects/prn-auto-print/customers/259/device/revoke/
+Forbidden: /api/projects/prn-auto-print/customers/259/device/transfer/
+Unauthorized: /api/projects/prn-auto-print/customers/259/device/revoke/
+..Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/activate/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/projects/prn-auto-print/customers/261/device/revoke/
+.Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Conflict: /api/projects/prn-auto-print/customers/263/device/transfer/
+...Forbidden: /api/device/prn-auto-print/entitlement/
+....Forbidden: /api/device/prn-auto-print/entitlement/
+.Unauthorized: /api/device/prn-auto-print/entitlement/
+.Forbidden: /api/device/prn-auto-print/entitlement/
+Forbidden: /api/device/prn-auto-print/entitlement/
+.Unauthorized: /api/projects/prn-auto-print/customers/277/extend-trial/
+Forbidden: /api/projects/prn-auto-print/customers/277/extend-trial/
+Forbidden: /api/projects/prn-auto-print/customers/277/extend-trial/
+F..Forbidden: /api/device/prn-auto-print/entitlement/
+.Conflict: /api/projects/prn-auto-print/customers/281/renew/
+Conflict: /api/projects/prn-auto-print/customers/281/renew/
+Conflict: /api/projects/prn-auto-print/customers/281/renew/
+Conflict: /api/projects/prn-auto-print/customers/281/renew/
+..Unauthorized: /api/projects/prn-auto-print/customers/283/renew/
+Forbidden: /api/projects/prn-auto-print/customers/283/renew/
+Forbidden: /api/projects/prn-auto-print/customers/283/renew/
+FUnauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Too Many Requests: /api/portal/prn-auto-print/login/
+Too Many Requests: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+.Bad Request: /api/portal/prn-auto-print/reset-password/
+Bad Request: /api/portal/prn-auto-print/reset-password/
+..Unauthorized: /api/projects/prn-auto-print/customers/287/reset-password/
+Unauthorized: /api/projects/prn-auto-print/customers/287/reset-password/
+Forbidden: /api/projects/prn-auto-print/customers/287/reset-password/
+Forbidden: /api/projects/prn-auto-print/customers/287/reset-password/
+Not Found: /api/projects/gstr2tally/customers/287/reset-password/
+Not Found: /api/projects/gstr2tally/customers/287/reset-password/
+.Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+..Email 'Your Barcode AutoPrint password was reset' to ravi@example.com: could not connect (attempt 1/1): AttributeError
+Email 'Your Barcode AutoPrint password was reset' to ravi@example.com FAILED after 1 attempt(s): AttributeError: 'BrokenBackend' object has no attribute 'open'
+.Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+.Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/auth/login/
+Unauthorized: /api/auth/login/
+.Unauthorized: /api/portal/prn-auto-print/account/
+Unauthorized: /api/portal/prn-auto-print/account/
+Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/login/
+.Bad Request: /api/portal/prn-auto-print/change-password/
+Bad Request: /api/portal/prn-auto-print/change-password/
+Bad Request: /api/portal/prn-auto-print/change-password/
+Bad Request: /api/portal/prn-auto-print/change-password/
+.Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/portal/prn-auto-print/account/
+.Email 'Your GSTR2Tally account - SAI INFOSYS' to a@example.com: could not connect (attempt 1/3): AttributeError
+Email 'Your GSTR2Tally account - SAI INFOSYS' to a@example.com: could not connect (attempt 2/3): AttributeError
+Email 'Your GSTR2Tally account - SAI INFOSYS' to a@example.com: could not connect (attempt 3/3): AttributeError
+Email 'Your GSTR2Tally account - SAI INFOSYS' to a@example.com FAILED after 3 attempt(s): AttributeError: 'BrokenBackend' object has no attribute 'open'
+..Unauthorized: /api/portal/gstr2tally/login/
+Forbidden: /api/portal/gstr2tally/license/status/
+Bad Request: /api/portal/gstr2tally/change-password/
+Unauthorized: /api/portal/gstr2tally/license/status/
+..Unauthorized: /api/portal/gstr2tally/login/
+Unauthorized: /api/portal/gstr2tally/login/
+Forbidden: /api/portal/gstr2tally/login/
+Unauthorized: /api/portal/gstr2tally/login/
+.Conflict: /api/portal/gstr2tally/register-request/
+Bad Request: /api/portal/gstr2tally/register-request/
+Conflict: /api/portal/gstr2tally/register-request/
+.Unauthorized: /api/portal/prn-auto-print/reset-password/
+Unauthorized: /api/portal/gstr2tally/reset-password/
+Unauthorized: /api/portal/gstr2tally/reset-password/
+.Email 'Your Barcode AutoPrint account - SAI INFOSYS' to ravi@example.com: could not connect (attempt 1/3): AttributeError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to ravi@example.com: could not connect (attempt 2/3): AttributeError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to ravi@example.com: could not connect (attempt 3/3): AttributeError
+Email 'Your Barcode AutoPrint account - SAI INFOSYS' to ravi@example.com FAILED after 3 attempt(s): AttributeError: 'BrokenBackend' object has no attribute 'open'
+..Found 555 test(s).
+System check identified no issues (0 silenced).
+HANDOFF PASS POST customers/register [success] -> 201
+HANDOFF PASS POST customers/register [duplicate external id] -> 409
+HANDOFF PASS POST customers/register [validation error] -> 422
+HANDOFF PASS POST customers/update [success] -> 200
+HANDOFF PASS POST customers/update [unknown customer] -> 404
+HANDOFF PASS POST customers/import [success] -> 200
+HANDOFF PASS POST auth/verify [wrong password] -> 401
+HANDOFF PASS POST auth/verify [success] -> 200
+HANDOFF PASS POST auth/change-password [success] -> 200
+HANDOFF PASS POST licenses/validate [success] -> 200
+HANDOFF PASS POST activation/request [email not registered to this account] -> 401
+HANDOFF PASS POST activation/request [success] -> 200
+HANDOFF PASS POST activation/verify [wrong key] -> 400
+HANDOFF PASS POST activation/verify [success] -> 200
+HANDOFF PASS POST sessions/introspect [success] -> 200
+HANDOFF PASS POST auth/verify [login again on the authorised device] -> 200
+HANDOFF PASS POST activation/verify [second device: confirmation required] -> 409
+HANDOFF PASS POST devices/transfer/confirm [cancel] -> 200
+HANDOFF PASS POST devices/transfer/confirm [confirm] -> 200
+HANDOFF PASS POST sessions/introspect [old device after transfer] -> 200
+HANDOFF PASS POST usage/events [success] -> 200
+HANDOFF PASS POST usage/events [success] -> 200
+HANDOFF PASS POST sessions/logout [success] -> 200
+HANDOFF PASS GET projects/{code}/config [success] -> 200
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Conflict: /api/projects/prn-auto-print/registration-requests/70/approve/
+Conflict: /api/projects/prn-auto-print/registration-requests/70/approve/
+.Email 'New Barcode AutoPrint sign-up request' to boss@nexus.test: could not connect (attempt 1/1): AttributeError
+Email 'New Barcode AutoPrint sign-up request' to boss@nexus.test FAILED after 1 attempt(s): AttributeError: 'BrokenBackend' object has no attribute 'open'
+.Unauthorized: /api/projects/prn-auto-print/registration-requests/72/approve/
+Unauthorized: /api/projects/prn-auto-print/registration-requests/72/approve/
+Forbidden: /api/projects/prn-auto-print/registration-requests/72/approve/
+Forbidden: /api/projects/prn-auto-print/registration-requests/72/approve/
+Forbidden: /api/projects/prn-auto-print/registration-requests/72/
+Forbidden: /api/projects/prn-auto-print/registration-requests/72/
+Forbidden: /api/projects/gstr2tally/registration-requests/72/
+Forbidden: /api/projects/gstr2tally/registration-requests/72/
+FBad Request: /api/projects/prn-auto-print/registration-requests/73/approve/
+Bad Request: /api/projects/prn-auto-print/registration-requests/73/approve/
+Bad Request: /api/projects/prn-auto-print/registration-requests/73/approve/
+Bad Request: /api/projects/prn-auto-print/registration-requests/73/approve/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/device/prn-auto-print/transfer-request/
+Conflict: /api/device/prn-auto-print/transfer-request/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/56/approve/
+Conflict: /api/projects/prn-auto-print/device-transfer-requests/56/approve/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+.Forbidden: /api/device/prn-auto-print/enroll/
+Forbidden: /api/device/prn-auto-print/enroll/
+Unauthorized: /api/device/prn-auto-print/login/
+Unauthorized: /api/device/prn-auto-print/login/
+.Forbidden: /api/projects/gstr2tally/customers/export/
+Forbidden: /api/projects/gstr2tally/customers/export/
+Forbidden: /api/projects/gstr2tally/customers/export/
+Forbidden: /api/projects/gstr2tally/customers/export/
+Forbidden: /api/projects/gstr2tally/customers/export/
+Forbidden: /api/projects/gstr2tally/customers/export/
+F.Forbidden: /api/reports/license-expiry/export/
+Forbidden: /api/reports/license-expiry/export/
+Forbidden: /api/reports/license-expiry/export/
+Forbidden: /api/reports/license-expiry/export/
+F.FUnauthorized: /api/reports/license-expiry/
+Unauthorized: /api/reports/license-expiry/
+Forbidden: /api/reports/license-expiry/
+Forbidden: /api/reports/license-expiry/
+Forbidden: /api/reports/license-expiry/
+Forbidden: /api/reports/license-expiry/
+FForbidden: /api/projects/gstr2tally/activation-key/
+Forbidden: /api/projects/gstr2tally/activation-key/
+EForbidden: /api/projects/gstr2tally/customers/
+Forbidden: /api/projects/gstr2tally/customers/
+Forbidden: /api/projects/gstr2tally/activation-key/
+Forbidden: /api/projects/gstr2tally/activation-key/
+FUnauthorized: /api/projects/gstr2tally/customers/
+Unauthorized: /api/projects/gstr2tally/customers/
+..Not Found: /api/projects/prn-auto-print/customers/358/
+Not Found: /api/projects/prn-auto-print/customers/358/
+Not Found: /api/projects/nope/customers/
+Not Found: /api/projects/nope/customers/
+..Forbidden: /api/projects/gstr2tally/customers/
+Forbidden: /api/projects/gstr2tally/customers/
+Forbidden: /api/projects/gstr2tally/customers/360/
+Forbidden: /api/projects/gstr2tally/customers/360/
+FConflict: /api/projects/gstr2tally/customers/361/cancel-trial/
+Conflict: /api/projects/gstr2tally/customers/361/cancel-trial/
+.Bad Request: /api/projects/gstr2tally/customers/362/extend-trial/
+Bad Request: /api/projects/gstr2tally/customers/362/extend-trial/
+Conflict: /api/projects/gstr2tally/customers/362/cancel-trial/
+Conflict: /api/projects/gstr2tally/customers/362/cancel-trial/
+Conflict: /api/projects/gstr2tally/customers/362/extend-trial/
+Conflict: /api/projects/gstr2tally/customers/362/extend-trial/
+Conflict: /api/projects/gstr2tally/customers/362/inactivate/
+Conflict: /api/projects/gstr2tally/customers/362/inactivate/
+..Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+Bad Request: /api/projects/prn-auto-print/customers/
+.Conflict: /api/projects/gstr2tally/customers/365/extend-trial/
+Conflict: /api/projects/gstr2tally/customers/365/extend-trial/
+Conflict: /api/projects/gstr2tally/customers/365/cancel-trial/
+Conflict: /api/projects/gstr2tally/customers/365/cancel-trial/
+....Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+..Forbidden: /api/projects/gstr2tally/registration-requests/
+Forbidden: /api/projects/gstr2tally/registration-requests/
+FEmail 'Your GSTR2Tally account - SAI INFOSYS' to ravi20@example.com: could not connect (attempt 1/3): AttributeError
+Email 'Your GSTR2Tally account - SAI INFOSYS' to ravi20@example.com: could not connect (attempt 2/3): AttributeError
+Email 'Your GSTR2Tally account - SAI INFOSYS' to ravi20@example.com: could not connect (attempt 3/3): AttributeError
+Email 'Your GSTR2Tally account - SAI INFOSYS' to ravi20@example.com FAILED after 3 attempt(s): AttributeError: 'BrokenBackend' object has no attribute 'open'
+.Forbidden: /api/dashboard/sync/
+Forbidden: /api/dashboard/sync/
+Unauthorized: /api/projects/gstr2tally/sync/
+Unauthorized: /api/projects/gstr2tally/sync/
+..Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+Bad Request: /api/projects/gstr2tally/customers/
+.Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/export/
+...Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/6/credentials/resend/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/6/credentials/reset-password/
+Not Found: /api/v1/tally-sl-admin/products/gstr2tally/customers/6/credentials/bogus/
+.Conflict: /api/v1/tally-sl-admin/products/gstr2tally/customers/7/credentials/resend/
+.Unauthorized: /api/v1/tally-sl/gstr2tally/identify/
+Conflict: /api/v1/tally-sl/gstr2tally/register/
+Bad Request: /api/v1/tally-sl/gstr2tally/register/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+Conflict: /api/v1/tally-sl/gstr2tally/activate/confirm/
+Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/confirm/
+Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+Forbidden: /api/v1/tally-sl/otherapp/auth/login/
+.Unauthorized: /api/portal/prn-auto-print/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/identify/
+.Conflict: /api/v1/tally-sl-admin/products/gstr2tally/customers/9/license/change/
+..Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/11/license/extend-trial/
+Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/11/license/extend-trial/
+Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/11/license/extend-trial/
+Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/11/license/extend-trial/
+.Conflict: /api/v1/tally-sl-admin/products/gstr2tally/customers/12/license/extend-trial/
+..Conflict: /api/v1/tally-sl/gstr2tally/register/
+.Bad Request: /api/v1/tally-sl/gstr2tally/auth/login/
+.Bad Request: /api/v1/tally-sl/gstr2tally/register/
+Bad Request: /api/v1/tally-sl/gstr2tally/register/
+...Conflict: /api/v1/tally-sl/gstr2tally/register/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/verify-otp/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/verify-otp/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/verify-otp/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/verify-otp/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/verify-otp/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/verify-otp/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+.Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+..Conflict: /api/v1/tally-sl/gstr2tally/register/
+..Not Found: /api/v1/tally-sl-admin/notifications/2/read/
+..Method Not Allowed: /api/v1/tally-sl-admin/notifications/5/read/
+Method Not Allowed: /api/v1/tally-sl-admin/notifications/5/read/
+Method Not Allowed: /api/v1/tally-sl-admin/notifications/5/read/
+.Forbidden: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+.Unauthorized: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Unauthorized: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Unauthorized: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Unauthorized: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Forbidden: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Bad Request: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Bad Request: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Bad Request: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+Not Found: /api/v1/tally-sl/gstr2tally/events/device-transfer/
+..Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+.Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+.Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+.Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+..Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+.Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+.Conflict: /api/v1/tally-sl/gstr2tally/activate/confirm/
+Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+Conflict: /api/v1/tally-sl/gstr2tally/auth/login/
+..Bad Request: /api/v1/tally-sl/gstr2tally/activate/confirm/
+.Bad Request: /api/v1/tally-sl/otherapp/activate/confirm/
+.Bad Request: /api/v1/tally-sl/gstr2tally/activate/confirm/
+..Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/45/license/activate/
+Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/45/license/activate/
+..Unprocessable Content: /api/v1/tally-sl-admin/products/gstr2tally/customers/47/license/activate/
+.Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Conflict: /api/v1/tally-sl/gstr2tally/auth/login/
+.Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+.Bad Request: /api/v1/tally-sl-admin/products/gstr2tally/customers/50/license/activate/
+........Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+Bad Request: /api/v1/tally-sl/gstr2tally/activate/verify/
+..Conflict: /api/v1/tally-sl/gstr2tally/auth/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+......Too Many Requests: /api/v1/tally-sl/gstr2tally/identify/
+.Conflict: /api/v1/tally-sl/gstr2tally/register/
+.Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+.Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+Bad Request: /api/v1/tally-sl/gstr2tally/auth/reset-password/
+..Unauthorized: /api/v1/tally-sl/gstr2tally/identify/
+Forbidden: /api/v1/tally-sl/gstr2tally/identify/
+..Unauthorized: /api/v1/tally-sl/gstr2tally/session/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+.Bad Request: /api/v1/tally-sl/gstr2tally/register/
+.Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Unauthorized: /api/v1/tally-sl/gstr2tally/auth/login/
+Too Many Requests: /api/v1/tally-sl/gstr2tally/auth/login/
+.Forbidden: /api/v1/tally-sl-admin/permissions/
+Forbidden: /api/v1/tally-sl-admin/permissions/
+.Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/79/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/79/license/activate/
+.Unauthorized: /api/v1/tally-sl-admin/dashboard/
+.Not Found: /api/v1/tally-sl-admin/products/gstr2tally/customers/84/
+.Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/85/license/activate/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/85/device/revoke/
+Conflict: /api/v1/tally-sl-admin/products/gstr2tally/customers/85/device/revoke/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/85/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/85/
+.Bad Request: /api/v1/tally-sl-admin/reports/license-expiry/export/
+..Bad Request: /api/v1/tally-sl-admin/reports/user-performance/
+.Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/
+Forbidden: /api/v1/tally-sl-admin/products/gstr2tally/customers/94/license/renew/
+Forbidden: /api/v1/tally-sl-admin/products/otherapp/customers/
+.Bad Request: /api/v1/tally-sl-admin/permissions/
+Method Not Allowed: /api/v1/tally-sl-admin/products/
+Not Found: /api/v1/tally-sl-admin/products/gstr2tally/api-key/
+Not Found: /api/v1/tally-sl-admin/usage-rules/
+...Not Found: /api/v1/tally-sl-admin/usage/bogus/
+.....Forbidden: /api/v1/tally-sl/gstr2tally/usage/open/
+.................
+======================================================================
+ERROR: test_admin_changes_are_seen_by_superadmin_with_who_and_when (apps.registrations.tests.RegistrationTests.test_admin_changes_are_seen_by_superadmin_with_who_and_when)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\tests.py", line 159, in test_admin_changes_are_seen_by_superadmin_with_who_and_when
+    cid = self.register(email="by.admin@example.com").json()["id"]
+          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\registrations\tests.py", line 50, in register
+    return self.post(P + "customers/", self.form(**over))
+                                       ~~~~~~~~~^^^^^^^^
+  File "D:\SaiInfosysNexus\backend\apps\registrations\tests.py", line 40, in form
+    key = self.post(P + "activation-key/").json()["activation_key"]
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'activation_key'
+
+======================================================================
+FAIL: test_inactive_customer_is_blocked_for_a_regular_admin (apps.registrations.test_delete_customer.DeleteCustomerTests.test_inactive_customer_is_blocked_for_a_regular_admin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_delete_customer.py", line 51, in test_inactive_customer_is_blocked_for_a_regular_admin
+    self.assertEqual(self.s.delete(self.url, {"confirm_serial": self.serial()}, format="json").status_code, 409)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 409
+
+======================================================================
+FAIL: test_trial_extension_needs_an_authorised_user_and_really_extends_the_device_licence (apps.registrations.test_packages.PackageTests.test_trial_extension_needs_an_authorised_user_and_really_extends_the_device_licence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_packages.py", line 121, in test_trial_extension_needs_an_authorised_user_and_really_extends_the_device_licence
+    self.assertEqual(self.s.post(url, {"days": 5}, format="json").status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+======================================================================
+FAIL: test_renewal_follows_the_edit_permission (apps.registrations.test_packages.RenewalTests.test_renewal_follows_the_edit_permission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_packages.py", line 231, in test_renewal_follows_the_edit_permission
+    self.assertEqual(self.s.post(self.url, {}, format="json").status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+======================================================================
+FAIL: test_permissions_and_project_isolation (apps.registrations.test_prn_flow.PrnFlowTests.test_permissions_and_project_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_prn_flow.py", line 129, in test_permissions_and_project_isolation
+    self.assertEqual(self.staff.get(other).status_code, 404)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 404
+
+======================================================================
+FAIL: test_customer_export_is_per_project_and_permission_checked (apps.registrations.test_reports.ReportTests.test_customer_export_is_per_project_and_permission_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_reports.py", line 103, in test_customer_export_is_per_project_and_permission_checked
+    self.assertEqual(r.status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+======================================================================
+FAIL: test_report_export_needs_reports_and_export_permissions (apps.registrations.test_reports.ReportTests.test_report_export_needs_reports_and_export_permissions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_reports.py", line 92, in test_report_export_needs_reports_and_export_permissions
+    self.assertEqual(self.export(REPORT + "export/", "pdf", [self.expired.id]).status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+======================================================================
+FAIL: test_report_lists_active_licenses_with_an_expiry_across_projects (apps.registrations.test_reports.ReportTests.test_report_lists_active_licenses_with_an_expiry_across_projects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_reports.py", line 55, in test_report_lists_active_licenses_with_an_expiry_across_projects
+    self.assertEqual({r["product"] for r in rows}, {"GSTR2Tally", "Barcode Auto Print"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'Barcode AutoPrint'
+Items in the second set but not the first:
+'Barcode Auto Print'
+
+======================================================================
+FAIL: test_report_needs_the_reports_permission (apps.registrations.test_reports.ReportTests.test_report_needs_the_reports_permission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\test_reports.py", line 62, in test_report_needs_the_reports_permission
+    self.assertEqual(self.client.get(REPORT).status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+======================================================================
+FAIL: test_admin_only_gets_enabled_actions (apps.registrations.tests.RegistrationTests.test_admin_only_gets_enabled_actions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\tests.py", line 294, in test_admin_only_gets_enabled_actions
+    self.assertEqual(self.post(P + "activation-key/").status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 201
+
+======================================================================
+FAIL: test_edit_only_admin_can_load_the_record (apps.registrations.tests.RegistrationTests.test_edit_only_admin_can_load_the_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\tests.py", line 352, in test_edit_only_admin_can_load_the_record
+    self.assertEqual(self.client.get(f"{P}customers/{cid}/").status_code, 200)  # Edit may load it
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+======================================================================
+FAIL: test_registration_requests_need_entry_permission (apps.registrations.tests.RegistrationTests.test_registration_requests_need_entry_permission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SaiInfosysNexus\backend\apps\registrations\tests.py", line 136, in test_registration_requests_need_entry_permission
+    self.assertEqual(self.client.get(P + "registration-requests/").status_code, 200)  # Entry is on by default
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 200
+
+----------------------------------------------------------------------
+Ran 555 tests in 1793.536s
+
+FAILED (failures=11, errors=1)
+Destroying test database for alias 'default'...
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
+Superadmin: created
+Admin: created
