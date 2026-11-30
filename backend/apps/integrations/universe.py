@@ -365,7 +365,7 @@ def reset_password(customer, actor=""):
     at next login and every active session is revoked."""
     pw = temp_password()
     with transaction.atomic():
-        customer.password_hash, customer.must_change_password = make_password(pw), True
+        customer.password_hash, customer.must_change_password = make_password(pw), False
         customer.failed_logins, customer.locked_until = 0, None
         customer.save(update_fields=["password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
         s._revoke_all(customer.license, "password_reset")
@@ -378,7 +378,7 @@ def admin_set_password(customer, password, actor=""):
     if not 3 <= len(str(password or "")) <= 128:
         raise IntegrationError("WEAK_PASSWORD", "Password must be 3-128 characters.", 400)
     with transaction.atomic():
-        customer.password_hash, customer.must_change_password = make_password(str(password)), True
+        customer.password_hash, customer.must_change_password = make_password(str(password)), False
         customer.failed_logins, customer.locked_until = 0, None
         customer.save(update_fields=["password_hash", "must_change_password", "failed_logins", "locked_until", "updated_at"])
         s._revoke_all(customer.license, "password_reset")
@@ -424,11 +424,10 @@ def authorize_device(project, data, ip=""):
         lic = IntegrationLicense.objects.select_for_update().select_related("customer__project").get(pk=customer.license.pk)
         state = s.license_state(lic)
         if state != "ACTIVE":
+            s._revoke_all(lic, f"license_{state.lower()}")  # no ghost device may block a later renewal / reactivation
             s.audit(project, "device.denied", customer.user_id, ok=False, ip=ip, detail=state)
             raise IntegrationError(f"LICENSE_{state}", "License Expired - renewal required." if state == "EXPIRED" else f"The licence is {state.lower().replace('_', ' ')}.", 403,
                                    {"license_state": state, "authorized": False})
-        if customer.must_change_password:
-            raise IntegrationError("PASSWORD_CHANGE_REQUIRED", "Change the temporary password (auth/change-password) before the first device is authorised.", 403)
         active = list(lic.sessions.filter(status=IntegrationSession.ACTIVE))
         others = [x for x in active if x.device_id != device_id]
         transferred = False

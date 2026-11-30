@@ -409,7 +409,7 @@ def customer_detail(p, customer, user):
                          "external_customer_id": customer.external_customer_id, "project": p.name, "registered_at": reg.created_at if reg else customer.created_at,
                          "source": reg.source if reg else "PUSH", "approval_status": "Approved", "approved_by": reg.decided_by if reg else "", "approved_at": reg.decided_at if reg else None},
         "tally": _tally_block(p, reg, customer),
-        "account": {"user_id": customer.user_id, "serial_number": customer.serial_number, "password_status": "Setup Required (temporary password)" if customer.must_change_password else "Active",
+        "account": {"user_id": customer.user_id, "serial_number": customer.serial_number, "password_status": "Active",
                     "activation_key_status": "Generated (internal, hashed)" if key else "Pending", "account_status": "Active" if customer.active else "Suspended",
                     "locked": bool(customer.locked_until and customer.locked_until > now)},
         "license": {"license_type": lic.license_type, "type_label": TYPE_LABEL.get(lic.license_type), "trial_days": s.trial_days(lic), "years": years if lic.license_type == "ONE_YEAR" else None,
@@ -535,7 +535,7 @@ UniverseCustomerView.delete = _delete_customer
 
 class UniverseCustomerActionView(UniverseCustomerView):
     NEEDS = {"approve": "approve", "hold": "approve", "reject": "approve", "retry-tally": "approve", "extend-trial": "extend_trial", "renew": "renew", "set-license": "edit",
-             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "reset-password": "edit", "resend-setup": "edit"}
+             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "restore-license": "inactivate", "reset-password": "edit", "resend-setup": "edit"}
     REG_ACTIONS = ("approve", "hold", "reject", "retry-tally")
 
     def required(self, request, code):
@@ -587,6 +587,8 @@ class UniverseCustomerActionView(UniverseCustomerView):
                 lic.paid, lic.paid_at = True, _tz.now()
                 lic.save(update_fields=["paid", "paid_at"])
                 s.audit(c.project, "license.paid_confirmed", c.user_id, actor=who)
+        elif action == "restore-license":
+            s.restore_license(lic, who)
         elif action == "cancel":
             s.cancel_license(lic, who)
         elif action == "expire":
