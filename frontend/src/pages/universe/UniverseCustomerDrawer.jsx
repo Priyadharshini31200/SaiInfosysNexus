@@ -320,7 +320,7 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
             <div className={styles.cardActions}>
               {can.edit && <button type="button" className={styles.iconAct} title="Edit Customer" aria-label="Edit Customer" disabled={!!busy}
                 onClick={() => { setErrors({}); setMsg(''); setEdit({ ...r.registration }); }}><PencilIcon size={18} aria-hidden="true" /></button>}
-              {can.delete && <button type="button" className={`${styles.iconAct} ${styles.iconDanger}`} title="Delete Customer" aria-label="Delete Customer" disabled={!!busy}
+              {can.delete && <button type="button" className={`${styles.iconAct} ${styles.iconDanger}`} title={r.account?.delete_blocked ? 'Delete disabled: this customer has report, transaction or usage history. Use Inactivate.' : 'Delete Customer'} aria-label="Delete Customer" disabled={!!busy || !!r.account?.delete_blocked}
                 onClick={() => { setDelError(''); setDelOpen(true); }}><TrashIcon size={18} aria-hidden="true" /></button>}
             </div>
           )}
@@ -367,7 +367,7 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
       )}
     {delOpen && (
       <Modal title={isReg ? 'Delete Registration' : 'Delete Customer'} onClose={delBusy ? () => {} : () => setDelOpen(false)}>
-        <p>Delete <strong>{r?.registration?.name}</strong>? Access is revoked and the customer moves to Deleted (it can be restored). Permanent deletion is a separate Superadmin action.</p>
+        <p>Delete <strong>{r?.registration?.name}</strong>? The customer is removed and its serial, User ID and external ID are released so it can register again. A customer with report, transaction or usage history cannot be deleted; Inactivate it instead.</p>
         {delError && <Alert type="error">{delError}</Alert>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" className={`${styles.btn} ${styles.ghost}`} disabled={delBusy} onClick={() => setDelOpen(false)}>Cancel</button>

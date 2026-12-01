@@ -482,6 +482,7 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
     if replay:
         return replay[0], {**replay[1], "idempotent_replay": True}
     reconcile_orphan_registrations(project, c["external_customer_id"])
+    purge_stale_deleted(project, c["external_customer_id"], str(serial_override or (tally_info or {}).get("tally_serial") or ""), c["email"])
     if IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).exists():
         existing = IntegrationCustomer.objects.select_related("license").get(project=project, external_customer_id=c["external_customer_id"])
         if existing.deleted_at:
@@ -1172,11 +1173,12 @@ def is_permanently_deleted(customer):
 
 
 def has_business_history(customer):
-    """Protected history = the project reported transactions/reports for the customer, or a paid licence term was granted.
-    Being in the registration list / customer count, a trial, or app-usage events alone is NOT history."""
+    """Protected history = the project reported transactions/reports, a paid licence term was granted, or application usage was recorded.
+    Only a customer with none of these may be deleted (and its identifiers released); otherwise Inactivate / Reactivate only."""
     lic = getattr(customer, "license", None)
     paid = bool(lic and lic.renewals.exclude(license_type=IntegrationLicense.TRIAL).exists())
-    return bool(customer.has_business_history or paid)
+    used = bool(lic and lic.usage_events.exists())  # recorded application usage is protected history too
+    return bool(customer.has_business_history or paid or used)
 
 
 def reconcile_mappings(project, external_ids):
@@ -1240,6 +1242,24 @@ def reconcile_orphan_registrations(project, external_id):
             audit(project, "registration.orphan_reconciled", external_id, actor="auto-reconcile", detail=f"registration {r.pk} had no customer")
             r.delete()
     return len(orphans)
+
+
+def purge_stale_deleted(project, external_id="", serial="", email=""):
+    """A soft-deleted customer WITHOUT protected history must not block an eligible fresh registration: its identifiers are released now
+    (the tombstone keeps the licence and an audit row with the original identifiers). One WITH history stays protected (CUSTOMER_DELETED)."""
+    q = Q(pk__in=[])
+    if external_id:
+        q |= Q(external_customer_id=external_id)
+    if serial:
+        q |= Q(serial_number=serial) | Q(user_id=serial)
+    if email and not project.allow_shared_email:
+        q |= Q(email=email)
+    for old in IntegrationCustomer.objects.select_related("license", "project").filter(q, project=project, deleted_at__isnull=False):
+        if is_permanently_deleted(old):
+            continue
+        if has_business_history(old):
+            raise IntegrationError("CUSTOMER_DELETED", "This customer has report / usage history and was inactivated, not removed. Ask a Nexus administrator to reactivate the existing account.", 409, {"customer_id": old.pk})
+        permanent_delete_customer(old, actor="release-on-register")
 
 
 def restore_customer(customer, actor=""):

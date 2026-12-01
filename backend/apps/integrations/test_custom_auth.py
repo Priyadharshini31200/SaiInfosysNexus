@@ -673,9 +673,7 @@ class SyncModeValidationTests(Base):
         dup = self.call("customers/register", body, cid=cid, secret=secret)  # while approved: a clear conflict, not a fake success
         self.assertEqual(dup.status_code, 409)
         self.assertTrue(IntegrationAudit.objects.filter(project__code="PSH001", action="registration.rejected", detail="CUSTOMER_ALREADY_REGISTERED").exists())
-        self.assertEqual(self.staff.delete(f"{base}customer/{cust.pk}/").status_code, 204)  # soft delete only
-        self.assertEqual(self.call("customers/register", body, cid=cid, secret=secret).status_code, 409)  # still blocked: registration purges nothing
-        self.assertEqual(self.staff.post(f"{base}customer/{cust.pk}/permanent-delete/", {"confirm": cust.user_id}, format="json").status_code, 200)  # explicit Superadmin confirmation
+        self.assertEqual(self.staff.delete(f"{base}customer/{cust.pk}/").status_code, 204)  # no protected history: deleted and identifiers released
         self.assertFalse(IntegrationRegistration.objects.filter(project__code="PSH001", external_customer_id="DEL-1").exists())
         again = self.call("customers/register", body, cid=cid, secret=secret)
         self.assertEqual((again.status_code, again.data["data"]["status"]), (201, "REGISTERED"))  # a genuinely new registration (new automatic Trial)
