@@ -113,23 +113,12 @@ class PermanentDeleteAndReRegister(Lifecycle):
         self.assertEqual(ctx.exception.code, "CUSTOMER_ALREADY_REGISTERED")
         # permanent-delete endpoint only applies to an already soft-deleted customer
         self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, 404)
-        # Admin Delete is a SOFT delete only; it still blocks re-registration (no silent trial reset, nothing purged)
+        # Delete with no protected history removes the customer and releases serial / User ID / external id / email
         self.assertEqual(self.staff.delete(base).status_code, 204)
         c.refresh_from_db()
-        self.assertFalse(c.external_customer_id.startswith("~del"))
-        self.assertIsNotNone(c.deleted_at)
-        with self.assertRaises(s.IntegrationError) as ctx:
-            s.register_customer(self.project, self.REG, serial_override="900000001", send_email=False)
-        self.assertEqual(ctx.exception.code, "CUSTOMER_DELETED")
-        other, _ = ensure_account("uadmin", Role.ADMIN, "pw")
-        adm = APIClient()
-        adm.force_authenticate(other)
-        self.assertIn(adm.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, (403, 404))  # not a Superadmin
-        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": "nope"}, format="json").status_code, 400)  # explicit confirmation
-        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": c.user_id}, format="json").status_code, 200)
-        self.assertEqual(self.staff.post(base + "restore/").status_code, 409)  # a purged customer cannot be restored
-        listed = self.staff.get(f"{ADM}projects/{self.code}/universe-customers/?status=Deleted").data["results"]
-        self.assertEqual(listed, [])
+        self.assertTrue(c.external_customer_id.startswith("~del"))
+        self.assertEqual(self.staff.post(base + "restore/").status_code, 409)  # released: cannot be restored
+        self.assertEqual(self.staff.get(f"{ADM}projects/{self.code}/universe-customers/?status=Deleted").data["results"], [])
         # fresh registration, same external id / Tally serial / email, no manual cleanup
         mail.outbox.clear()
         status, again = s.register_customer(self.project, self.REG, serial_override="900000001")
@@ -141,22 +130,28 @@ class PermanentDeleteAndReRegister(Lifecycle):
         self.assertTrue(IntegrationAudit.objects.filter(project=self.project, action="customer.permanently_deleted", detail__contains="900000001").exists())
 
 
-class RegistrationNeverPurges(Lifecycle):
+class EligibleDeletedDoesNotBlock(Lifecycle):
     code = "PMS"
 
-    def test_registration_never_purges_a_soft_deleted_customer(self):
+    def test_eligible_deleted_releases_ids_but_usage_history_protects(self):
         from . import services as s
         REG = {"external_customer_id": "EXT-S", "customer_name": "Sam", "email": "sam@example.com", "contact_number": "9876543210"}
-        _, first = s.register_customer(self.project, REG, serial_override="776776311", send_email=False)
+        _, first = s.register_customer(self.project, REG, serial_override="735149529", send_email=False)
         old = IntegrationCustomer.objects.get(pk=first["customer_id"])
-        s.delete_customer(old)
+        s.delete_customer(old)  # legacy soft-deleted row, no protected history
+        status, again = s.register_customer(self.project, REG, serial_override="735149529")  # not blocked
+        self.assertEqual((status, again["user_id"], again["license_type"]), (201, "735149529", "TRIAL"))
+        self.assertNotEqual(again["customer_id"], old.pk)
+        self.assertEqual(IntegrationCustomer.objects.filter(project=self.project, deleted_at__isnull=True).count(), 1)  # one active account only
+        new = IntegrationCustomer.objects.get(pk=again["customer_id"])
+        from .models import IntegrationUsageEvent
+        from django.utils import timezone
+        IntegrationUsageEvent.objects.create(project=self.project, license=new.license, device_id="d", event_type="LOGIN", occurred_at=timezone.now(), event_id="e1")
+        self.assertTrue(s.has_business_history(new))
+        s.delete_customer(new)
         with self.assertRaises(s.IntegrationError) as ctx:
-            s.register_customer(self.project, REG, serial_override="776776311", send_email=False)
+            s.register_customer(self.project, REG, serial_override="735149529", send_email=False)
         self.assertEqual(ctx.exception.code, "CUSTOMER_DELETED")
-        old.refresh_from_db()
-        self.assertIsNotNone(old.deleted_at)
-        self.assertFalse(old.external_customer_id.startswith("~del"))  # untouched: no purge, serial intact
-        self.assertEqual(old.serial_number, "776776311")
 
 
 class OrphanRegistration(Lifecycle):
@@ -284,15 +279,17 @@ class OtpAndHistory(Lifecycle):
         base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
         c.has_business_history = True
         c.save()
-        self.assertEqual(self.staff.delete(base).status_code, 204)  # soft delete only
-        r = self.staff.post(base + "permanent-delete/", {"confirm": uid}, format="json")  # protected history blocks the permanent step
+        r = self.staff.delete(base)  # protected history: Delete refused, Inactivate / Reactivate only
         self.assertEqual(r.status_code, 409)
         c.refresh_from_db()
-        self.assertFalse(c.external_customer_id.startswith("~del"))
+        self.assertIsNone(c.deleted_at)
+        self.assertTrue(self.staff.get(base).data["record"]["account"]["delete_blocked"])
+        self.assertEqual(self.staff.post(base + "inactivate/", {}, format="json").status_code, 200)
+        self.assertEqual(self.staff.post(base + "reactivate/", {}, format="json").status_code, 200)
         c.has_business_history = False
         c.save()
         ext = c.external_customer_id
-        self.assertEqual(self.staff.post(base + "permanent-delete/", {"confirm": uid}, format="json").status_code, 200)
+        self.assertEqual(self.staff.delete(base).status_code, 204)
         r = self.v1("customers/reconcile", {"external_customer_ids": [ext, "nope"]})
         self.assertEqual(r.data["data"]["results"][ext], "PURGED")
         self.assertIn("nope", r.data["data"]["obsolete"])
@@ -343,3 +340,34 @@ class RecoveryScriptDryRun(Lifecycle):
         self.assertEqual(c.license.expires_at, exp)  # expiry untouched
         self.assertEqual(c.license.sessions.filter(status="ACTIVE").count(), 0)  # no device re-bound
         self.assertEqual(IntegrationCustomer.objects.filter(project=self.project).count(), 1)  # no duplicate
+
+
+class UsageDoesNotBlockWhereConfigured(Lifecycle):
+    code = "PMU"
+
+    def test_login_usage_alone_does_not_block_delete_and_trial_is_not_reset(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from . import services as s
+        from .models import IntegrationUsageEvent
+        self.project.usage_protects_delete = False  # GSTR001 configuration
+        self.project.save()
+        REG = {"external_customer_id": "U-1", "customer_name": "Use One", "email": "use@example.com", "contact_number": "9876543210"}
+        _, first = s.register_customer(self.project, REG, serial_override="735149529", send_email=False)
+        c = IntegrationCustomer.objects.get(pk=first["customer_id"])
+        IntegrationUsageEvent.objects.create(project=self.project, license=c.license, device_id="d", event_type="HEARTBEAT", occurred_at=timezone.now(), event_id="u1")
+        self.assertFalse(s.has_business_history(c))
+        base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
+        c.license.starts_at = timezone.now() - timedelta(days=2)
+        c.license.save()
+        started, expires = c.license.starts_at, c.license.expires_at
+        self.assertEqual(self.staff.delete(base).status_code, 204)
+        status, again = s.register_customer(self.project, REG, serial_override="735149529")
+        self.assertEqual(status, 201)
+        lic = IntegrationCustomer.objects.get(pk=again["customer_id"]).license
+        self.assertEqual((lic.starts_at, lic.expires_at), (started, expires))  # consumed trial window re-applied, not a fresh 3 days
+        # a paid term or reported history still protects
+        c2 = IntegrationCustomer.objects.get(pk=again["customer_id"])
+        c2.has_business_history = True
+        c2.save()
+        self.assertTrue(s.has_business_history(c2))

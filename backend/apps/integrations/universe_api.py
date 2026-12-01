@@ -411,7 +411,7 @@ def customer_detail(p, customer, user):
                          "external_customer_id": customer.external_customer_id, "project": p.name, "registered_at": reg.created_at if reg else customer.created_at,
                          "source": reg.source if reg else "PUSH", "approval_status": "Approved", "approved_by": reg.decided_by if reg else "", "approved_at": reg.decided_at if reg else None},
         "tally": _tally_block(p, reg, customer),
-        "account": {"user_id": customer.user_id, "serial_number": customer.serial_number, "password_status": "Active",
+        "account": {"user_id": customer.user_id, "delete_blocked": s.has_business_history(customer), "serial_number": customer.serial_number, "password_status": "Active",
                     "activation_key_status": "Generated (internal, hashed)" if key else "Pending", "account_status": "Active" if customer.active else "Suspended",
                     "locked": bool(customer.locked_until and customer.locked_until > now)},
         "license": {"license_type": lic.license_type, "type_label": TYPE_LABEL.get(lic.license_type), "trial_days": s.trial_days(lic), "years": years if lic.license_type == "ONE_YEAR" else None,
@@ -540,7 +540,11 @@ def _delete_customer(self, request, code, kind, pk):
     c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=True).first()  # scoped by the URL project
     if not c:
         raise NotFound("Unknown customer.")
-    s.delete_customer(c, actor=self.actor())  # SOFT delete only (restorable). Permanent deletion is a separate Superadmin-confirmed action.
+    if s.has_business_history(c):  # protected report / transaction / usage history: Inactivate / Reactivate only
+        raise s.IntegrationError("HISTORY_PROTECTED", "This customer has report, transaction or usage history and cannot be deleted. Use Inactivate instead (Reactivate restores access).", 409)
+    with transaction.atomic():  # eligible: revoke access, release serial / User ID / external id / email; licence history stays on the tombstone + audit
+        s.delete_customer(c, actor=self.actor())
+        s.permanent_delete_customer(c, actor=self.actor())
     return Response(status=204)
 
 

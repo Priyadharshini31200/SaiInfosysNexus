@@ -20,6 +20,7 @@ class IntegrationProject(models.Model):
     health_path = models.CharField(max_length=100, blank=True, default="/health")
     registration_method = models.CharField(max_length=30, default="API")
     tally_serial_required = models.BooleanField(default=False)
+    usage_protects_delete = models.BooleanField(default=True)  # No (GSTR001): login / heartbeat usage alone does not block Delete; reports, transactions and paid licences still do
     tss_verification_required = models.BooleanField(default=True)  # No: TSS status / expiry are optional (shown "Not Available" when not provided)
     allow_shared_email = models.BooleanField(default=False)  # True: customers of this project may share an e-mail; identity stays serial/external id
     serial_prefix = models.CharField(max_length=4, default="9")
@@ -339,3 +340,17 @@ class IntegrationNotification(models.Model):
 
     class Meta:
         ordering = ["-id"]
+
+
+class IntegrationTrialLedger(models.Model):
+    """Trial entitlement already consumed by a serial. Survives deletion / release of the customer so re-registering the same serial can
+    never receive a fresh trial: the original start and expiry are re-applied."""
+
+    project = models.ForeignKey(IntegrationProject, on_delete=models.CASCADE, related_name="trial_ledger")
+    serial = models.CharField(max_length=20, db_index=True)
+    started_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["project", "serial"], name="uniq_int_trial_ledger")]
