@@ -97,14 +97,12 @@ def register_tally_customer(project, record, tally, idem_key="", send_email=True
     if not project.tally_serial_required:
         raise IntegrationError("TALLY_NOT_REQUIRED", "This project does not require Tally verification.", 409)
     c = s._clean_customer(record)
-    s.purge_stale_deleted(project, c["external_customer_id"], "", c["email"])
+    s.reconcile_orphan_registrations(project, c["external_customer_id"])
     existing = IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).first()
     if existing:
         raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409,
                                {"customer_id": existing.pk, "license_id": existing.license.pk, "serial_number": existing.serial_number})
     clean, problems = validate_tally(tally, c, project.tss_verification_required)
-    if not problems:
-        s.purge_stale_deleted(project, "", clean["tally_serial"], "")
     if not problems and IntegrationCustomer.objects.filter(serial_number=clean["tally_serial"]).exists():
         problems.append("This Tally Serial Number is already registered in Nexus.")
     if problems:

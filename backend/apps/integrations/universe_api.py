@@ -540,11 +540,7 @@ def _delete_customer(self, request, code, kind, pk):
     c = IntegrationCustomer.objects.select_related("license", "project").filter(project=p, pk=pk, deleted_at__isnull=True).first()  # scoped by the URL project
     if not c:
         raise NotFound("Unknown customer.")
-    if s.has_business_history(c):  # protected report / transaction history: never remove; Inactivate / Reactivate only
-        raise s.IntegrationError("HISTORY_PROTECTED", "This customer has report / transaction history and cannot be deleted. Use Inactivate instead (Reactivate restores access).", 409)
-    with transaction.atomic():  # revoke access, free identifiers and drop the registration mapping together or not at all
-        s.delete_customer(c, actor=self.actor())
-        s.permanent_delete_customer(c, actor=self.actor())
+    s.delete_customer(c, actor=self.actor())  # SOFT delete only (restorable). Permanent deletion is a separate Superadmin-confirmed action.
     return Response(status=204)
 
 

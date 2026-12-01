@@ -87,8 +87,6 @@ def _evaluate(reg, c, tally_data):
         return
     if reg.project.tally_serial_required:
         clean, problems = tally.validate_tally(tally_data, c, reg.project.tss_verification_required)
-        if not problems:
-            s.purge_stale_deleted(reg.project, "", clean["tally_serial"], "")
         if not problems and IntegrationCustomer.objects.filter(serial_number=clean["tally_serial"]).exists():
             problems.append("This Tally Serial Number is already registered in Nexus.")
         reg.status, reg.tally_error = (Reg.PENDING_TALLY, " ".join(problems)[:300]) if problems else (Reg.PENDING_REVIEW, "")
@@ -99,7 +97,7 @@ def _evaluate(reg, c, tally_data):
 def ingest(project, record, tally_data=None, actor="sync"):
     """Idempotent upsert of an incoming registration. Returns (registration, created). Never creates a customer or licence."""
     c = s._clean_customer(record)
-    s.purge_stale_deleted(project, c["external_customer_id"], str((tally_data or {}).get("serial") or (tally_data or {}).get("tally_serial") or "").strip(), c["email"])
+    s.reconcile_orphan_registrations(project, c["external_customer_id"])
     existing = IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).first()
     if existing:
         raise IntegrationError("CUSTOMER_ALREADY_REGISTERED", "This external customer id is already registered.", 409, {"customer_id": existing.pk})
