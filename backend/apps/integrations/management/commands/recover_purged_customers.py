@@ -29,6 +29,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--project", required=True)
         parser.add_argument("--serial", action="append", default=[], help="original serial to recover (repeatable); omit to only list")
+        parser.add_argument("--audit-id", type=int, action="append", default=[], help="restrict to these customer.permanently_deleted audit ids (e.g. 312 328 339 341)")
         parser.add_argument("--apply", action="store_true")
         parser.add_argument("--approved-by", default="")
 
@@ -42,12 +43,17 @@ class Command(BaseCommand):
             raise CommandError("--apply requires --approved-by \"<approver>\". Nothing was changed.")
         found = {}
         for c in IntegrationCustomer.objects.select_related("license").filter(project=project, external_customer_id__startswith=s.TOMBSTONE).order_by("pk"):
-            audit = IntegrationAudit.objects.filter(project=project, action="customer.permanently_deleted", subject=f"X{c.pk}").order_by("-id").first()
+            q = IntegrationAudit.objects.filter(project=project, action="customer.permanently_deleted", subject=f"X{c.pk}")
+            if o["audit_id"]:
+                q = q.filter(pk__in=o["audit_id"])
+            audit = q.order_by("-id").first()
+            if o["audit_id"] and not audit:
+                continue
             m = DETAIL.match(audit.detail) if audit else None
             lic = getattr(c, "license", None)
             info = m.groupdict() if m else None
             found[c.pk] = (c, info, lic, audit)
-            self.stdout.write(f"tombstone pk={c.pk} serial={c.serial_number} audited_original={info or 'NOT FOUND IN AUDIT'} "
+            self.stdout.write(f"tombstone pk={c.pk} audit_id={audit.pk if audit else '?'} serial={c.serial_number} audited_original={info or 'NOT FOUND IN AUDIT'} "
                               f"purged_at={audit.created_at if audit else '?'} by={audit.actor if audit else '?'} "
                               f"licence={(lic.license_type, lic.status, lic.starts_at, lic.expires_at) if lic else None}")
         wanted = o["serial"]
