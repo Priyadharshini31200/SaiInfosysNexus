@@ -367,7 +367,7 @@ export default function UniverseCustomerDrawer({ code, kind, id, onClose, onChan
       )}
     {delOpen && (
       <Modal title={isReg ? 'Delete Registration' : 'Delete Customer'} onClose={delBusy ? () => {} : () => setDelOpen(false)}>
-        <p>Delete <strong>{r?.registration?.name}</strong>? This cannot be undone. A customer with device, usage or licence history is protected; Inactivate it instead.</p>
+        <p>Delete <strong>{r?.registration?.name}</strong>? Access is revoked and the customer moves to Deleted (it can be restored). Permanent deletion is a separate Superadmin action.</p>
         {delError && <Alert type="error">{delError}</Alert>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" className={`${styles.btn} ${styles.ghost}`} disabled={delBusy} onClick={() => setDelOpen(false)}>Cancel</button>

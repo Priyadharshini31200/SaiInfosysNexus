@@ -481,7 +481,7 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
     replay = idem_lookup(project, "register", idem_key, payload)
     if replay:
         return replay[0], {**replay[1], "idempotent_replay": True}
-    purge_stale_deleted(project, c["external_customer_id"], str(serial_override or (tally_info or {}).get("tally_serial") or ""), c["email"])
+    reconcile_orphan_registrations(project, c["external_customer_id"])
     if IntegrationCustomer.objects.filter(project=project, external_customer_id=c["external_customer_id"]).exists():
         existing = IntegrationCustomer.objects.select_related("license").get(project=project, external_customer_id=c["external_customer_id"])
         if existing.deleted_at:
@@ -1240,25 +1240,6 @@ def reconcile_orphan_registrations(project, external_id):
             audit(project, "registration.orphan_reconciled", external_id, actor="auto-reconcile", detail=f"registration {r.pk} had no customer")
             r.delete()
     return len(orphans)
-
-
-def purge_stale_deleted(project, external_id="", serial="", email=""):
-    """A customer removed earlier (soft delete, before direct delete existed) that has no protected history is purged now, so a fresh registration with the
-    same external id / Tally serial / email just works with no manual cleanup. One WITH history stays protected (CUSTOMER_DELETED, 409)."""
-    reconcile_orphan_registrations(project, external_id)
-    q = Q(pk__in=[])
-    if external_id:
-        q |= Q(external_customer_id=external_id)
-    if serial:
-        q |= Q(serial_number=serial) | Q(user_id=serial)
-    if email and not project.allow_shared_email:
-        q |= Q(email=email)
-    for old in IntegrationCustomer.objects.select_related("license", "project").filter(q, project=project, deleted_at__isnull=False):
-        if is_permanently_deleted(old):
-            continue
-        if has_business_history(old):
-            raise IntegrationError("CUSTOMER_DELETED", "This customer has report / transaction history and was inactivated, not removed. Ask a Nexus administrator to reactivate the existing account.", 409, {"customer_id": old.pk})
-        permanent_delete_customer(old, actor="auto-purge")
 
 
 def restore_customer(customer, actor=""):

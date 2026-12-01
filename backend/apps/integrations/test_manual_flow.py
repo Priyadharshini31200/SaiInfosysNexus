@@ -206,14 +206,12 @@ class DeleteCustomer(TestCase):
         self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], cb)).status_code, 404)  # another project's customer
         lic = IntegrationLicense.objects.get(customer_id=ca)
         IntegrationSession.objects.create(license=lic, token_hash="x" * 64, device_id="dev1")
-        # a customer with a paid licence term has protected history: delete refused, access intact (Inactivate only)
-        self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], ca)).status_code, 409)
-        self.assertEqual(IntegrationSession.objects.filter(license=lic, status="ACTIVE").count(), 1)
-        self.assertTrue(IntegrationCustomer.objects.filter(pk=ca, deleted_at__isnull=True).exists())
-        # without protected history Delete permanently removes the customer and frees its identifiers
-        IntegrationLicense.objects.get(customer_id=cb).renewals.all().delete()
+        # Admin Delete is a soft delete: access revoked, record and history kept; permanent deletion is a separate Superadmin action
+        self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], ca)).status_code, 204)
+        self.assertEqual(IntegrationSession.objects.filter(license=lic, status="ACTIVE").count(), 0)
         self.assertEqual(self.c.delete(self.url(self.b["project"]["code"], cb)).status_code, 204)
-        self.assertTrue(IntegrationCustomer.objects.get(pk=cb).external_customer_id.startswith("~del"))
+        self.assertTrue(IntegrationCustomer.objects.filter(pk=ca, deleted_at__isnull=False).exists())
+        self.assertFalse(IntegrationCustomer.objects.get(pk=cb).external_customer_id.startswith("~del"))
 
     def test_admin_without_delete_grant_forbidden(self):
         admin, _ = ensure_account("adm2", Role.ADMIN, "pw")
