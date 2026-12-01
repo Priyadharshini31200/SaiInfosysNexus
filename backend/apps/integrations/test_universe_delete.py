@@ -340,3 +340,34 @@ class RecoveryScriptDryRun(Lifecycle):
         self.assertEqual(c.license.expires_at, exp)  # expiry untouched
         self.assertEqual(c.license.sessions.filter(status="ACTIVE").count(), 0)  # no device re-bound
         self.assertEqual(IntegrationCustomer.objects.filter(project=self.project).count(), 1)  # no duplicate
+
+
+class UsageDoesNotBlockWhereConfigured(Lifecycle):
+    code = "PMU"
+
+    def test_login_usage_alone_does_not_block_delete_and_trial_is_not_reset(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from . import services as s
+        from .models import IntegrationUsageEvent
+        self.project.usage_protects_delete = False  # GSTR001 configuration
+        self.project.save()
+        REG = {"external_customer_id": "U-1", "customer_name": "Use One", "email": "use@example.com", "contact_number": "9876543210"}
+        _, first = s.register_customer(self.project, REG, serial_override="735149529", send_email=False)
+        c = IntegrationCustomer.objects.get(pk=first["customer_id"])
+        IntegrationUsageEvent.objects.create(project=self.project, license=c.license, device_id="d", event_type="HEARTBEAT", occurred_at=timezone.now(), event_id="u1")
+        self.assertFalse(s.has_business_history(c))
+        base = f"{ADM}projects/{self.code}/universe-customers/customer/{c.pk}/"
+        c.license.starts_at = timezone.now() - timedelta(days=2)
+        c.license.save()
+        started, expires = c.license.starts_at, c.license.expires_at
+        self.assertEqual(self.staff.delete(base).status_code, 204)
+        status, again = s.register_customer(self.project, REG, serial_override="735149529")
+        self.assertEqual(status, 201)
+        lic = IntegrationCustomer.objects.get(pk=again["customer_id"]).license
+        self.assertEqual((lic.starts_at, lic.expires_at), (started, expires))  # consumed trial window re-applied, not a fresh 3 days
+        # a paid term or reported history still protects
+        c2 = IntegrationCustomer.objects.get(pk=again["customer_id"])
+        c2.has_business_history = True
+        c2.save()
+        self.assertTrue(s.has_business_history(c2))

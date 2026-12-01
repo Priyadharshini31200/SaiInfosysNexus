@@ -365,6 +365,13 @@ def _years_expiry(lic, base, years=None):
     return base + timedelta(days=365 * (years or 1))  # LEGACY projects (Mothys): 365-day years; one year unless the admin picked more
 
 
+def consumed_trial(project, serial):
+    """(started_at, expires_at) of a trial this serial already consumed in the project, else None."""
+    from .models import IntegrationTrialLedger
+    row = IntegrationTrialLedger.objects.filter(project=project, serial=str(serial or "")).first()
+    return (row.started_at, row.expires_at) if row else None
+
+
 def grant(lic, license_type, now=None, days=None, years=None, actor=""):
     now = now or timezone.now()
     previous = lic.expires_at
@@ -373,6 +380,9 @@ def grant(lic, license_type, now=None, days=None, years=None, actor=""):
         lic.expires_at = None
     elif license_type == IntegrationLicense.TRIAL:
         lic.expires_at = now + timedelta(days=days or lic.customer.project.trial_days)
+        prior = None if lic.pk else consumed_trial(lic.customer.project, lic.customer.serial_number)
+        if prior:  # same serial registered before: the original trial window applies, never a fresh one
+            lic.starts_at, lic.expires_at = prior
     elif license_type == "CUSTOM":  # new Universal projects only: an approved number of days from the start date
         lic.expires_at = now + timedelta(days=int(days))
     else:
@@ -505,6 +515,9 @@ def register_customer(project, data, idem_key="", send_email=True, actor="", ser
                 if project.default_license_type == IntegrationLicense.TRIAL:  # a trial needs no payment: usable at once
                     now = timezone.now()
                     lic.status, lic.starts_at, lic.expires_at = IntegrationLicense.ACTIVE, now, now + timedelta(days=project.trial_days)
+                    prior = consumed_trial(project, serial)
+                    if prior:  # previously consumed trial entitlement is never reset
+                        lic.starts_at, lic.expires_at = prior
                 lic.save()  # paid types stay PENDING_APPROVAL until a Super Admin / verified entitlement approves them
                 if tally_info:
                     IntegrationTallyInfo.objects.create(customer=customer, **tally_info)
@@ -1177,7 +1190,7 @@ def has_business_history(customer):
     Only a customer with none of these may be deleted (and its identifiers released); otherwise Inactivate / Reactivate only."""
     lic = getattr(customer, "license", None)
     paid = bool(lic and lic.renewals.exclude(license_type=IntegrationLicense.TRIAL).exists())
-    used = bool(lic and lic.usage_events.exists())  # recorded application usage is protected history too
+    used = bool(lic and customer.project.usage_protects_delete and lic.usage_events.exists())  # usage protects only where the project says so (GSTR001: login / heartbeat alone does not)
     return bool(customer.has_business_history or paid or used)
 
 
@@ -1209,6 +1222,9 @@ def permanent_delete_customer(customer, actor=""):
             lic.activation_keys.all().update(expires_at=timezone.now(), transfer_hash="", pending_expires_at=None)
             lic.status = IntegrationLicense.CANCELLED
             lic.save(update_fields=["status"])
+        if lic and lic.license_type == IntegrationLicense.TRIAL and lic.starts_at and lic.expires_at:  # remember the consumed trial so a re-registration cannot reset it
+            from .models import IntegrationTrialLedger
+            IntegrationTrialLedger.objects.update_or_create(project=customer.project, serial=customer.serial_number, defaults={"started_at": lic.starts_at, "expires_at": lic.expires_at})
         IntegrationTallyInfo.objects.filter(customer=customer).delete()
         from .models import IntegrationRegistration  # obsolete registration mapping: a fresh registration must not be blocked by it
         IntegrationRegistration.objects.filter(project=customer.project, external_customer_id=customer.external_customer_id).delete()
