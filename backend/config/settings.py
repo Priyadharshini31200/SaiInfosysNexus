@@ -153,6 +153,17 @@ if env_bool("DJANGO_BEHIND_PROXY", False):
 # Browser origins allowed to call the server-to-server project APIs (/api/portal/, /api/device/). Empty = no CORS.
 CORS_ALLOWED_ORIGINS = env_list("DJANGO_CORS_ALLOWED_ORIGINS", "")
 
+# ---------------------------------------------------------------- Universal change-password security (docs/CHANGE-PASSWORD-API.md)
+# Per-project AES-256 keys, JSON: {"MOTHYS": {"mothys-key-v1": "<base64 32 bytes>"}}. Environment only - never commit a key.
+INTEGRATION_ENCRYPTION_KEYS = env("INTEGRATION_ENCRYPTION_KEYS", "")
+# Production (DJANGO_DEBUG=False): encryption and HTTPS are ALWAYS required; the environment cannot switch them off. A project with a key is
+# always encrypted-only. The single, explicit migration exception is a project without a key that is named here (each plaintext use is logged).
+INTEGRATION_ENCRYPTION_REQUIRED = env_bool("INTEGRATION_ENCRYPTION_REQUIRED", False) or not DEBUG
+INTEGRATION_PLAINTEXT_PASSWORD_PROJECTS = [code.upper() for code in env_list("INTEGRATION_PLAINTEXT_PASSWORD_PROJECTS", "")]
+INTEGRATION_ENCRYPTION_SKEW_SECONDS = int(env("INTEGRATION_ENCRYPTION_SKEW_SECONDS", "300"))
+INTEGRATION_PASSWORD_CHANGE_ATTEMPTS = int(env("INTEGRATION_PASSWORD_CHANGE_ATTEMPTS", "10"))  # per account per 15 minutes
+INTEGRATION_REQUIRE_HTTPS = env_bool("INTEGRATION_REQUIRE_HTTPS", False) or not DEBUG
+
 # ---------------------------------------------------------------- REST framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.core.authentication.SessionAuthentication401"],

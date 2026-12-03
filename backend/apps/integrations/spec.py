@@ -36,7 +36,8 @@ ENDPOINTS = [
      "request": {"project_code": P, "user_id": "912345678", "password": "Temp-Pass-1", "device_id": "PC-A1B2"},
      "response": {"verified": True, "device_authorized": False, "session_id": None, "customer_id": 12, "external_customer_id": "MOTHYS-1001", "user_id": "912345678", "name": "Kumar", "email": "kumar@example.com", "must_change_password": True, "license": LIC, "active_devices": 0}},
     {"id": "change_password", "method": "POST", "path": "auth/change-password", "summary": "Change password (voluntary)",
-     "request": {"project_code": P, "user_id": "912345678", "current_password": "Temp-Pass-1", "new_password": "MyNewPass#9"}, "response": {"changed": True}},
+     "description": "One endpoint for every Universal project. Send it as an AES-256-GCM encrypted envelope (mandatory in production; ask the Nexus administrator for the key and the protocol document CHANGE-PASSWORD-API.md); the example shows the payload that is encrypted. new_password: min 8 characters, different from the current one. Success revokes all sessions of this account only; the customer logs in again with the new password. The response also carries top-level success, code (PASSWORD_CHANGED) and message. Errors: INVALID_CURRENT_PASSWORD 400 (counts towards the lock-out), INVALID_NEXUS_ACCOUNT 400, UNAUTHORIZED 401, ACCOUNT_INACTIVE 403, PROJECT_MISMATCH 403, USER_NOT_FOUND 404, VALIDATION_ERROR 422, ACCOUNT_LOCKED 423, REPLAY_REQUEST 409, RATE_LIMIT_EXCEEDED 429, NEXUS_OPERATION_FAILED 502, NEXUS_UNAVAILABLE 503.",
+     "request": {"project_code": P, "user_id": "912345678", "current_password": "Temp-Pass-1", "new_password": "MyNewPass#9"}, "response": {"changed": True, "sessions_revoked": 1, "login_required": True}},
     {"id": "forgot_password", "method": "POST", "path": "auth/forgot-password", "summary": "Forgot password: email a one-time code",
      "description": "Identify the account with user_id (User ID / Tally Serial) or the registered email. If an email is shared by several accounts, user_id is required. A 6-digit code is emailed (valid 10 minutes, single use, max 3 sends per hour; 429 RATE_LIMITED beyond). The answer is identical for unknown accounts and the code is never returned.",
      "request": {"project_code": P, "user_id": "912345678", "email": "kumar@example.com"}, "response": {"sent": True, "expires_in_seconds": 600, "code_length": 6}},
@@ -86,6 +87,11 @@ ERRORS = [
     ("TRANSFER_DISABLED", 403, "Device transfer is disabled for the project."), ("INVALID_TRANSFER_TOKEN", 400, "Unknown, used or cancelled transfer token."),
     ("TRANSFER_EXPIRED", 410, "Transfer confirmation window (10 min) elapsed."), ("SESSION_NOT_FOUND", 404, "Unknown session token."),
     ("USAGE_TRACKING_DISABLED", 403, "Usage tracking is off for the project."), ("LICENSE_STATUS_NOT_ALLOWED", 422, "Sync cannot grant a licence."),
+    ("INVALID_CURRENT_PASSWORD", 400, "change-password: wrong current password."), ("INVALID_NEXUS_ACCOUNT", 400, "change-password: the account cannot sign in with a password."),
+    ("UNAUTHORIZED", 401, "change-password: missing or wrong API credentials."), ("ACCOUNT_INACTIVE", 403, "change-password: the account is inactive."),
+    ("USER_NOT_FOUND", 404, "change-password: no such User ID in this project."), ("NEXUS_OPERATION_FAILED", 502, "change-password: unexpected failure; nothing changed."),
+    ("NEXUS_UNAVAILABLE", 503, "change-password: Nexus database unavailable."),
+    ("REPLAY_REQUEST", 409, "change-password: request_id or nonce already used."), ("RATE_LIMIT_EXCEEDED", 429, "change-password: too many attempts."),
     ("EMAIL_FAILED", 502, "The activation email could not be sent."), ("SERIAL_EXHAUSTED", 503, "No free serial number."),
 ]
 

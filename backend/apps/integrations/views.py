@@ -1,18 +1,23 @@
 """Server-to-server Universal Licensing API: /api/integrations/v1/... (X-Client-Id + X-Client-Secret, product-scoped)."""
+import logging
 import uuid
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import InterfaceError, OperationalError
 from django.utils import timezone
-from rest_framework.exceptions import ParseError
+from rest_framework.exceptions import APIException, ParseError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from . import secure_envelope
 from . import services as s
 from . import universe
 from .spec import VERSION
 from .models import IntegrationCredential
 from .services import IntegrationError
+
+logger = logging.getLogger(__name__)
 
 
 def client_ip(request):
@@ -42,6 +47,10 @@ class V1View(APIView):
             raise IntegrationError("RATE_LIMITED", "Rate limit exceeded; retry in a minute.", 429)
         return cred
 
+    def open_body(self, cred, data, request):
+        """Hook for endpoints with an encrypted body. Every other endpoint receives the JSON as sent."""
+        return data
+
     def dispatch_call(self, request, **kwargs):
         rid = uuid.uuid4().hex
         try:
@@ -54,6 +63,7 @@ class V1View(APIView):
                     raise IntegrationError("INVALID_JSON", "The request body is not valid JSON.", 400)
                 if not isinstance(data, dict):
                     raise IntegrationError("INVALID_JSON", "The request body must be a JSON object.", 400)
+                data = self.open_body(cred, data, request)
                 if str(data.get("project_code", "")).upper() != project.code:
                     s.audit(project, "api.project_mismatch", data.get("project_code", ""), ok=False, ip=client_ip(request))
                     raise IntegrationError("PROJECT_MISMATCH", "project_code does not match these credentials.", 403)
@@ -160,8 +170,66 @@ class AuthVerifyView(V1View):
 
 
 class ChangePasswordView(V1View):
+    """The common envelope (ok / data / error / request_id) plus top-level success / code / message. With an AES-256-GCM request
+    envelope (secure_envelope.py) every answer given after the request was authenticated is encrypted the same way."""
+    MAX_BODY_BYTES = 8192
+    sealing = None  # set once the request envelope has been authenticated
+
+    def _client(self, request):
+        if getattr(settings, "INTEGRATION_REQUIRE_HTTPS", False) and not request.is_secure():
+            raise IntegrationError("UNAUTHORIZED", "HTTPS is required.", 401)
+        cred = super()._client(request)
+        try:
+            size = int(request.META.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            size = self.MAX_BODY_BYTES + 1
+        if size > self.MAX_BODY_BYTES:
+            raise IntegrationError("VALIDATION_ERROR", "The request body is too large.", 422)
+        return cred
+
+    def open_body(self, cred, data, request):
+        project, ip = cred.project, client_ip(request)
+        if not secure_envelope.is_envelope(data):
+            if secure_envelope.required_for(project):
+                s.audit(project, "api.plaintext_refused", "", ok=False, ip=ip)
+                raise IntegrationError("VALIDATION_ERROR", "Send this request as an encrypted envelope.", 422)
+            s.audit(project, "api.plaintext_accepted", "", ip=ip, detail="change-password without encryption")
+            logger.warning("change-password accepted WITHOUT encryption for project %s", project.code)
+            return data
+        payload, context = secure_envelope.open_request(project, cred.client_id, data, ip)
+        self.sealing = context
+        secure_envelope.claim(project, context, ip)
+        if not isinstance(payload, dict):
+            raise IntegrationError("VALIDATION_ERROR", "The encrypted payload must be a JSON object.", 422)
+        return payload
+
     def process(self, project, data, request):
-        return s.change_password(project, data)
+        return s.change_password(project, data, client_ip(request))
+
+    def dispatch_call(self, request, **kwargs):
+        try:
+            response = super().dispatch_call(request, **kwargs)
+        except APIException:
+            raise
+        except (OperationalError, InterfaceError) as exc:
+            response = self._failure("NEXUS_UNAVAILABLE", "Nexus is temporarily unavailable. Please try again.", 503, exc)
+        except Exception as exc:
+            response = self._failure("NEXUS_OPERATION_FAILED", "The password could not be changed. Please try again.", 502, exc)
+        body = response.data
+        if body["ok"]:
+            body.update(success=True, code="PASSWORD_CHANGED", message="Password changed successfully")
+        else:
+            code = body["error"]["code"]
+            body["error"]["code"] = {"UNAUTHENTICATED": "UNAUTHORIZED", "RATE_LIMITED": "RATE_LIMIT_EXCEEDED"}.get(code, code)
+            body.update(success=False, code=body["error"]["code"], message=body["error"]["message"])
+        if self.sealing:
+            response.data = secure_envelope.seal_response(self.sealing, body, response.status_code)
+        return response
+
+    @staticmethod
+    def _failure(code, message, status, exc):
+        logger.error("change-password failed: %s", type(exc).__name__)  # type only: never request data
+        return Response({"ok": False, "error": {"code": code, "message": message}, "request_id": uuid.uuid4().hex}, status=status)
 
 
 class ForgotPasswordView(V1View):

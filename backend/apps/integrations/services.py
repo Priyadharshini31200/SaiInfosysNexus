@@ -7,7 +7,7 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
-from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.hashers import check_password, identify_hasher, make_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
@@ -726,17 +726,79 @@ def auth_verify(project, data, ip=""):
     }
 
 
-def change_password(project, data):
-    customer = verify_credentials(project, data.get("user_id"), data.get("current_password"))
-    new = str(data.get("new_password") or "")
-    if len(new) < 8:
-        raise IntegrationError("VALIDATION_ERROR", "The new password must be at least 8 characters.", 422, {"fields": {"new_password": ["At least 8 characters."]}})
-    if new == str(data.get("current_password")):
-        raise IntegrationError("VALIDATION_ERROR", "Choose a password different from the current one.", 422)
-    customer.password_hash, customer.must_change_password = make_password(new), False
-    customer.save(update_fields=["password_hash", "must_change_password", "updated_at"])
-    audit(project, "auth.password_changed", customer.user_id)
-    return {"changed": True}
+def change_password(project, data, ip=""):
+    """THE password change for every Universal project. Updates only this account's central hash and ends its sessions."""
+    uid, current, new = str(data.get("user_id") or "").strip(), data.get("current_password"), data.get("new_password")
+    fields = {} if uid else {"user_id": ["Required."]}
+    if not isinstance(current, str) or not current:
+        fields["current_password"] = ["Required."]
+    if not isinstance(new, str) or len(new) < 8:
+        fields["new_password"] = ["At least 8 characters."]
+    if fields:
+        message = "The new password must be at least 8 characters." if list(fields) == ["new_password"] else "Please correct the highlighted fields."
+        raise IntegrationError("VALIDATION_ERROR", message, 422, {"fields": fields})
+    _limit_password_change(project, uid, ip)
+    customer = _find_customer(project, uid)  # scoped to the authenticated project; deleted accounts are not found
+    if not customer:
+        audit(project, "auth.password_change_failed", uid, ok=False, ip=ip, detail="USER_NOT_FOUND")
+        raise IntegrationError("USER_NOT_FOUND", "No account with this User ID exists in this project.", 404)
+    if not customer.active:
+        audit(project, "auth.password_change_failed", uid, ok=False, ip=ip, detail="ACCOUNT_INACTIVE")
+        raise IntegrationError("ACCOUNT_INACTIVE", "This account is inactive.", 403)
+    try:
+        identify_hasher(customer.password_hash)
+        usable = getattr(customer, "license", None) is not None
+    except ValueError:
+        usable = False
+    if not usable:
+        audit(project, "auth.password_change_failed", uid, ok=False, ip=ip, detail="INVALID_NEXUS_ACCOUNT")
+        raise IntegrationError("INVALID_NEXUS_ACCOUNT", "This account is not set up for password sign-in. Contact the administrator.", 400)
+    wrong = IntegrationError("INVALID_CURRENT_PASSWORD", "The current password is incorrect.", 400)
+    try:  # outside the transaction below: a failed attempt must stay counted towards the lock-out
+        customer = verify_credentials(project, uid, current, ip)
+    except IntegrationError as exc:
+        if exc.code == "INVALID_CREDENTIALS":
+            raise wrong
+        raise
+    if new == current:
+        raise IntegrationError("VALIDATION_ERROR", "Choose a password different from the current one.", 422, {"fields": {"new_password": ["Must differ from the current password."]}})
+    new_hash = make_password(new)
+    with transaction.atomic():
+        locked = IntegrationCustomer.objects.select_for_update().get(pk=customer.pk)
+        if locked.password_hash != customer.password_hash:  # changed by someone else since it was verified
+            raise wrong
+        locked.password_hash, locked.must_change_password = new_hash, False
+        locked.save(update_fields=["password_hash", "must_change_password", "updated_at"])
+        revoked = _revoke_all(customer.license, "password_changed")
+        customer.license.activation_keys.filter(internal=False, used_at__isnull=True).update(transfer_hash="", pending_device_id="")  # pending device transfers
+    _void_reset_code(customer)
+    audit(project, "auth.password_changed", customer.user_id, ip=ip, detail=f"sessions_revoked={revoked}")
+    return {"changed": True, "sessions_revoked": revoked, "login_required": True}
+
+
+PASSWORD_CHANGE_WINDOW_MINUTES = 15
+
+
+def _limit_password_change(project, uid, ip=""):
+    """At most N attempts per account per window, counted in the database so every worker shares the count."""
+    limit = int(getattr(settings, "INTEGRATION_PASSWORD_CHANGE_ATTEMPTS", 10))
+    window = PASSWORD_CHANGE_WINDOW_MINUTES * 60
+    mine = IntegrationIdempotency.objects.filter(project=project, endpoint="cpw.attempt", key__startswith=_sha(uid.lower())[:32])
+    mine.filter(created_at__lt=timezone.now() - timedelta(seconds=window)).delete()
+    if mine.count() >= limit:
+        audit(project, "auth.password_change_failed", uid, ok=False, ip=ip, detail="RATE_LIMIT_EXCEEDED")
+        raise IntegrationError("RATE_LIMIT_EXCEEDED", "Too many password change attempts. Try again later.", 429, {"retry_after_seconds": window})
+    IntegrationIdempotency.objects.create(project=project, endpoint="cpw.attempt", key=f"{_sha(uid.lower())[:32]}:{secrets.token_hex(8)}",
+                                          request_hash="", status_code=0, response="")
+
+
+def _void_reset_code(customer):
+    """An emailed reset code issued before the change stops working; the hourly send limit is kept."""
+    from django.core.cache import cache
+    key = f"int:pwreset:{customer.pk}"
+    entry = cache.get(key)
+    if entry:
+        cache.set(key, {**entry, "n": RESET_MAX_ATTEMPTS}, RESET_MINUTES * 60)
 
 
 RESET_MINUTES = 10
