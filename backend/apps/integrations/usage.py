@@ -101,7 +101,7 @@ def dashboard(now=None):
     now = now or timezone.now()
     projects = [project_stats(p, now) for p in IntegrationProject.objects.all()]
     overall = {
-        "total_unique_customers": IntegrationCustomer.objects.values("email").distinct().count(),
+        "total_unique_customers": IntegrationCustomer.objects.filter(deleted_at__isnull=True).values("email").distinct().count(),
         "total_licenses": sum(p["total_customers"] for p in projects),
         "used": sum(p["used"] for p in projects), "not_used": sum(p["not_used"] for p in projects),
         "expired": sum(p["expired"] for p in projects), "expiring_this_month": sum(p["expiring_this_month"] for p in projects),

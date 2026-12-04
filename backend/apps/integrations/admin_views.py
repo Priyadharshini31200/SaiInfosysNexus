@@ -54,7 +54,7 @@ def project_json(p, request=None):
     cred = p.credentials.filter(active=True).first()
     out["client_id"] = cred.client_id if cred else None
     out["secret_hint"] = f"…{cred.secret_hint}" if cred else None
-    out["customers"] = p.customers.count()
+    out["customers"] = p.customers.filter(deleted_at__isnull=True).count()
     out["manual"] = p.registration_method == "MANUAL"
     return out
 
@@ -632,7 +632,7 @@ class CustomerListView(AdminView):
     def get(self, request, code):
         project = self.project(code)
         rows = []
-        for c in IntegrationCustomer.objects.filter(project=project).select_related("license")[:500]:
+        for c in IntegrationCustomer.objects.filter(project=project, deleted_at__isnull=True).select_related("license")[:500]:
             lic = c.license
             rows.append({"id": c.pk, "license_id": lic.pk, "external_customer_id": c.external_customer_id, "name": c.name, "email": c.email,
                          "contact_number": c.contact_number, "serial_number": c.serial_number, "license_type": lic.license_type,
