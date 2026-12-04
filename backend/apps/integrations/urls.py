@@ -60,6 +60,7 @@ urlpatterns = [
     path(f"{ADMIN}/projects/<str:code>/audit/", av.AuditView.as_view()),
     path(f"{ADMIN}/projects/<str:code>/dashboard/", pv.ProductDashboardView.as_view()),
     path(f"{ADMIN}/projects/<str:code>/product-customers/", pv.ProductCustomersView.as_view()),
+    path(f"{ADMIN}/projects/<str:code>/product-customers/sync/", pv.ProductCustomersSyncView.as_view()),
     path(f"{ADMIN}/projects/<str:code>/product-customers/export/", pv.ProductExportView.as_view()),
     path(f"{ADMIN}/projects/<str:code>/product-customers/<int:pk>/", pv.ProductCustomerDetailView.as_view()),
     path(f"{ADMIN}/projects/<str:code>/product-customers/<int:pk>/<slug:action>/", pv.ProductCustomerActionView.as_view()),

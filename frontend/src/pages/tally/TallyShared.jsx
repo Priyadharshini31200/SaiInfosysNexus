@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchIcon } from '../../components/Icons';
 import styles from './Tally.module.css';
 
@@ -9,14 +9,18 @@ export const REPORT_MAX_ROWS = 5000;  // safety bound: beyond this the report sa
  * Loads EVERY matching row of a paginated report (no page controls). Pages are requested one after another with the existing
  * contract (`page`, `page_size`), rows appear as they arrive, and the loop stops at REPORT_MAX_ROWS (then `truncated` is true).
  * `fetchPage(page, pageSize)` returns { results, total }. A newer filter/search cancels the previous load.
+ * A change of `refresh` alone reloads quietly: the rows on screen stay until the new ones are complete, and stay if it fails.
  */
-export function useAllRows(fetchPage, deps, enabled = true) {
+export function useAllRows(fetchPage, deps, enabled = true, refresh = 0) {
   const [state, setState] = useState({ loading: true, error: '', rows: [], total: 0, truncated: false });
   const key = JSON.stringify(deps);
+  const last = useRef({ key: null, refresh });
   useEffect(() => {
     if (!enabled) return undefined;
     let current = true;
-    setState({ loading: true, error: '', rows: [], total: 0, truncated: false });
+    const quiet = last.current.key === key && last.current.refresh !== refresh;
+    last.current = { key, refresh };
+    if (!quiet) setState({ loading: true, error: '', rows: [], total: 0, truncated: false });
     (async () => {
       try {
         let rows = [];
@@ -28,18 +32,20 @@ export function useAllRows(fetchPage, deps, enabled = true) {
           rows = rows.concat(data.results);
           const goal = Math.min(total, REPORT_MAX_ROWS);
           const done = rows.length >= goal || data.results.length === 0;
-          setState({ loading: !done, error: '', rows, total, truncated: total > REPORT_MAX_ROWS });
+          if (done || !quiet) setState({ loading: !done, error: '', rows, total, truncated: total > REPORT_MAX_ROWS });
           if (done) return;
         }
       } catch (err) {
-        if (current) setState({ loading: false, error: err.message, rows: [], total: 0, truncated: false });
+        if (!current) return;
+        if (quiet) setState((s) => ({ ...s, loading: false }));
+        else setState({ loading: false, error: err.message, rows: [], total: 0, truncated: false });
       }
     })();
     return () => {
       current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, enabled]);
+  }, [key, enabled, refresh]);
   return state;
 }
 

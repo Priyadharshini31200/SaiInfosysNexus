@@ -1,6 +1,8 @@
 """Staff API behind the product pages (Dashboard / Customers) of an API-connected product such as Mothys.
 Everything is scoped by the project code in the URL; the customer and licence rules are the ones in `services` (the same ones the
 product's own backend triggers through /integrations/v1/). Super Admin: everything; Admin: only explicitly granted project permissions."""
+import hashlib
+
 from django.utils import timezone
 from django.http import HttpResponse
 from rest_framework.exceptions import NotFound, ValidationError
@@ -90,6 +92,23 @@ class ProductDashboardView(ProductView):
 
     def get(self, request, code):
         return Response(usage.project_stats(self.project(code)))
+
+
+class ProductCustomersSyncView(ProductView):
+    """Fingerprint of what the Customer List shows about licences and devices, polled so the list follows activations made by the
+    product's own backend. It changes on a new / edited customer, a licence change or expiry, and a device activation, transfer,
+    logout or revocation; not on a plain login or heartbeat. Read-only."""
+
+    def required(self, request, code):
+        return [(code, "view")]
+
+    def get(self, request, code):
+        project, now = self.project(code), timezone.now()
+        customers = list(IntegrationCustomer.objects.filter(project=project).order_by("pk").values_list(
+            "pk", "updated_at", "active", "deleted_at", "license__license_type", "license__status", "license__expires_at"))
+        expired = [row[0] for row in customers if row[-1] and row[-1] <= now]
+        devices = list(IntegrationSession.objects.filter(license__customer__project=project).order_by("pk").values_list("pk", "status", "device_name"))
+        return Response({"version": hashlib.sha256(repr((customers, expired, devices)).encode()).hexdigest()})
 
 
 class ProductCustomersView(ProductView):
