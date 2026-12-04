@@ -5,11 +5,12 @@ import { integrationsApi } from '../../api/integrations';
 import ExportButtons from '../../components/ExportButtons';
 import Toast from '../../components/Toast';
 import { formatDate, formatDateTime } from '../../utils/date';
+import useSyncChanges from '../../utils/useSyncChanges';
 import { Filter, ListPanel, REPORT_MAX_ROWS, SearchBox, useAllRows, useDebounced, useToast } from '../tally/TallyShared';
 import styles from '../tally/Tally.module.css';
 
 const COLS = ['S.No', 'Customer Name', 'Email', 'Contact Number', 'Serial Number / User ID', 'License Type', 'Trial Days', 'License Status', 'Expiry Date', 'Active Device', 'Activation Date', 'Last Login', 'Usage Category'];
-export const TYPE_LABEL = { TRIAL: 'Trial', ONE_YEAR: '1 Year', LIFETIME: 'Lifetime' };
+export const TYPE_LABEL = { TRIAL: 'Trial', ONE_YEAR: '1 Year', LIFETIME: 'Lifetime', CUSTOM: 'Custom' };
 export const STATUS_LABEL = { pending: 'Pending Approval', not_activated: 'Not Activated', active: 'Active', expired: 'Expired', cancelled: 'Cancelled', inactive: 'Inactive' };
 const USAGE_LABEL = { speed: 'Speed', normal: 'Normal', new: 'New', one_time: 'One-Time', not_used: 'Not Used' };
 const TYPES = [{ value: 'all', label: 'All' }, ...Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))];
@@ -42,7 +43,8 @@ export default function ProductCustomersPage() {
   const filter = params.get('filter') || '';
   const usage = params.get('usage') || '';
   const filters = useMemo(() => ({ search: term, license_type: type, status, filter, usage }), [term, type, status, filter, usage]);
-  const { rows, loading, error, total, truncated } = useAllRows((page, page_size) => integrationsApi.productCustomers(code, { ...filters, page, page_size }), [code, filters, reload]);
+  const synced = useSyncChanges(() => integrationsApi.productCustomersSync(code)); // activations made by the product's backend
+  const { rows, loading, error, total, truncated } = useAllRows((page, page_size) => integrationsApi.productCustomers(code, { ...filters, page, page_size }), [code, filters, reload], true, synced);
   const set = (k, v) => setParams((p) => { const n = new URLSearchParams(p); if (!v || v === 'all') n.delete(k); else n.set(k, v); return n; }, { replace: true });
   const keep = params.toString() ? `?${params}` : '';
   const active = filter ? FILTER_NAMES[filter] : usage ? `${USAGE_LABEL[usage]} users` : '';

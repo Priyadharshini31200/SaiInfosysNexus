@@ -9,7 +9,8 @@ Usage classes are explicit, ordered and therefore NON-OVERLAPPING; the first mat
 Activity = APP_OPEN, LOGIN, HEARTBEAT or DEVICE_ACTIVATION (LOGOUT / DEVICE_TRANSFER are not usage).
 
 Licence status shown to staff: pending | not_activated | active | expired | cancelled | inactive
-(not_activated = licence is valid but no device was ever activated).
+(not_activated = licence is valid, no device was ever activated and, for activation-key (non-UNIVERSE) projects such as Mothys,
+staff never applied it in Nexus: see staff_applied).
 """
 from datetime import timedelta
 
@@ -17,10 +18,11 @@ from django.db.models import Count, Max, Min
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from .models import IntegrationCustomer, IntegrationLicense, IntegrationProject, IntegrationSession, IntegrationUsageEvent
+from .models import IntegrationAudit, IntegrationCustomer, IntegrationLicense, IntegrationProject, IntegrationSession, IntegrationUsageEvent
 from .services import ACTIVITY_EVENTS, license_state, trial_days
 
 STATUS_OF = {"PENDING_APPROVAL": "pending", "INACTIVE": "inactive", "CANCELLED": "cancelled", "EXPIRED": "expired", "SUSPENDED": "inactive"}
+APPLIED_ACTIONS = ("license.type_set", "license.trial_extended", "license.renewed")  # written only when staff apply a licence in Nexus
 CATEGORY_FILTERS = ("used", "not_used", "expired", "expiring", "trial", "annual", "lifetime", "active_devices", "speed", "normal", "new", "one_time", "pending")
 
 
@@ -40,6 +42,15 @@ def _month_end(now):
     return (now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) + timedelta(days=32)).replace(day=1)
 
 
+def staff_applied(project):
+    """{user_id: latest time staff applied / extended / renewed the licence in Nexus}. Empty for UNIVERSE (CALENDAR) projects,
+    where only a device authorisation activates a licence."""
+    if project.license_policy == "CALENDAR":
+        return {}
+    qs = IntegrationAudit.objects.filter(project=project, action__in=APPLIED_ACTIONS, ok=True)
+    return dict(qs.values("subject").annotate(m=Max("created_at")).values_list("subject", "m"))
+
+
 def customer_rows(project, now=None):
     """One dict per customer with every derived field; the dashboard counts and the customer list both come from this."""
     now = now or timezone.now()
@@ -57,9 +68,11 @@ def customer_rows(project, now=None):
         active_device[sess.license_id] = sess.device_name or sess.device_id
     devices = dict(IntegrationSession.objects.filter(license__customer__project=project, status="ACTIVE").values("license_id").annotate(n=Count("id")).values_list("license_id", "n"))
     rules, month_end, rows = project.rules, _month_end(now), []
+    applied = staff_applied(project)
     for lic in lics:
         c, state = lic.customer, license_state(lic, now)
-        status = STATUS_OF.get(state) or ("active" if lic.pk in first_active else "not_activated")
+        activated = lic.pk in first_active or (c.user_id in applied and applied[c.user_id] >= c.created_at)
+        status = STATUS_OF.get(state) or ("active" if activated else "not_activated")
         used = days_all.get(lic.pk, 0) > 0
         rows.append({
             "id": c.pk, "license_id": lic.pk, "external_customer_id": c.external_customer_id, "name": c.name, "email": c.email,

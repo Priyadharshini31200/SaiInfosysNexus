@@ -58,6 +58,7 @@ export const integrationsApi = {
     Object.entries(params).forEach(([k, v]) => v !== undefined && v !== null && v !== '' && v !== 'all' && q.set(k, v));
     return request(`${A}/projects/${code}/product-customers/?${q}`);
   },
+  productCustomersSync: (code) => request(`${A}/projects/${code}/product-customers/sync/`),
   productCustomer: (code, id) => request(`${A}/projects/${code}/product-customers/${id}/`),
   editProductCustomer: (code, id, body) => request(`${A}/projects/${code}/product-customers/${id}/`, { method: 'PATCH', body }),
   productAction: (code, id, action, body = {}) => request(`${A}/projects/${code}/product-customers/${id}/${action}/`, { method: 'POST', body }),
