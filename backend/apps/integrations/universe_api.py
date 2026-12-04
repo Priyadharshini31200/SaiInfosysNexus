@@ -668,7 +668,7 @@ class UniverseHubView(UniverseProjectsView):
         except ValueError:
             page, size = 1, 20
         total = qs.count()
-        rows = (qs.annotate(n_customers=Count("customers", distinct=True),
+        rows = (qs.annotate(n_customers=Count("customers", filter=Q(customers__deleted_at__isnull=True), distinct=True),
                             n_open=Count("registrations", filter=Q(registrations__status__in=[Reg.PENDING_REVIEW, Reg.PENDING_TALLY, Reg.HELD]), distinct=True))
                 .select_related("sync_checkpoint").order_by("name", "code")[(page - 1) * size: page * size])
         is_super = get_role(request.user) == Role.SUPERADMIN
