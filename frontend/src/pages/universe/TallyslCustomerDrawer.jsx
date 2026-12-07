@@ -3,14 +3,26 @@ import Drawer from '../../components/Drawer';
 import Modal from '../../components/Modal';
 import { integrationsApi } from '../../api/integrations';
 import { formatDateTime } from '../../utils/date';
+import { PencilIcon, TrashIcon } from '../../components/Icons';
 import styles from './UniverseCustomer.module.css';
 
 const dt = (v) => (v ? formatDateTime(v) : '—');
-const KV = ({ k, children }) => <div className={styles.kv}><span>{k}</span><span>{children || '—'}</span></div>;
+const KV = ({ k, children, mono }) => <div className={styles.kv}><span>{k}</span><span className={mono ? styles.mono : ''}>{children || '—'}</span></div>;
+const Badge = ({ tone, children }) => <span className={`${styles.badge} ${styles[tone]}`}>{children}</span>;
 const FIELDS = [['name', 'Customer Name'], ['company_name', 'Company Name'], ['email', 'Email'], ['contact_number', 'Contact Number'], ['gstin', 'GSTIN']];
-const Section = ({ title, children }) => <section className={styles.section} aria-label={title}><h3>{title}</h3><div className={styles.grid}>{children}</div></section>;
+const Section = ({ title, badge, children }) => <section className={styles.section} aria-label={title}><h3>{title}{badge}</h3><div className={styles.grid}>{children}</div></section>;
 
-/** Popup for a GSTR2Tally customer shown in the Customer List: details, edit and delete. */
+/** Same words and colours as the Customer List row. */
+function statusOf(lic) {
+  if (!lic) return ['Pending Approval', 'warn'];
+  if (lic.status === 'TRIAL_CANCELLED') return ['Cancelled', 'bad'];
+  if (lic.status === 'INACTIVE') return ['Suspended', 'bad'];
+  if (lic.status === 'PENDING') return ['Pending Activation', 'warn'];
+  if (lic.expires_at && new Date(lic.expires_at) <= new Date()) return ['Expired', 'bad'];
+  return ['Active', 'ok'];
+}
+
+/** Popup for a GSTR2Tally customer shown in the Customer List, laid out like the Universal customer popup. */
 export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) {
   const [r, setRec] = useState(null);
   const [error, setError] = useState('');
@@ -37,44 +49,48 @@ export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) 
     await onChanged(); onClose();
   });
 
+  const [status, tone] = statusOf(r?.license);
+  const title = r
+    ? <span className={styles.hdr}><span className={styles.hdrName}>{edit ? `Edit Customer – ${r.name}` : r.name}</span><span className={styles.hdrSep}>·</span><span className={styles.mono}>{code}</span><span className={styles.hdrSep}>|</span><Badge tone={tone}>{status}</Badge></span>
+    : 'Customer';
+
   return (
-    <Drawer open onClose={onClose} wide flush titleId="tallysl-customer-title" closeLabel="Close customer" title={r ? `${r.name} · GSTR2Tally` : 'Customer'}>
+    <Drawer open onClose={onClose} wide flush titleId="tallysl-customer-title" closeLabel="Close customer" title={title}>
       {!r && <p className={styles.body}>{error || 'Loading…'}</p>}
       {r && (
-        <div className={styles.body}>
-          {error && !confirm && <p role="alert" className={styles.err}>{error}</p>}
-          {edit ? (
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+          <div className={`${styles.body} ${styles.cardBody} ${styles.unified}`} style={{ flex: 1, overflowY: 'auto' }}>
+            {error && !confirm && <p role="alert" className={styles.err}>{error}</p>}
             <Section title="Customer Information">
-              {FIELDS.map(([k, l]) => <label key={k} className={styles.field}>{l}<input value={edit[k] || ''} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} /></label>)}
-              <div className={styles.actions}>
-                <button type="button" className={styles.btn} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save Changes'}</button>
-                <button type="button" className={`${styles.btn} ${styles.ghost}`} disabled={busy} onClick={() => { setEdit(null); setError(''); }}>Cancel</button>
-              </div>
+              {edit ? FIELDS.map(([k, l]) => <label key={k} className={styles.field}>{l}<input value={edit[k] || ''} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} /></label>) : <>
+                <KV k="Customer Name">{r.name}</KV><KV k="Company Name">{r.company_name}</KV><KV k="Email Address">{r.email}</KV>
+                <KV k="Contact Number">{r.contact_number}</KV><KV k="GSTIN">{r.gstin}</KV><KV k="Project Code" mono>{code}</KV>
+                <KV k="Registration">{`${dt(r.registered_at)} · GSTR2Tally`}</KV>
+              </>}
             </Section>
-          ) : (
-          <Section title="Customer Information">
-            <KV k="Customer Name">{r.name}</KV><KV k="Company Name">{r.company_name}</KV><KV k="Email">{r.email}</KV>
-            <KV k="Contact Number">{r.contact_number}</KV><KV k="GSTIN">{r.gstin}</KV><KV k="Tally Serial / User ID">{r.tally_serial}</KV>
-            <KV k="Registered">{dt(r.registered_at)}</KV>
-          </Section>
-          )}
+            <Section title="Tally Details">
+              <KV k="Tally Serial Number" mono>{r.tally_serial}</KV><KV k="Tally Edition">{r.tally?.edition}</KV><KV k="TSS Expiry">{r.tally?.tss_expiry_date}</KV>
+              <KV k="License Administrator">{r.tally?.license_administrator}</KV><KV k="Gateway Server">{r.tally?.gateway_server}</KV>
+            </Section>
+            <Section title="Nexus Account & License" badge={<Badge tone={tone}>{status}</Badge>}>
+              <KV k="User ID / Serial Number" mono>{r.tally_serial}</KV><KV k="License Type">{r.license?.type}</KV>
+              <KV k="Start Date">{dt(r.license?.activated_at)}</KV><KV k="Expiry Date">{r.license?.expires_at ? dt(r.license.expires_at) : 'No fixed expiry'}</KV>
+            </Section>
+            <Section title="Usage & Devices">
+              <KV k="Authorized Device">{r.device?.name || 'No device authorized yet.'}</KV><KV k="App Version">{r.device?.app_version}</KV><KV k="Last Seen">{dt(r.device?.last_seen_at)}</KV>
+            </Section>
+          </div>
           {!edit && (r.can.edit || r.can.delete) && (
-            <div className={styles.actions}>
-              {r.can.edit && <button type="button" className={styles.btn} onClick={() => { setError(''); setEdit({ ...r }); }}>Edit Customer</button>}
-              {r.can.delete && <button type="button" className={`${styles.btn} ${styles.danger}`} onClick={() => { setError(''); setConfirm(true); }}>Delete Customer</button>}
+            <div className={styles.cardActions}>
+              {r.can.edit && <button type="button" className={styles.iconAct} title="Edit Customer" aria-label="Edit Customer" onClick={() => { setError(''); setEdit({ ...r }); }}><PencilIcon size={18} aria-hidden="true" /></button>}
+              {r.can.delete && <button type="button" className={`${styles.iconAct} ${styles.iconDanger}`} title="Delete Customer" aria-label="Delete Customer" onClick={() => { setError(''); setConfirm(true); }}><TrashIcon size={18} aria-hidden="true" /></button>}
             </div>
           )}
-          <Section title="License">
-            <KV k="License Type">{r.license?.type}</KV><KV k="License Status">{r.license?.status}</KV><KV k="Activated">{dt(r.license?.activated_at)}</KV>
-            <KV k="Expiry">{r.license?.type === 'Lifetime' ? 'No expiry' : dt(r.license?.expires_at)}</KV>
-          </Section>
-          <Section title="Tally Details">
-            <KV k="Edition">{r.tally?.edition}</KV><KV k="TSS Expiry">{r.tally?.tss_expiry_date}</KV>
-            <KV k="License Administrator">{r.tally?.license_administrator}</KV><KV k="Gateway Server">{r.tally?.gateway_server}</KV>
-          </Section>
-          <Section title="Device">
-            <KV k="Active Device">{r.device?.name}</KV><KV k="App Version">{r.device?.app_version}</KV><KV k="Last Seen">{dt(r.device?.last_seen_at)}</KV>
-          </Section>
+          {edit && (
+            <div className={styles.footer}><span className={styles.grow}>Editing — nothing is saved until you press Save Changes.</span>
+              <button type="button" className={`${styles.btn} ${styles.ghost}`} disabled={busy} onClick={() => { setEdit(null); setError(''); }}>Cancel</button>
+              <button type="button" className={styles.btn} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save Changes'}</button></div>
+          )}
         </div>
       )}
       {confirm && (
