@@ -111,7 +111,7 @@ Type the User ID (${uid}) to confirm:`); if (typed === null) return; try { await
         </div>
         {pages > 1 && <div className={styles.actions} style={{ marginTop: 10 }}><button className={`${styles.btn} ${styles.ghost}`} disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages} · {data.total} customers</span><button className={`${styles.btn} ${styles.ghost}`} disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>}
       </div>
-      {openKind === 'tallysl' && openId && <TallyslCustomerDrawer key={openId} code={code} id={openId} onClose={() => setOpen(null)} />}
+      {openKind === 'tallysl' && openId && <TallyslCustomerDrawer key={openId} code={code} id={openId} onClose={() => setOpen(null)} onChanged={load} />}
       {openKind && openKind !== 'tallysl' && openId && <UniverseCustomerDrawer key={`${openKind}:${openId}`} code={code} kind={openKind} id={openId} onClose={() => setOpen(null)} onChanged={load} />}
     </div>
   );
