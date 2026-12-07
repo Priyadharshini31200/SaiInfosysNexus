@@ -6,6 +6,7 @@ import { formatDateTime } from '../../utils/date';
 import ExportButtons from '../../components/ExportButtons';
 import { RefreshIcon } from '../../components/Icons';
 import UniverseCustomerDrawer from './UniverseCustomerDrawer';
+import TallyslCustomerDrawer from './TallyslCustomerDrawer';
 import styles from '../integrations/Integrations.module.css';
 
 const TONE = { 'Pending Review': styles.pending, 'Pending Tally Verification': styles.off, 'On Hold': styles.pending, Rejected: styles.off, Active: styles.ok, Expired: styles.off, Suspended: styles.off, 'Pending Activation': styles.pending };
@@ -92,8 +93,8 @@ export default function UniverseCustomersPage() {
                   <td>{r.expires_at ? formatDateTime(r.expires_at) : r.license_type === 'Lifetime' ? 'No expiry' : '—'}</td>
                 </tr>
               ))}
-              {!data.project?.manual && data.results.map((r) => (
-                <tr key={`${r.kind}-${r.id}`} tabIndex={r.read_only ? undefined : 0} onClick={() => !r.read_only && setOpen(r.kind, r.id)} onKeyDown={(e) => !r.read_only && (e.key === 'Enter' || e.key === ' ') && setOpen(r.kind, r.id)} style={{ cursor: r.read_only ? 'default' : 'pointer' }} aria-label={r.read_only ? `${r.name} (legacy, read-only)` : `Open ${r.name}`} title={r.read_only ? 'Legacy customer - managed in the legacy product screen (read-only here)' : undefined}>
+              {!data.project?.manual && data.results.map((r) => { const locked = r.read_only && r.kind !== 'tallysl'; return (
+                <tr key={`${r.kind}-${r.id}`} tabIndex={locked ? undefined : 0} onClick={() => !locked && setOpen(r.kind, r.id)} onKeyDown={(e) => !locked && (e.key === 'Enter' || e.key === ' ') && setOpen(r.kind, r.id)} style={{ cursor: locked ? 'default' : 'pointer' }} aria-label={locked ? `${r.name} (legacy, read-only)` : `Open ${r.name}`} title={locked ? 'Legacy customer - managed in the legacy product screen (read-only here)' : undefined}>
                   <td title={r.name}><b>{r.name}</b>{r.usage_category && r.kind === 'customer' && <small className={styles.usageTag}>{USAGE[r.usage_category]}</small>}</td>
                   <td title={r.company_name || ''}>{r.company_name || '—'}</td><td title={r.email}>{r.email}</td><td>{r.contact_number}</td><td title={r.project}>{r.project}</td><td className={styles.mono}>{r.user_id || '—'}</td>
                   <td>{r.license_type || '—'}</td><td>{r.kind === 'customer' ? (r.expires_at ? formatDateTime(r.expires_at) : r.license_type === 'Lifetime' ? 'No expiry' : '—') : '—'}</td>
@@ -103,14 +104,15 @@ export default function UniverseCustomersPage() {
 Type the User ID (${uid}) to confirm:`); if (typed === null) return; try { await integrationsApi.universeAction(code, 'customer', r.id, 'permanent-delete', { confirm: typed.trim() }); setMsg('Customer permanently deleted. The same details can now register afresh.'); await load(); } catch (e) { setMsg(e.errors?.confirm?.[0] || e.message); } }}>Permanent Delete</button>}</> : <span className={`${styles.badge} ${r.source === 'Legacy' ? styles.pending : styles.ok}`}>{r.source || 'Universal'}</span>}</td>
                   <td>{r.last_sync_at ? formatDateTime(r.last_sync_at) : '—'}</td>
                 </tr>
-              ))}
+              ); })}
               {data.results.length === 0 && <tr><td colSpan={11}>{data.project?.manual ? 'No customers yet. Click + Add Customer.' : push && !filters.search && filters.status === 'all' ? 'Waiting for the first authenticated customer registration from the external application.' : push ? 'No customers match the selected filters.' : 'No customers match. New registrations appear here after the next synchronisation.'}</td></tr>}
             </tbody>
           </table>
         </div>
         {pages > 1 && <div className={styles.actions} style={{ marginTop: 10 }}><button className={`${styles.btn} ${styles.ghost}`} disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages} · {data.total} customers</span><button className={`${styles.btn} ${styles.ghost}`} disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>}
       </div>
-      {openKind && openId && <UniverseCustomerDrawer key={`${openKind}:${openId}`} code={code} kind={openKind} id={openId} onClose={() => setOpen(null)} onChanged={load} />}
+      {openKind === 'tallysl' && openId && <TallyslCustomerDrawer key={openId} code={code} id={openId} onClose={() => setOpen(null)} />}
+      {openKind && openKind !== 'tallysl' && openId && <UniverseCustomerDrawer key={`${openKind}:${openId}`} code={code} kind={openKind} id={openId} onClose={() => setOpen(null)} onChanged={load} />}
     </div>
   );
 }

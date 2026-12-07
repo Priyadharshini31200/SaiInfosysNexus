@@ -561,6 +561,19 @@ class TallyslRealCustomersView(CustomerCentric):
         self.assertEqual((list(TallyCustomer.objects.values()), list(TallyLicense.objects.values())), before)   # licences/dates untouched, no new trial
 
     @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
+    def test_row_opens_read_only_details(self):
+        c = self._tally("444444444", name="D")
+        url = f"{self.base}tallysl/{c.pk}/"
+        record = self.staff.get(url).data["record"]
+        self.assertEqual((record["name"], record["tally_serial"], record["license"]["type"]), ("D", "444444444", "Yearly"))
+        self.assertNotIn("password_hash", record)
+        self.assertEqual(self.staff.patch(url, {"name": "X"}, format="json").status_code, 404)
+        self.assertEqual(self.staff.delete(url).status_code, 400)
+        self.assertTrue(type(c).objects.filter(pk=c.pk, name="D").exists())  # neither call changed it
+        with override_settings(UNIVERSE_LEGACY_PROJECT_MAP={}):
+            self.assertEqual(self.staff.get(url).status_code, 404)
+
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_expired_and_unmapped(self):
         self._tally("333333333", expires=timezone.now() - timedelta(days=1))
         self.assertEqual([r["status"] for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], ["Expired"])

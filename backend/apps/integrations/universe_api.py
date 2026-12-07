@@ -456,6 +456,27 @@ def registration_detail(p, reg, user):
     }
 
 
+def tallysl_detail(project, pk):
+    """READ-ONLY popup data for one GSTR2Tally row of the Customer List; only the product mapped to this project. No secrets or hashes."""
+    from django.conf import settings
+    from apps.tallysl.models import TallyCustomer
+    code = (getattr(settings, "UNIVERSE_LEGACY_PROJECT_MAP", {}) or {}).get(project.code)
+    c = TallyCustomer.objects.select_related("license", "tally_info").filter(product__code=code, pk=pk).first() if code else None
+    if not c:
+        raise NotFound("Unknown customer.")
+    lic, info = getattr(c, "license", None), getattr(c, "tally_info", None)
+    device = c.devices.filter(revoked_at__isnull=True).first()
+    return {
+        "name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "gstin": c.gstin,
+        "tally_serial": c.tally_serial, "registered_at": c.registered_at,
+        "license": {"type": TALLYSL_TYPE.get(lic.license_type, lic.license_type), "status": lic.status, "activated_at": lic.activated_at,
+                    "expires_at": None if lic.license_type == "LIFETIME" else lic.expires_at} if lic else None,
+        "tally": {"edition": info.edition, "tss_expiry_date": info.tss_expiry_date, "license_administrator": info.license_administrator,
+                  "gateway_server": info.gateway_server} if info else None,
+        "device": {"name": device.device_name, "app_version": device.app_version, "last_seen_at": device.last_seen_at} if device else None,
+    }
+
+
 class UniverseCustomerView(ProductView):
     """GET popup data / PATCH edit. `kind` is registration (not yet approved) or customer (approved)."""
 
@@ -477,6 +498,8 @@ class UniverseCustomerView(ProductView):
         raise NotFound("Unknown record type.")
 
     def get(self, request, code, kind, pk):
+        if kind == "tallysl":  # GET only: PATCH, DELETE and actions reject this kind
+            return Response({"record": tallysl_detail(self.project(code), pk)})
         p, reg, c = self._target(code, kind, pk)
         q = request.query_params
         data = customer_detail(p, c, request.user) if c else registration_detail(p, reg, request.user)
