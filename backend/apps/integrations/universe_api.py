@@ -476,12 +476,14 @@ def tallysl_detail(project, pk, user):
     return {
         "name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "gstin": c.gstin,
         "tally_serial": c.tally_serial, "registered_at": c.registered_at,
-        "license": {"type": TALLYSL_TYPE.get(lic.license_type, lic.license_type), "status": lic.status, "activated_at": lic.activated_at,
+        "license": {"type": TALLYSL_TYPE.get(lic.license_type, lic.license_type), "status": lic.status, "activated_at": lic.activated_at, "paid": lic.paid,
                     "expires_at": None if lic.license_type == "LIFETIME" else lic.expires_at} if lic else None,
         "tally": {"edition": info.edition, "tss_expiry_date": info.tss_expiry_date, "license_administrator": info.license_administrator,
                   "gateway_server": info.gateway_server} if info else None,
         "device": {"name": device.device_name, "app_version": device.app_version, "last_seen_at": device.last_seen_at} if device else None,
-        "can": {k: _caps(user, project.code)[k] for k in ("edit", "delete")},
+        "can": {**{k: _caps(user, project.code)[k] for k in ("edit", "delete")},
+                "activate": bool(lic and lic.status != "INACTIVE" and _caps(user, project.code)["edit"]),
+                "reset_password": bool(lic and lic.status != "INACTIVE" and get_role(user) == Role.SUPERADMIN)},
     }
 
 
@@ -601,9 +603,41 @@ def _delete_customer(self, request, code, kind, pk):
 UniverseCustomerView.delete = _delete_customer
 
 
+def tallysl_action(project, pk, action, request):
+    """Account / License actions of the GSTR2Tally popup. They run the GSTR2Tally services, so rules and audit entries are the same."""
+    from apps.tallysl import emails, services as tally_services
+    from apps.tallysl.models import TallyLicense
+    c, user, body, ip = tallysl_customer(project, pk), request.user, request.data, tally_services.client_ip(request)
+    lic = getattr(c, "license", None)
+    if lic is None or lic.status == TallyLicense.INACTIVE:
+        raise IntegrationError("INVALID_STATE", "This customer has no usable licence.", 409)
+    result = {}
+    try:
+        if action == "activate":
+            plan = str(body.get("license_plan") or "").upper()
+            if plan != "TRIAL" and body.get("paid") is not True and not lic.paid:
+                raise IntegrationError("PAYMENT_REQUIRED", "Confirm payment (Paid) before activating a paid license.", 422)
+            tally_services.activate_license(c, plan, body.get("trial_days"), user, ip, years=body.get("years"), custom_days=body.get("custom_days"), keep_key=True)
+            if body.get("paid") is True and not lic.paid:
+                TallyLicense.objects.filter(customer=c).update(paid=True, paid_at=timezone.now())
+                tally_services.audit("PAYMENT_CONFIRMED", "Paid confirmed at license activation", customer=c, actor=tally_services.actor_name(user), ip=ip)
+        elif action == "extend-trial":
+            tally_services.extend_trial(c, body.get("days"), user, ip)
+        elif action == "reset-password":
+            if get_role(user) != Role.SUPERADMIN:
+                raise PermissionDenied("Only a Super Admin can reset a customer's password.")
+            c, raw = tally_services.issue_temp_password(c, user, ip, "reset-password")
+            result = {"temporary_password": raw, "email_sent": emails.send_welcome(c, raw) == "accepted"}  # shown once, never stored
+        else:
+            raise NotFound("Unknown action.")
+    except tally_services.TallyError as exc:
+        raise IntegrationError(str(exc.code).upper(), str(exc), exc.status)
+    return {"record": tallysl_detail(project, pk, user), "result": result}
+
+
 class UniverseCustomerActionView(UniverseCustomerView):
     NEEDS = {"approve": "approve", "hold": "approve", "reject": "approve", "retry-tally": "approve", "extend-trial": "extend_trial", "renew": "renew", "set-license": "edit",
-             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "permanent-delete": "delete", "restore-license": "inactivate", "reset-password": "edit", "resend-setup": "edit"}
+             "inactivate": "inactivate", "reactivate": "inactivate", "cancel": "inactivate", "expire": "edit", "restore": "delete", "permanent-delete": "delete", "restore-license": "inactivate", "reset-password": "edit", "resend-setup": "edit", "activate": "edit"}
     REG_ACTIONS = ("approve", "hold", "reject", "retry-tally")
 
     def required(self, request, code):
@@ -611,6 +645,10 @@ class UniverseCustomerActionView(UniverseCustomerView):
         return [(code, need)] if need else None
 
     def post(self, request, code, kind, pk, action):
+        if kind == "tallysl":
+            return Response(tallysl_action(self.project(code), pk, action, request))
+        if action == "activate":  # only GSTR2Tally rows; Universal customers use set-license
+            raise NotFound("Unknown action.")
         if action == "permanent-delete":
             if get_role(request.user) != Role.SUPERADMIN:
                 raise PermissionDenied("Only a Superadmin can permanently delete a customer.")

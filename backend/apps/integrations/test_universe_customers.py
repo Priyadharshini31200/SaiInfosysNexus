@@ -592,6 +592,25 @@ class TallyslRealCustomersView(CustomerCentric):
             self.assertEqual(count(), before)
 
     @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
+    def test_activate_extend_and_reset_password(self):
+        c = self._tally("666666666", lic="TRIAL", expires=timezone.now() + timedelta(days=3), name="F")
+        url = f"{self.base}tallysl/{c.pk}/"
+        post = lambda action, body: self.staff.post(f"{url}{action}/", body, format="json")
+        with override_settings(LEGACY_DISABLED_PRODUCT_CODES=["gstr2tally"]):  # the production default
+            before = self.staff.get(url).data["record"]["license"]["expires_at"]
+            res = post("extend-trial", {"days": 5})
+            self.assertEqual((res.status_code, res.data["record"]["license"]["expires_at"] - before), (200, timedelta(days=5)))
+            self.assertEqual(post("activate", {"license_plan": "YEARS", "years": 1}).status_code, 422)  # not paid
+            res = post("activate", {"license_plan": "YEARS", "years": 1, "paid": True})
+            self.assertEqual((res.status_code, res.data["record"]["license"]["type"], res.data["record"]["license"]["paid"]), (200, "Yearly", True))
+            res = post("reset-password", {})
+            self.assertEqual(res.status_code, 200)
+            self.assertTrue(res.data["result"]["temporary_password"])
+            c.refresh_from_db()
+            self.assertNotEqual(c.password_hash, "h")
+            self.assertEqual(post("approve", {}).status_code, 404)
+
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_expired_and_unmapped(self):
         self._tally("333333333", expires=timezone.now() - timedelta(days=1))
         self.assertEqual([r["status"] for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], ["Expired"])

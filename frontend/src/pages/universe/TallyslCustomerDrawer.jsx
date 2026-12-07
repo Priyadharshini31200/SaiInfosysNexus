@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import ActivateLicenseDialog from '../../components/ActivateLicenseDialog';
 import Drawer from '../../components/Drawer';
 import Modal from '../../components/Modal';
 import { integrationsApi } from '../../api/integrations';
 import { formatDateTime } from '../../utils/date';
-import { PencilIcon, TrashIcon } from '../../components/Icons';
+import { CopyIcon, EyeIcon, EyeOffIcon, PencilIcon, RefreshIcon, TrashIcon } from '../../components/Icons';
 import styles from './UniverseCustomer.module.css';
 
 const dt = (v) => (v ? formatDateTime(v) : '—');
@@ -29,6 +30,9 @@ export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) 
   const [edit, setEdit] = useState(null); // editable copy while editing
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [activate, setActivate] = useState(false);
+  const [pw, setPw] = useState(null); // one-time temporary password from Reset; memory only
+  const [msg, setMsg] = useState('');
   useEffect(() => {
     let current = true;
     integrationsApi.universeCustomer(code, 'tallysl', id).then((d) => current && setRec(d.record), (e) => current && setError(e.message));
@@ -49,6 +53,18 @@ export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) 
     await onChanged(); onClose();
   });
 
+  const act = (action, body) => integrationsApi.universeAction(code, 'tallysl', id, action, body);
+  const saveLicense = (v) => run(async () => {
+    const { record } = v.extending ? await act('extend-trial', { days: v.days })
+      : await act('activate', { license_plan: v.plan, paid: v.paid, trial_days: v.days, years: v.years, custom_days: v.customDays });
+    setRec(record); setActivate(false); setMsg('License activated. The customer keeps the same User ID and password.'); await onChanged();
+  });
+  const resetPassword = () => window.confirm('Generate a NEW password? It is emailed to the customer, and the current password and sign-ins stop working.') && run(async () => {
+    const { record, result } = await act('reset-password');
+    setRec(record); setPw({ value: result.temporary_password, show: false });
+    setMsg(result.email_sent ? 'The new password was emailed to the customer.' : 'The email could not be sent. Copy the password now; it is shown only here.');
+  });
+  const copy = async () => { try { await navigator.clipboard.writeText(pw.value); setMsg('Copied.'); } catch { setPw({ ...pw, show: true }); setMsg('Clipboard unavailable - select the password and press Ctrl+C.'); } };
   const [status, tone] = statusOf(r?.license);
   const title = r
     ? <span className={styles.hdr}><span className={styles.hdrName}>{edit ? `Edit Customer – ${r.name}` : r.name}</span><span className={styles.hdrSep}>·</span><span className={styles.mono}>{code}</span><span className={styles.hdrSep}>|</span><Badge tone={tone}>{status}</Badge></span>
@@ -60,7 +76,7 @@ export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) 
       {r && (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
           <div className={`${styles.body} ${styles.cardBody} ${styles.unified}`} style={{ flex: 1, overflowY: 'auto' }}>
-            {error && !confirm && <p role="alert" className={styles.err}>{error}</p>}
+            {error && !confirm && !activate && <p role="alert" className={styles.err}>{error}</p>}
             <Section title="Customer Information">
               {edit ? FIELDS.map(([k, l]) => <label key={k} className={styles.field}>{l}<input value={edit[k] || ''} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} /></label>) : <>
                 <KV k="Customer Name">{r.name}</KV><KV k="Company Name">{r.company_name}</KV><KV k="Email Address">{r.email}</KV>
@@ -76,6 +92,21 @@ export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) 
               <KV k="User ID / Serial Number" mono>{r.tally_serial}</KV><KV k="License Type">{r.license?.type}</KV>
               <KV k="Start Date">{dt(r.license?.activated_at)}</KV><KV k="Expiry Date">{r.license?.expires_at ? dt(r.license.expires_at) : 'No fixed expiry'}</KV>
             </Section>
+            {(r.can.activate || r.can.reset_password) && (
+              <div className={styles.actMenu} role="group" aria-label="Account / License Actions">
+                <h4 className={styles.sub}>Account / License Actions</h4>
+                <div className={styles.actRow1}>
+                  {r.can.reset_password && <span className={styles.inline}>
+                    <input readOnly className={`${styles.mono} ${styles.pwOut}`} type={pw?.show ? 'text' : 'password'} value={pw?.value || ''} placeholder="Password" aria-label="Temporary password (shown once after reset)" onFocus={(e) => e.target.select()} />
+                    <button type="button" className={styles.regenBtn} disabled={busy} title="Reset Temporary Password" aria-label="Reset Temporary Password" onClick={resetPassword}><RefreshIcon size={18} aria-hidden="true" /></button>
+                    <button type="button" className={styles.iconLite} disabled={!pw} title={pw?.show ? 'Hide Password' : 'Show Password'} aria-label={pw?.show ? 'Hide Password' : 'Show Password'} onClick={() => setPw({ ...pw, show: !pw.show })}>{pw?.show ? <EyeOffIcon size={18} aria-hidden="true" /> : <EyeIcon size={18} aria-hidden="true" />}</button>
+                    <button type="button" className={styles.iconLite} disabled={!pw} title="Copy Password" aria-label="Copy Password" onClick={copy}><CopyIcon size={18} aria-hidden="true" /></button>
+                  </span>}
+                  {r.can.activate && <button type="button" className={`${styles.btn} ${styles.ghost}`} disabled={busy} onClick={() => { setError(''); setMsg(''); setActivate(true); }}>Activate License</button>}
+                </div>
+              </div>
+            )}
+            {msg && <p role="status" className={styles.muted}>{msg}</p>}
             <Section title="Usage & Devices">
               <KV k="Authorized Device">{r.device?.name || 'No device authorized yet.'}</KV><KV k="App Version">{r.device?.app_version}</KV><KV k="Last Seen">{dt(r.device?.last_seen_at)}</KV>
             </Section>
@@ -92,6 +123,11 @@ export default function TallyslCustomerDrawer({ code, id, onClose, onChanged }) 
               <button type="button" className={styles.btn} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save Changes'}</button></div>
           )}
         </div>
+      )}
+      {activate && r && (
+        <ActivateLicenseDialog customer={{ name: r.name, email: r.email, serial: r.tally_serial }}
+          extending={r.license?.type === 'Trial' && r.license.status === 'ACTIVE'} currentExpiry={r.license?.expires_at}
+          initialPaid={Boolean(r.license?.paid)} busy={busy} error={error} onClose={() => { setActivate(false); setError(''); }} onSave={saveLicense} />
       )}
       {confirm && (
         <Modal title="Delete Customer" onClose={busy ? () => {} : () => setConfirm(false)}>
