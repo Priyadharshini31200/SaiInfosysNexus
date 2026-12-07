@@ -17,6 +17,7 @@ from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from rest_framework import serializers
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
 
@@ -456,14 +457,20 @@ def registration_detail(p, reg, user):
     }
 
 
-def tallysl_detail(project, pk):
-    """READ-ONLY popup data for one GSTR2Tally row of the Customer List; only the product mapped to this project. No secrets or hashes."""
+def tallysl_customer(project, pk):
+    """The GSTR2Tally customer `pk`, only inside the product mapped to this project."""
     from django.conf import settings
     from apps.tallysl.models import TallyCustomer
     code = (getattr(settings, "UNIVERSE_LEGACY_PROJECT_MAP", {}) or {}).get(project.code)
     c = TallyCustomer.objects.select_related("license", "tally_info").filter(product__code=code, pk=pk).first() if code else None
     if not c:
         raise NotFound("Unknown customer.")
+    return c
+
+
+def tallysl_detail(project, pk, user):
+    """Popup data for one GSTR2Tally row of the Customer List. No secrets or hashes."""
+    c = tallysl_customer(project, pk)
     lic, info = getattr(c, "license", None), getattr(c, "tally_info", None)
     device = c.devices.filter(revoked_at__isnull=True).first()
     return {
@@ -474,7 +481,16 @@ def tallysl_detail(project, pk):
         "tally": {"edition": info.edition, "tss_expiry_date": info.tss_expiry_date, "license_administrator": info.license_administrator,
                   "gateway_server": info.gateway_server} if info else None,
         "device": {"name": device.device_name, "app_version": device.app_version, "last_seen_at": device.last_seen_at} if device else None,
+        "can": {k: _caps(user, project.code)[k] for k in ("edit", "delete")},
     }
+
+
+class TallyslEdit(serializers.Serializer):  # same fields and limits as the GSTR2Tally customer edit
+    name = serializers.CharField(max_length=100, required=False)
+    email = serializers.EmailField(required=False)
+    contact_number = serializers.CharField(max_length=20, required=False)
+    company_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    gstin = serializers.RegexField(r"^$|^[0-9]{2}[A-Za-z0-9]{13}$", required=False, allow_blank=True)
 
 
 class UniverseCustomerView(ProductView):
@@ -498,8 +514,8 @@ class UniverseCustomerView(ProductView):
         raise NotFound("Unknown record type.")
 
     def get(self, request, code, kind, pk):
-        if kind == "tallysl":  # GET only: PATCH, DELETE and actions reject this kind
-            return Response({"record": tallysl_detail(self.project(code), pk)})
+        if kind == "tallysl":
+            return Response({"record": tallysl_detail(self.project(code), pk, request.user)})
         p, reg, c = self._target(code, kind, pk)
         q = request.query_params
         data = customer_detail(p, c, request.user) if c else registration_detail(p, reg, request.user)
@@ -509,6 +525,13 @@ class UniverseCustomerView(ProductView):
         return Response({"record": data})
 
     def patch(self, request, code, kind, pk):
+        if kind == "tallysl":
+            from apps.tallysl import services as tally_services
+            p = self.project(code)
+            data = TallyslEdit(data=request.data)
+            data.is_valid(raise_exception=True)
+            tally_services.update_customer(tallysl_customer(p, pk), data.validated_data, request.user, tally_services.client_ip(request))
+            return Response({"record": tallysl_detail(p, pk, request.user)})
         p, reg, c = self._target(code, kind, pk)
         body = request.data
         who = self.actor()
@@ -546,6 +569,10 @@ class UniverseCustomerView(ProductView):
 def _delete_customer(self, request, code, kind, pk):
     """Project-scoped safe delete (soft): revokes sessions/devices/keys, locks access, keeps audit + history, hides the customer everywhere (no legacy fallback)."""
     p = self.project(code)
+    if kind == "tallysl":  # same permanent delete (and audit entry) as the GSTR2Tally customer screen
+        from apps.tallysl import services as tally_services
+        tally_services.delete_customer(tallysl_customer(p, pk), request.user, tally_services.client_ip(request))
+        return Response(status=204)
     if kind == "registration":  # pending / held / rejected registration: no customer, licence or history exists, so it is simply removed
         reg = Reg.objects.filter(project=p, pk=pk).first()
         if not reg:
@@ -698,10 +725,13 @@ class UniverseHubView(UniverseProjectsView):
         out = []
         for p in rows:
             cp = getattr(p, "sync_checkpoint", None)
+            real = tallysl_rows(p, timezone.now())  # count the same GSTR2Tally / legacy rows the Customer List shows
+            serials = {r["user_id"] for r in real}
+            external = len(real) + sum(r["user_id"] not in serials for r in legacy_rows(p, timezone.now()))
             out.append({"code": p.code, "name": p.name, "type": "Non-Tally" if p.registration_method == "MANUAL" else "Tally", "tally_required": p.tally_serial_required, "manual": p.registration_method == "MANUAL",
                         "status": "Archived" if p.status == "ARCHIVED" else "Suspended" if (not p.enabled or p.status == IntegrationProject.DISABLED) else "Active" if p.status == IntegrationProject.ACTIVE else "Pending",
                         "api_status": {"integration": p.status, "sync": cp.status if cp else "NEVER", "last_error": cp.last_error if cp else ""},
-                        "customer_count": p.n_customers + p.n_open, "last_sync_at": cp.last_success_at if cp else None,
+                        "customer_count": p.n_customers + p.n_open + external, "last_sync_at": cp.last_success_at if cp else None,
                         "can": {"dashboard": _can(request.user, p.code, ":dashboard", "view"), "customers": _can(request.user, p.code, "", "view"), **project_actions(request.user, p)}})
         legacy = legacy_project_rows(request.user) if q.get("type") == "tally" and page == 1 else []
         summary = {"total": summary_qs.count(),

@@ -567,11 +567,29 @@ class TallyslRealCustomersView(CustomerCentric):
         record = self.staff.get(url).data["record"]
         self.assertEqual((record["name"], record["tally_serial"], record["license"]["type"]), ("D", "444444444", "Yearly"))
         self.assertNotIn("password_hash", record)
-        self.assertEqual(self.staff.patch(url, {"name": "X"}, format="json").status_code, 404)
-        self.assertEqual(self.staff.delete(url).status_code, 400)
-        self.assertTrue(type(c).objects.filter(pk=c.pk, name="D").exists())  # neither call changed it
-        with override_settings(UNIVERSE_LEGACY_PROJECT_MAP={}):
+        with override_settings(UNIVERSE_LEGACY_PROJECT_MAP={}):  # another product's customer cannot be read or changed
             self.assertEqual(self.staff.get(url).status_code, 404)
+            self.assertEqual(self.staff.patch(url, {"name": "X"}, format="json").status_code, 404)
+            self.assertEqual(self.staff.delete(url).status_code, 404)
+
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
+    def test_edit_delete_and_project_list_count(self):
+        def count():
+            data = self.staff.get("/api/integrations/admin/universe/hub/?page_size=100").data
+            return next(r["customer_count"] for r in data["results"] if r["code"] == "PMP")
+
+        before = count()  # the fixture project already has its own records
+        c = self._tally("555555555", name="E")
+        url = f"{self.base}tallysl/{c.pk}/"
+
+        with override_settings(LEGACY_DISABLED_PRODUCT_CODES=["gstr2tally"]):  # the production default
+            self.assertEqual(count(), before + 1)
+            self.assertEqual(self.staff.patch(url, {"email": "bad"}, format="json").status_code, 400)
+            res = self.staff.patch(url, {"name": "Edited", "company_name": "New Co"}, format="json")
+            self.assertEqual((res.status_code, res.data["record"]["name"], res.data["record"]["company_name"]), (200, "Edited", "New Co"))
+            self.assertEqual(self.staff.delete(url).status_code, 204)
+            self.assertFalse(type(c).objects.filter(pk=c.pk).exists())
+            self.assertEqual(count(), before)
 
     @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_expired_and_unmapped(self):
