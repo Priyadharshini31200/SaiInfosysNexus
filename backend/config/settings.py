@@ -208,6 +208,9 @@ DEFAULT_FROM_EMAIL = (env("DEFAULT_FROM_EMAIL") or "").strip() or (
 
 # ---------------------------------------------------------------- Customer portal (connected projects)
 TALLY_EVENT_SIGNING_SECRET = env("TALLY_EVENT_SIGNING_SECRET", "")  # shared with the GSTR2Tally backend; empty = event delivery refused
+# Web application login URL written into each Tally SL product's registration (welcome) email, per product code:
+# TALLY_WEB_LOGIN_URLS=gstr2tally=https://<gstr2tally-web-app>/login   (comma-separated for more products; https only)
+TALLY_WEB_LOGIN_URLS = {k.strip().lower(): v.strip() for k, _, v in (i.partition("=") for i in env("TALLY_WEB_LOGIN_URLS", "").split(",")) if k.strip() and v.strip()}
 CUSTOMER_TOKEN_MAX_AGE = int(env("CUSTOMER_TOKEN_MAX_AGE", "86400"))  # seconds a customer sign-in token stays valid
 PASSWORD_RESET_MAX_AGE = int(env("PASSWORD_RESET_MAX_AGE", "3600"))
 # Extra addresses (besides every active Super Admin account with an email) told about each new sign-up request
