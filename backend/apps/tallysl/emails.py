@@ -1,5 +1,6 @@
 """Tally SL emails. Uses the existing Nexus mailer (SMTP settings, retries, delivery log) without changing it.
 Bodies are never stored or logged: they can contain a temporary password, activation key or reset link."""
+import logging
 from urllib.parse import quote, urlencode
 
 from django.conf import settings
@@ -10,13 +11,27 @@ from apps.registrations import mailer
 
 from .models import TallyCustomer
 
+logger = logging.getLogger(__name__)
 
-def _send(customer, subject, rows, intro, kind, steps=(), notes=()):
+
+def _send(customer, subject, rows, intro, kind, steps=(), notes=(), attempts=1):
     status = mailer.deliver(
         subject, mailer.render_text(f"Hello {customer.name},", intro, rows, steps, notes), customer.email,
-        html=mailer.render_html(subject, intro, rows, steps, notes), kind=kind, project=customer.product.code, attempts=1,
+        html=mailer.render_html(subject, intro, rows, steps, notes), kind=kind, project=customer.product.code, attempts=attempts,
     )
     return status
+
+
+def web_login_url(product):
+    """The product's web application login URL (TALLY_WEB_LOGIN_URLS). Only an http(s) page is used, never a download/EXE link."""
+    url = (getattr(settings, "TALLY_WEB_LOGIN_URLS", {}) or {}).get(product.code.lower(), "").strip()
+    if not url.lower().startswith(("https://", "http://")) or url.lower().split("?")[0].endswith((".exe", ".msi", ".zip")):
+        if url:
+            logger.error("TALLY_WEB_LOGIN_URLS for %s is not a web page URL; it is left out of the email", product.code)
+        else:
+            logger.warning("TALLY_WEB_LOGIN_URLS has no login URL for %s; the registration email is sent without one", product.code)
+        return ""
+    return url
 
 
 def mask_email(address):
@@ -37,17 +52,20 @@ def license_rows(lic):
 
 def send_welcome(customer, raw_password):
     name = customer.product.name
+    url = web_login_url(customer.product)
     rows = [
         ("Product", name), ("User ID (Tally Serial Number)", customer.tally_serial), ("Temporary Password", raw_password),
     ]
+    if url:
+        rows.append(("Login URL", url))
     steps = [
-        f"Open {name} and sign in with the User ID and password above.",
+        f"Open {url} and sign in with the User ID and password above." if url else f"Sign in to {name} with the User ID and password above.",
         "You can change the password any time from Profile > Change Password.",
-        "Once Sai Infosys activates your license, choose Activate User in the app to receive your Activation Key by email.",
     ]
+    # Connection / sign-in failures are retried (nothing has been sent yet); a failure while sending is never resent.
     status = _send(customer, f"Welcome to {name} - SAI INFOSYS", rows,
-                   f"Your {name} account has been created. It is not licensed yet.", "tally_welcome", steps,
-                   ["Do not share this password."])
+                   f"Your {name} account has been created.", "tally_welcome", steps,
+                   ["Do not share this password."], attempts=2)
     TallyCustomer.objects.filter(pk=customer.pk).update(welcome_email_status=status)
     return status
 
