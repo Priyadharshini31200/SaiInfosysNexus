@@ -60,11 +60,15 @@ export default function ActivateLicenseDialog({ customer, extending = false, cur
           <label style={lbl}>Serial Number / User ID<input style={field} value={customer.serial || 'Unavailable'} readOnly /></label>
           <label style={lbl}>Activation Key<input style={field} value="Existing key kept; generated internally" readOnly /></label>
         </div>
-        <label style={{ ...lbl, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />Paid — Payment Confirmed</label>
+        <label style={{ ...lbl, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={paid} onChange={(e) => {
+          const on = e.target.checked;
+          setPaid(on); setLocalError('');
+          setPlan(on ? (isTrial ? 'YEARS' : plan) : 'TRIAL'); // paid plans are chosen only once payment is confirmed
+        }} />Paid — Payment Confirmed</label>
         <div style={grid}>
           <label style={lbl}>License Type
             <select style={field} value={plan} onChange={(e) => setPlan(e.target.value)}>
-              <option value="TRIAL">Trial</option><option value="LIFETIME">Lifetime</option><option value="YEARS">Years</option><option value="CUSTOM">Custom</option>
+              <option value="TRIAL">Trial</option><option value="LIFETIME" disabled={!paid}>Lifetime</option><option value="YEARS" disabled={!paid}>Years</option><option value="CUSTOM" disabled={!paid}>Custom</option>
             </select>
           </label>
           {plan === 'LIFETIME' ? <label style={lbl}>Validity<input style={field} value="No expiry" readOnly /></label>
