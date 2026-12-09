@@ -204,11 +204,27 @@ def _register_failure(customer):
         audit("LOCKED", f"until {until:%H:%M}", customer=customer)
 
 
-def authenticate(product, user_id, password):
+def _login_customer(product, user_id):
+    """Sign-in lookup: the User ID (Tally Serial Number), or the registered email when exactly one account uses it."""
     customer = find_customer(product, user_id)
+    ident = (user_id or "").strip()
+    if customer is None and "@" in ident:
+        matches = list(TallyCustomer.objects.select_related("product", "license").filter(product=product, email__iexact=ident)[:2])
+        customer = matches[0] if len(matches) == 1 else None
+    return customer
+
+
+def _password_ok(password, hashed):
+    """Also accepts the password without surrounding spaces / line breaks picked up when copying it from the email."""
+    password = password or ""
+    return check_password(password, hashed) or (password != password.strip() and check_password(password.strip(), hashed))
+
+
+def authenticate(product, user_id, password):
+    customer = _login_customer(product, user_id)
     if customer and customer.locked_until and customer.locked_until > timezone.now():
         raise TallyError("Too many failed attempts. Try again later or reset the password.", 429, "account_locked")
-    if customer is None or not check_password(password or "", customer.password_hash):
+    if customer is None or not _password_ok(password, customer.password_hash):
         if customer:
             _register_failure(customer)
         raise TallyError("Invalid User ID or password.", 401, "invalid_credentials")
