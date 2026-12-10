@@ -365,7 +365,10 @@ class UsageDoesNotBlockWhereConfigured(Lifecycle):
         status, again = s.register_customer(self.project, REG, serial_override="735149529")
         self.assertEqual(status, 201)
         lic = IntegrationCustomer.objects.get(pk=again["customer_id"]).license
-        self.assertEqual((lic.starts_at, lic.expires_at), (started, expires))  # consumed trial window re-applied, not a fresh 3 days
+        self.assertGreater(lic.starts_at, started)  # admin delete resets: a fresh trial from the new registration
+        self.assertGreater(lic.expires_at, timezone.now())
+        self.assertEqual(round((lic.expires_at - lic.starts_at).total_seconds() / 86400), self.project.trial_days)
+        self.assertIsNone(s.consumed_trial(self.project, "735149529"))
         # a paid term or reported history still protects
         c2 = IntegrationCustomer.objects.get(pk=again["customer_id"])
         c2.has_business_history = True
