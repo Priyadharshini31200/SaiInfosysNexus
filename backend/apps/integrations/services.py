@@ -1284,9 +1284,8 @@ def permanent_delete_customer(customer, actor=""):
             lic.activation_keys.all().update(expires_at=timezone.now(), transfer_hash="", pending_expires_at=None)
             lic.status = IntegrationLicense.CANCELLED
             lic.save(update_fields=["status"])
-        if lic and lic.license_type == IntegrationLicense.TRIAL and lic.starts_at and lic.expires_at:  # remember the consumed trial so a re-registration cannot reset it
-            from .models import IntegrationTrialLedger
-            IntegrationTrialLedger.objects.update_or_create(project=customer.project, serial=customer.serial_number, defaults={"started_at": lic.starts_at, "expires_at": lic.expires_at})
+        from .models import IntegrationTrialLedger  # an admin delete is a deliberate reset: a re-registration gets a fresh trial
+        IntegrationTrialLedger.objects.filter(project=customer.project, serial=customer.serial_number).delete()
         IntegrationTallyInfo.objects.filter(customer=customer).delete()
         from .models import IntegrationRegistration  # obsolete registration mapping: a fresh registration must not be blocked by it
         IntegrationRegistration.objects.filter(project=customer.project, external_customer_id=customer.external_customer_id).delete()
