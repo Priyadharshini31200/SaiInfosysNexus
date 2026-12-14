@@ -136,8 +136,11 @@ def redeem_handoff(token, ip=""):
         cred.secret_hash, cred.secret_hint = _sha(secret), secret[-4:]
         cred.save(update_fields=["secret_hash", "secret_hint"])
         audit(cred.project, "credentials.handoff_redeemed", cred.client_id, ip=ip)  # never the secret or the token
-    return {"project_code": cred.project.code, "project_name": cred.project.name, "client_id": cred.client_id, "api_secret": secret,
-            "note": "Shown once. Store it in your backend's secret store. The previous secret no longer works."}
+    from .credential_push import push_rotated
+    sync = push_rotated(cred.project, cred.client_id, secret)  # project backends with a configured receiver get it automatically
+    return {"project_code": cred.project.code, "project_name": cred.project.name, "client_id": cred.client_id, "api_secret": secret, "sync": sync,
+            "note": "Shown once. " + ("Your backend has already received it automatically." if sync["pushed"] else
+                                      "Store it in your backend's secret store.") + " The previous secret no longer works."}
 
 
 def authenticate_client(client_id, secret):

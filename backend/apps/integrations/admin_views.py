@@ -7,6 +7,7 @@ from datetime import timedelta
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -239,7 +240,10 @@ class RotateView(AdminView):
         project = self.project(code)
         cred, secret = s.issue_credential(project)
         s.audit(project, "credentials.rotated", project.code, actor=self.actor())
-        return Response({"credentials": {"client_id": cred.client_id, "api_secret": secret, "shown_once": True}, "note": "The previous secret stopped working immediately."})
+        from .credential_push import push_rotated
+        sync = push_rotated(project, cred.client_id, secret, actor=self.actor())  # after the commit above; never raises, never echoes the secret
+        return Response({"credentials": {"client_id": cred.client_id, "api_secret": secret, "shown_once": True}, "sync": sync,
+                         "note": "The previous secret stopped working immediately." + (" The project backend already received the new one." if sync["pushed"] else "")})
 
 
 class TestConnectionView(AdminView):
@@ -529,6 +533,8 @@ class NotificationsView(AdminView):
         from .models import IntegrationNotification
         from apps.dashboard.models import NotificationDismissal, dismissed_ids
         qs = IntegrationNotification.objects.exclude(pk__in=dismissed_ids(request.user, NotificationDismissal.UNIVERSE))  # this user's X
+        # an expiry alert is stale once its customer is deleted or the licence no longer expires (upgraded to Lifetime / expiry cleared)
+        qs = qs.exclude(Q(kind="EXPIRY") & (Q(customer__deleted_at__isnull=False) | Q(customer__license__expires_at__isnull=True)))
         if get_role(request.user) == Role.ADMIN:  # project-scoped: only projects this Admin may view
             allowed = [p.pk for p in IntegrationProject.objects.all() if user_can(request.user, p.code, "view")]
             qs = qs.filter(project_id__in=allowed)

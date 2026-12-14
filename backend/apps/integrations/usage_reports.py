@@ -104,7 +104,7 @@ def usage_report(project, params):
 
 def device_transfer_history(project, params):
     start, end = _range(params)
-    qs = IntegrationUsageEvent.objects.filter(project=project, event_type="DEVICE_TRANSFER").select_related("license__customer", "session")
+    qs = IntegrationUsageEvent.objects.filter(project=project, event_type="DEVICE_TRANSFER", license__customer__deleted_at__isnull=True).select_related("license__customer", "session")
     if start:
         qs = qs.filter(occurred_at__gte=start)
     if end:

@@ -152,7 +152,7 @@ class UniverseDashboardView(ProductView):
 
         cards = [{"key": k, "label": label, "count": count(k), "available": k == "new" or tele["available"]}
                  for k, label in (("speed", "Speed User"), ("normal", "Normal User"), ("new", "New User"), ("one_time", "One-Time User"))]
-        transfers = IntegrationUsageEvent.objects.filter(project=p, event_type="DEVICE_TRANSFER", occurred_at__gte=week)
+        transfers = IntegrationUsageEvent.objects.filter(project=p, event_type="DEVICE_TRANSFER", occurred_at__gte=week, license__customer__deleted_at__isnull=True)  # deleted customers are hidden everywhere
         total = len(rows) + open_regs.count()
         last7 = sum(1 for r in rows if r["created_at"] >= week) + open_regs.filter(created_at__gte=week).count()
         return Response({

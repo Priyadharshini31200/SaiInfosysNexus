@@ -237,6 +237,14 @@ class ProjectDashboard(CustomerCentric):
         IntegrationUsageEvent.objects.create(project=self.project, license=cust.license, event_type="DEVICE_TRANSFER", event_id="t2", device_id="C", occurred_at=timezone.now() - timedelta(days=20))
         self.assertEqual(self.dash()["stats"]["recent_device_transfers"], 1)
 
+    def test_deleted_customers_transfers_are_not_counted(self):
+        out = self.approve(self.reg().pk).data["result"]
+        cust = IntegrationCustomer.objects.get(user_id=out["user_id"])
+        IntegrationUsageEvent.objects.create(project=self.project, license=cust.license, event_type="DEVICE_TRANSFER", event_id="t1", device_id="B", occurred_at=timezone.now() - timedelta(days=1))
+        IntegrationCustomer.objects.filter(pk=cust.pk).update(deleted_at=timezone.now())  # soft delete: hidden everywhere
+        d = self.dash()
+        self.assertEqual((d["stats"]["recent_device_transfers"], d["recent_transfers"]), (0, []))
+
     def test_not_a_universe_project(self):
         self.assertEqual(self.staff.get(f"{ADM}projects/MOTHYS/universe-dashboard/").status_code, 404)
 
@@ -328,6 +336,17 @@ class ConsolidatedExpiryAndNotifications(CustomerCentric):
         self.assertEqual(other.get(ADM + "notifications/").data["results"], [])  # project-scoped
         granted = self.admin_client({self.code: ["view"]}, "scoped2")
         self.assertTrue(any(n["kind"] == "EXPIRY" for n in granted.get(ADM + "notifications/").data["results"]))
+
+    def test_stale_expiry_notifications_are_hidden(self):
+        cust = self.make_expiring(3)
+        expiry = lambda: [n for n in self.staff.get(ADM + "notifications/").data["results"] if n["kind"] == "EXPIRY"]
+        self.assertEqual(len(expiry()), 1)
+        IntegrationLicense.objects.filter(pk=cust.license.pk).update(license_type="LIFETIME", expires_at=None)  # upgraded: never expires now
+        self.assertEqual(expiry(), [])
+        IntegrationLicense.objects.filter(pk=cust.license.pk).update(expires_at=timezone.now() + timedelta(days=3))
+        self.assertEqual(len(expiry()), 1)
+        IntegrationCustomer.objects.filter(pk=cust.pk).update(deleted_at=timezone.now())  # deleted customer: alert disappears
+        self.assertEqual(expiry(), [])
 
 
 class TallyPopup(Lifecycle):

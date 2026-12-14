@@ -206,9 +206,16 @@ class DeleteCustomer(TestCase):
         self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], cb)).status_code, 404)  # another project's customer
         lic = IntegrationLicense.objects.get(customer_id=ca)
         IntegrationSession.objects.create(license=lic, token_hash="x" * 64, device_id="dev1")
-        # paid licence term = protected history: Delete refused; without history Delete releases the identifiers
-        self.assertEqual(self.c.delete(self.url(self.a["project"]["code"], ca)).status_code, 409)
+        # paid licence term = protected history for an Admin: Delete refused (a Superadmin may delete it, see below)
+        from apps.accounts.models import UserModulePermission
+        code_a = self.a["project"]["code"]
+        admin, _ = ensure_account("adm7", Role.ADMIN, "pw")
+        UserModulePermission.objects.update_or_create(user=admin, module=code_a, defaults={"can_view": True, "can_delete": True, "can_edit": True})
+        ac = APIClient()
+        ac.force_authenticate(admin)
+        self.assertEqual(ac.delete(self.url(code_a, ca)).status_code, 409)
         self.assertEqual(IntegrationSession.objects.filter(license=lic, status="ACTIVE").count(), 1)
+        self.assertEqual(self.c.delete(self.url(code_a, ca)).status_code, 204)  # Superadmin: paid term alone does not block Delete
         IntegrationLicense.objects.get(customer_id=cb).renewals.all().delete()
         self.assertEqual(self.c.delete(self.url(self.b["project"]["code"], cb)).status_code, 204)
         self.assertTrue(IntegrationCustomer.objects.get(pk=cb).external_customer_id.startswith("~del"))

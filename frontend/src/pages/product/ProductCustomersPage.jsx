@@ -20,7 +20,7 @@ const FILTER_NAMES = { used: 'Used', not_used: 'Not Used', expired: 'Expired', e
 const Row = memo(function Row({ code, r, n, onOpen }) {
   return (
     <tr className={styles.row} tabIndex={0} onClick={() => onOpen(r.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(r.id)}>
-      <td>{n}</td><td className={styles.name}>{r.name}</td><td>{r.email}</td><td>{r.contact_number}</td>
+      <td>{n}</td><td className={styles.name}>{r.name}</td><td className={styles.nowrap}>{r.email}</td><td className={styles.nowrap}>{r.contact_number}</td>
       <td><Link className={styles.link} to={`/product/${code}/customers/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.serial_number}</Link></td>
       <td>{TYPE_LABEL[r.license_type]}</td><td>{r.trial_days ?? '—'}</td><td>{STATUS_LABEL[r.status]}</td>
       <td>{r.license_type === 'LIFETIME' ? 'Never' : r.expires_at ? formatDate(r.expires_at) : '—'}</td><td>{r.active_device || '—'}</td><td>{r.activated_at ? formatDate(r.activated_at) : '—'}</td><td>{r.last_login ? formatDateTime(r.last_login) : '—'}</td>
