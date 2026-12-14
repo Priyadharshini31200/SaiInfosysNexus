@@ -1247,11 +1247,12 @@ def is_permanently_deleted(customer):
     return str(customer.external_customer_id).startswith(TOMBSTONE)
 
 
-def has_business_history(customer):
+def has_business_history(customer, ignore_paid=False):
     """Protected history = the project reported transactions/reports, a paid licence term was granted, or application usage was recorded.
-    Only a customer with none of these may be deleted (and its identifiers released); otherwise Inactivate / Reactivate only."""
+    Only a customer with none of these may be deleted (and its identifiers released); otherwise Inactivate / Reactivate only.
+    ignore_paid: a Superadmin may delete a customer whose only history is a paid licence term."""
     lic = getattr(customer, "license", None)
-    paid = bool(lic and lic.renewals.exclude(license_type=IntegrationLicense.TRIAL).exists())
+    paid = bool(not ignore_paid and lic and lic.renewals.exclude(license_type=IntegrationLicense.TRIAL).exists())
     used = bool(lic and customer.project.usage_protects_delete and lic.usage_events.exists())  # usage protects only where the project says so (GSTR001: login / heartbeat alone does not)
     return bool(customer.has_business_history or paid or used)
 
@@ -1265,7 +1266,7 @@ def reconcile_mappings(project, external_ids):
     return {"results": out, "obsolete": [k for k, v in out.items() if v in ("PURGED", "UNKNOWN")]}
 
 
-def permanent_delete_customer(customer, actor=""):
+def permanent_delete_customer(customer, actor="", ignore_paid=False):
     """Explicit, Superadmin-only purge of a SOFT-deleted customer. The row, licence and audit trail stay as an anonymous tombstone, but every
     identifier that could block a fresh registration (external customer id, Tally serial / User ID, email, replayable idempotency records) is freed.
     The original identifiers are written to the audit trail. A soft-deleted customer is never purged silently, so repeated delete + register cannot reset a trial."""
@@ -1273,7 +1274,7 @@ def permanent_delete_customer(customer, actor=""):
         raise IntegrationError("NOT_SOFT_DELETED", "Soft delete the customer first; only a deleted customer can be permanently deleted.", 409)
     if is_permanently_deleted(customer):
         raise IntegrationError("ALREADY_PURGED", "This customer was already permanently deleted.", 409)
-    if has_business_history(customer):
+    if has_business_history(customer, ignore_paid):
         raise IntegrationError("HISTORY_PROTECTED", "This customer has report / transaction history and cannot be permanently deleted. Inactivate the customer instead.", 409)
     original = f"external_id={customer.external_customer_id} serial={customer.serial_number} user_id={customer.user_id} email={customer.email}"
     pk = customer.pk
