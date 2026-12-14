@@ -505,6 +505,8 @@ def _push_probe(project, cfg, kind, sample):
         live = f" {received} authenticated registration(s) received so far." if received else " Awaiting the first live authenticated registration."
         return {"ok": True, "checks": checks, "live_events": received, "message": f"Webhook mode: Nexus accepts POST /integrations/v1/customers/register for {project.code} "
                 "with this project's Client ID + API Secret; no external Customer List API is called." + live}
+    if kind == "tally":
+        return _push_tally_probe(project, sample)
     record, error = parse_sample(sample)
     if error:
         return {"ok": False, "message": error, "needs_sample": True}
@@ -526,12 +528,41 @@ def _push_probe(project, cfg, kind, sample):
             "(external_customer_id, customer_name, email, contact_number). A sample does not prove live delivery."}
 
 
+def _push_tally_probe(project, sample):
+    """Push mode without a Tally License Details API: the Tally details travel INSIDE the register payload ("tally" block) or via
+    /v1/tally/submit, so Nexus never calls the project. Passes on a live registration whose Tally details were verified, otherwise on a
+    pasted sample whose tally block passes the same validator the live endpoint uses. Read-only: creates nothing."""
+    from . import tally as _t
+    from .models import IntegrationRegistration as Reg, IntegrationTallyInfo
+    if not project.tally_serial_required:
+        return {"ok": True, "message": "Tally verification is not required for this project."}
+    verified = IntegrationTallyInfo.objects.filter(customer__project=project).count() + Reg.objects.filter(
+        project=project, customer__isnull=True).exclude(status__in=(Reg.PENDING_TALLY, Reg.REJECTED)).exclude(tally_payload__in=("", "{}")).count()
+    pending = Reg.objects.filter(project=project, status=Reg.PENDING_TALLY).count()
+    waiting = f" {pending} registration(s) are waiting for Tally verification." if pending else ""
+    if verified:
+        return {"ok": True, "verified": verified, "message": f"Push mode: Tally details arrive in the register payload. {verified} registration(s) "
+                f"with verified Tally details received.{waiting}"}
+    record, error = parse_sample(sample) if sample not in (None, "") else (None, None)
+    if error:
+        return {"ok": False, "message": error, "needs_sample": True}
+    block = record.get("tally") if isinstance(record, dict) else None
+    if not isinstance(block, dict) or not block:
+        return {"ok": False, "needs_sample": True, "message": "Push mode: no verified Tally details received yet. Send a registration with a \"tally\" block "
+                "(serial, edition, tss_active, license_admin), or paste a sample that includes it." + waiting}
+    _, problems = _t.validate_tally(block, {"email": "", "external_customer_id": ""}, project.tss_verification_required)
+    problems = [p for p in problems if "different customer" not in p]
+    if problems:
+        return {"ok": False, "message": "The sample's tally block would be held for Tally verification: " + " ".join(problems)}
+    return {"ok": True, "message": "Sample tally block validated against the live Tally rules. A sample does not prove live delivery." + waiting}
+
+
 def probe(project, kind, sample_id="", sample=None):
     """Real, SSRF-guarded calls used by the Validate / Preview / Test buttons. Always returns {ok, message, ...}; never raises to the caller."""
     cfg = IntegrationApiConfig.objects.filter(project=project).first()
     if cfg is None:
         return {"ok": False, "message": "Save the API configuration first."}
-    if cfg.sync_mode in PUSH_MODES and kind in ("customer", "preview", "mapping"):
+    if cfg.sync_mode in PUSH_MODES and (kind in ("customer", "preview", "mapping") or (kind == "tally" and not cfg.tally_path)):
         return _push_probe(project, cfg, kind, sample)
     try:
         if kind in ("customer", "preview", "mapping"):

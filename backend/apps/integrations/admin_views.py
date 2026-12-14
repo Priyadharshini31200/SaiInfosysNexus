@@ -24,7 +24,7 @@ from .services import IntegrationError
 from .project_access import CanConfigureProject, project_actions
 
 PROJECT_OUT = (
-    "id", "code", "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required", "tss_verification_required", "allow_shared_email",
+    "id", "code", "name", "frontend_url", "backend_url", "auth_method", "framework", "health_path", "registration_method", "tally_serial_required", "tss_verification_required", "allow_shared_email", "usage_protects_delete",
     "serial_prefix", "serial_length", "activation_key_length", "device_limit", "default_license_type", "trial_days", "transfer_policy", "auto_sync",
     "usage_tracking", "welcome_email_mode", "activation_email_mode", "status", "enabled", "last_sync_status", "last_sync_at", "created_at", "license_policy",
 )
@@ -213,6 +213,9 @@ class ProjectDetailView(AdminView):
             return Response({"message": "Please correct the highlighted fields.", "errors": errors}, status=400)
         if "tally_serial_required" in clean and clean["tally_serial_required"] != project.tally_serial_required:
             s.audit(project, "project.tally_required_changed", project.code, actor=self.actor(), detail=f"{project.tally_serial_required} -> {clean['tally_serial_required']}")
+        for flag in ("usage_protects_delete", "allow_shared_email"):  # per-project customer policy (Superadmin only); applies from now on, never rewrites history
+            if flag in clean and clean[flag] != getattr(project, flag):
+                s.audit(project, f"project.{flag}_changed", project.code, actor=self.actor(), detail=f"{getattr(project, flag)} -> {clean[flag]}")
         backend_changed = "backend_url" in clean and clean["backend_url"] != project.backend_url
         for k, v in clean.items():
             setattr(project, k, v)
@@ -592,7 +595,8 @@ class DetectFieldsView(AdminView):
 
 
 class ActivateIntegrationView(AdminView):
-    """A green Active status only after the mandatory checks succeeded: customer API, field mapping and (when Tally is required) the Tally API."""
+    """A green Active status only after the mandatory checks succeeded: customer API, field mapping and (when Tally is required) the Tally check
+    (push mode: Tally details verified from the register payload; poll mode: the Tally License Details API)."""
 
     permission_classes = [CanConfigureProject]
 
@@ -616,6 +620,8 @@ class ActivateIntegrationView(AdminView):
             project.save(update_fields=["status", "enabled", "updated_at"])
             s.audit(project, "integration.activated", project.code, actor=self.actor())
         initial = None
+        if cfg and cfg.sync_mode in pull.PUSH_MODES:  # push: customers arrive from the project itself; there is no Customer List API to read
+            return Response({"status": project.status, "initial_sync": None})
         try:  # immediate first synchronisation; a failure is logged by pull_sync and never blocks the activation
             initial = pull.pull_sync(project, actor=self.actor())
         except Exception as exc:  # noqa: BLE001

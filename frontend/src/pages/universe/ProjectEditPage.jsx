@@ -33,7 +33,7 @@ export default function ProjectEditPage() {
     setBusy(true);
     setError('');
     try {
-      await integrationsApi.updateProject(code, { name: project.name, ...(isSuper && !manual ? { tally_serial_required: !!project.tally_serial_required } : {}), ...(manual && !project.developer_email ? {} : { developer_email: project.developer_email }) }); // code, category, customers, licences, credentials and API mappings are never touched here
+      await integrationsApi.updateProject(code, { name: project.name, ...(isSuper && !manual ? { tally_serial_required: !!project.tally_serial_required } : {}), ...(isSuper ? { usage_protects_delete: project.usage_protects_delete !== false, allow_shared_email: !!project.allow_shared_email } : {}), ...(manual && !project.developer_email ? {} : { developer_email: project.developer_email }) }); // code, category, customers, licences, credentials and API mappings are never touched here
       navigate(back, { replace: true }); // the directory reloads on arrival
     } catch (e) { setError(Object.values(e.errors || {}).flat().join(' ') || e.message); }
     finally { setBusy(false); }
@@ -53,6 +53,8 @@ export default function ProjectEditPage() {
       <label>Status<input readOnly value={{ ACTIVE: 'Active', DISABLED: 'Disabled', ARCHIVED: 'Archived', SETUP_PENDING: 'Setup Pending' }[project.status] || project.status} /></label>
       {isSuper && !manual && <TallyRequiredSelect value={project.tally_serial_required} onChange={(v) => setProject({ ...project, tally_serial_required: v })} />}
       <label>Project Category<input readOnly value={manual ? 'Non-Tally SL Project (manual customers)' : project.tally_serial_required ? 'Tally SL Project (Tally verification required)' : 'Tally SL Project (API, no Tally verification)'} /></label>
+      {isSuper && <label>Usage Blocks Delete<select value={String(project.usage_protects_delete !== false)} onChange={(e) => setProject({ ...project, usage_protects_delete: e.target.value === 'true' })}><option value="true">Yes - login / heartbeat usage blocks Delete</option><option value="false">No - only reports, transactions and paid licences block Delete</option></select></label>}
+      {isSuper && <label>Allow Shared Email<select value={String(!!project.allow_shared_email)} onChange={(e) => setProject({ ...project, allow_shared_email: e.target.value === 'true' })}><option value="false">No - one customer per email</option><option value="true">Yes - customers may share an email</option></select></label>}
       <label>Developer Email<input required={!manual} type="email" maxLength={150} value={project.developer_email} onChange={(e) => setProject({ ...project, developer_email: e.target.value })} /></label>
       <div className={styles.editActions}><button className={styles.manage} type="button" onClick={() => setPicking(true)}>Edit Customer</button>{!manual && <button className={styles.manage} type="button" onClick={() => navigate(`/universe/api?project=${encodeURIComponent(code)}`)}>API Settings</button>}{project.status === 'ARCHIVED' && scopeCanArchive && <button className={styles.manage} type="button" onClick={restore}>Restore Project</button>}<button className={styles.manage} type="button" onClick={() => navigate(back)}>Cancel</button><button className={styles.add} disabled={busy}>{busy ? 'Saving…' : 'Save Changes'}</button></div>
     </form>}
