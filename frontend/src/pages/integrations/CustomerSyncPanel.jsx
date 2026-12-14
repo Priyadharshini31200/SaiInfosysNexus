@@ -115,8 +115,9 @@ export default function CustomerSyncPanel({ code, developer = false, skipDeliver
       setConn({ ok: !!c.project_backend_reachable, detail: c.project_backend_reachable ? `Reachable (${c.detail})` : `Not reachable: ${c.detail}` });
       let out = null;
       for (const k of ['customer', 'mapping', ...(tallyRequired ? ['tally'] : []), ...(cfg.product_path ? ['product'] : [])]) {
-        const r = await integrationsApi.validateApi(code, k, k === 'mapping' && sampleText.trim() ? { sample: sampleText } : {});
+        const r = await integrationsApi.validateApi(code, k, (k === 'mapping' || (push && k === 'tally')) && sampleText.trim() ? { sample: sampleText } : {});
         if (k === 'mapping') { out = r; if (r.needs_sample) setShowSample(true); }
+        if (k === 'tally' && push && !r.ok && r.needs_sample) setShowSample(true);
       }
       if (out?.mapped) setResult({ kind: 'mapping', mapped: out.mapped });
       return out;
@@ -159,8 +160,8 @@ export default function CustomerSyncPanel({ code, developer = false, skipDeliver
               <label className={styles.field}>Customer Sync Mode<select value={cfg.sync_mode} onChange={(e) => up({ sync_mode: e.target.value })}><option value="POLL">Scheduled Polling</option><option value="PUSH">Authenticated Webhook</option><option value="REALTIME">Real-time Push to Nexus</option></select>{err('sync_mode')}</label>
               {!realtime && AUTH_FORMS.includes(cfg.auth_type) && <CustomAuthFields key={cfg.auth_type} mode={cfg.auth_type} cfg={cfg} up={up} err={err} />}
               {!realtime && (cfg.auth_type === 'BEARER' || cfg.auth_type === 'API_KEY_HEADER') && <label className={styles.field}><span className={styles.fieldLabel}>Secure Credential Reference{!push && <b className={styles.req} aria-hidden="true">*</b>}</span><input value={cfg.credential_ref} onChange={(e) => up({ credential_ref: e.target.value })} placeholder="SERVER_ENV_VARIABLE_NAME" />{err('credential_ref')}</label>}
-              {!realtime && cfg.auth_type === 'API_KEY_HEADER' && <label className={styles.field}><span className={styles.fieldLabel}>API Key Header Name<b className={styles.req} aria-hidden="true">*</b></span><input value={cfg.auth_header} onChange={(e) => up({ auth_header: e.target.value })} placeholder="X-API-Key" />{err('auth_header')}</label>}
-              {tallyRequired && <label className={`${styles.field} ${styles.wide}`}><span className={styles.fieldLabel}>Tally License Details API<b className={styles.req} aria-hidden="true">*</b></span><input value={cfg.tally_path} onChange={(e) => up({ tally_path: e.target.value })} placeholder="/api/customers/tally" />{err('tally_path')}</label>}
+              {!realtime && cfg.auth_type === 'API_KEY_HEADER' && <label className={styles.field}><span className={styles.fieldLabel}>API Key Header Name{!push && <b className={styles.req} aria-hidden="true">*</b>}</span><input value={cfg.auth_header} onChange={(e) => up({ auth_header: e.target.value })} placeholder="X-API-Key" />{err('auth_header')}</label>}
+              {tallyRequired && <label className={`${styles.field} ${styles.wide}`}><span className={styles.fieldLabel}>{push ? 'Tally License Details API (optional in push mode)' : 'Tally License Details API'}{!push && <b className={styles.req} aria-hidden="true">*</b>}</span><input value={cfg.tally_path} onChange={(e) => up({ tally_path: e.target.value })} placeholder={push ? 'Not required - Tally details arrive in the register payload' : '/api/customers/tally'} />{err('tally_path')}</label>}
             </div>
             {!realtime && <details className={styles.adv} open={advOpen} onToggle={(e) => setAdvOpen(e.currentTarget.open)}>
               <summary>Advanced Settings</summary>
@@ -212,7 +213,7 @@ export default function CustomerSyncPanel({ code, developer = false, skipDeliver
               </div>
             )}
             <datalist id={`paths-${code}`}>{(detected?.fields || []).map((f) => <option key={f.path} value={f.path}>{f.type}</option>)}</datalist>
-            {push && <p className={styles.note}>Webhook mode: the external backend must send the Nexus field names <span className={styles.mono}>external_customer_id, customer_name, email, contact_number</span>. Run Validation checks your pasted sample against exactly that contract; the mapping below is used only for polling.</p>}
+            {push && <p className={styles.note}>Webhook mode: the external backend must send the Nexus field names <span className={styles.mono}>external_customer_id, customer_name, email, contact_number</span>. Run Validation checks your pasted sample against exactly that contract; the mapping below is used only for polling.{tallyRequired && <> Tally projects also send a <span className={styles.mono}>tally</span> block (<span className={styles.mono}>serial, edition, tss_active, license_admin</span>) in the same payload, so no Tally License Details API is needed.</>}</p>}
             <div className={styles.mapRow}>{maps.map(([k, l]) => field(k, l))}</div>
             <details className={styles.adv} style={{ marginTop: 10 }}><summary>Optional fields{tallyRequired ? ' and Tally fields' : ''}</summary><div className={styles.mapGrid}>{opt.map(([k, l]) => field(k, l))}</div></details>
             {detected && (

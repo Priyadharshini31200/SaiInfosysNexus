@@ -4,6 +4,7 @@ import { integrationsApi } from '../../api/integrations';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateTime } from '../../utils/date';
 import CopyValue from '../../components/CopyValue';
+import Modal from '../../components/Modal';
 import TopToast, { notify } from '../../components/TopToast';
 import CustomerSyncPanel from '../integrations/CustomerSyncPanel';
 import { TallyPanel } from '../integrations/TallyUsagePanels';
@@ -141,7 +142,7 @@ export default function ApiIntegrationPage() {
             {isSuper && tab === 'mapping' && p.tally_serial_required && <TallyPanel code={p.code} project={p} onChanged={() => setTick((n) => n + 1)} />}
           </div>
           {tab === 'docs' && <DocsTab key={p.code} code={p.code} data={data} onBack={() => set({ tab: 'mapping' })} onNext={() => { setTick((n) => n + 1); set({ tab: 'logs' }); }} />}
-          {tab === 'logs' && <LogsTab key={p.code} code={p.code} allowSync={isSuper && p.enabled} apiBase={data.api_base} onBack={() => set({ tab: isSuper ? 'docs' : 'mapping' })} />}
+          {tab === 'logs' && <LogsTab key={p.code} code={p.code} allowSync={isSuper && p.enabled} apiBase={data.api_base} onBack={() => set({ tab: isSuper ? 'docs' : 'mapping' })} onFix={() => set({ tab: 'mapping' })} />}
         </>
       )}
     </div>
@@ -220,8 +221,9 @@ function DocsTab({ code, data, onBack, onNext }) {
 
 const friendly = (m = '') => (/url|scheme|host|resolve|unsafe|connect/i.test(m) ? 'Invalid Backend API URL. Open API Setup to correct it.' : /401|403|auth|credential/i.test(m) ? 'API authentication failed. Check the configured credentials.' : /tally/i.test(m) ? 'Tally verification requires a valid Tally API or connector.' : m);
 
-function LogsTab({ code, allowSync, apiBase, onBack }) {
+function LogsTab({ code, allowSync, apiBase, onBack, onFix }) {
   const [cfg, setCfg] = useState(null);
+  const [result, setResult] = useState(null); // Step 4 completion popup: { ok, title, lines }
   const [audit, setAudit] = useState([]);
   const [busy, setBusy] = useState(false);
   const [project, setProject] = useState(null);
@@ -251,6 +253,22 @@ function LogsTab({ code, allowSync, apiBase, onBack }) {
       ['Successful Registrations', regs.filter((a) => a.ok).length], ['Rejected Events', regs.filter((a) => !a.ok).length], ['Authentication Failures', audit.filter((a) => a.action === 'api.unauthenticated').length]]
     : [['Mode', 'Scheduled Polling'], ['Status', status], ['Last Successful Sync', cp?.last_success_at ? formatDateTime(cp.last_success_at) : 'Never'], ['Customers Fetched', cp?.fetched_total ?? 0], ['Failed Attempts', cp?.consecutive_failures ?? 0], ['Next Sync', cp?.next_run_at ? formatDateTime(cp.next_run_at) : '—']];
   const endpoint = `${apiBase || ''}customers/register`;
+  // Step 4 completion: Success only when the project is Active and the newest live event did not fail; otherwise every open reason.
+  const complete = () => {
+    const reasons = [];
+    if (project?.status !== 'ACTIVE') reasons.push('The integration is not activated yet. In Step 2, run Validation and click Activate Integration.');
+    if (push && !lastReg) reasons.push('No authenticated customer registration has been received from the project yet.');
+    if (push && failed) reasons.push(`The latest registration attempt failed: ${failReason}.`);
+    if (!push && cp?.last_error) reasons.push(`The last synchronisation failed: ${friendly(cp.last_error)}`);
+    const ok = reasons.length === 0;
+    setResult({
+      ok,
+      title: ok ? 'Integration completed' : 'Integration not completed',
+      lines: ok
+        ? [`${code} is active and receiving customers.`, push ? `Successful registrations: ${regs.filter((a) => a.ok).length}. Last received: ${lastReg ? formatDateTime(lastReg.at) : '—'}.` : `Customers fetched: ${cp?.fetched_total ?? 0}. Last successful sync: ${cp?.last_success_at ? formatDateTime(cp.last_success_at) : '—'}.`]
+        : reasons,
+    });
+  };
   return (
     <div className={styles.panel}>
       <div className={styles.head}><h3 className={styles.title}>Sync Logs</h3>
@@ -263,7 +281,19 @@ function LogsTab({ code, allowSync, apiBase, onBack }) {
           <tbody>{audit.map((a, i) => <tr key={i}><td>{formatDateTime(a.at)}</td><td>{a.action}</td><td><span className={`${styles.badge} ${a.ok ? styles.ok : styles.off}`}>{a.ok ? 'OK' : 'Failed'}</span></td><td>{a.ok ? a.detail : friendly(a.detail)}</td></tr>)}
             {audit.length === 0 && <tr><td colSpan={4}>No activity yet.</td></tr>}</tbody></table>
       </div>
-      <StepFooter onBack={onBack} />
+      <StepFooter onBack={onBack} next={<button type="button" className={styles.btn} onClick={complete} disabled={!project}>Complete Setup</button>} />
+      {result && (
+        <Modal title={result.title} tone={result.ok ? undefined : 'revoke'} onClose={() => setResult(null)}
+          icon={<span aria-hidden="true" className={`${styles.badge} ${result.ok ? styles.ok : styles.off}`} style={{ marginRight: 8 }}>{result.ok ? 'Success' : 'Failed'}</span>}>
+          <div role={result.ok ? 'status' : 'alert'}>
+            {result.ok ? result.lines.map((l) => <p key={l} className={styles.note}>{l}</p>) : <ul>{result.lines.map((l) => <li key={l} className={styles.note}>{l}</li>)}</ul>}
+          </div>
+          <div className={styles.actions} style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+            {!result.ok && project?.status !== 'ACTIVE' && <button type="button" className={`${styles.btn} ${styles.ghost}`} onClick={() => { setResult(null); onFix?.(); }}>Go to Step 2</button>}
+            <button type="button" className={styles.btn} onClick={() => setResult(null)}>{result.ok ? 'Done' : 'Close'}</button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
