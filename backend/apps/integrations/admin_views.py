@@ -240,7 +240,10 @@ class RotateView(AdminView):
         project = self.project(code)
         cred, secret = s.issue_credential(project)
         s.audit(project, "credentials.rotated", project.code, actor=self.actor())
-        return Response({"credentials": {"client_id": cred.client_id, "api_secret": secret, "shown_once": True}, "note": "The previous secret stopped working immediately."})
+        from .credential_push import push_rotated
+        sync = push_rotated(project, cred.client_id, secret, actor=self.actor())  # after the commit above; never raises, never echoes the secret
+        return Response({"credentials": {"client_id": cred.client_id, "api_secret": secret, "shown_once": True}, "sync": sync,
+                         "note": "The previous secret stopped working immediately." + (" The project backend already received the new one." if sync["pushed"] else "")})
 
 
 class TestConnectionView(AdminView):
