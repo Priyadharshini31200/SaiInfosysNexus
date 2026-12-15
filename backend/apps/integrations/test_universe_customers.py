@@ -630,6 +630,29 @@ class TallyslRealCustomersView(CustomerCentric):
             self.assertEqual(post("approve", {}).status_code, 404)
 
     @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
+    def test_popup_has_universal_sections_and_more_actions(self):
+        """The GSTR2Tally popup carries the same sections as the Universal customer popup, and its More-actions work."""
+        c = self._tally("777777777", lic="TRIAL", expires=timezone.now() + timedelta(days=3), name="G")
+        url = f"{self.base}tallysl/{c.pk}/"
+        rec = self.staff.get(url).data["record"]
+        for key in ("registration", "tally", "account", "license", "usage", "devices", "history", "can"):
+            self.assertIn(key, rec)
+        self.assertEqual((rec["registration"]["approval_status"], rec["license"]["status_label"], rec["account"]["user_id"]), ("Approved", "Active", "777777777"))
+        self.assertFalse(rec["tally"]["verified"])
+        post = lambda action, body=None: self.staff.post(f"{url}{action}/", body or {}, format="json")
+        res = post("inactivate")
+        self.assertEqual((res.status_code, res.data["record"]["account"]["account_status"]), (200, "Suspended"))
+        res = post("reactivate")
+        self.assertEqual((res.status_code, res.data["record"]["account"]["account_status"]), (200, "Active"))
+        self.assertEqual(post("resend-setup").status_code, 200)
+        res = post("cancel")
+        self.assertEqual((res.status_code, res.data["record"]["license"]["status_label"]), (200, "Cancelled"))
+        actions = [a["action"] for a in self.staff.get(url).data["record"]["history"]["audit"]]
+        self.assertTrue({"LICENSE_INACTIVATED", "LICENSE_REACTIVATED", "CREDENTIALS_RESENT", "TRIAL_CANCELLED"} <= set(actions))
+        terms = self.staff.get(url).data["record"]["history"]["terms"]
+        self.assertIn("SUSPENDED", [t["action"] for t in terms])
+
+    @override_settings(UNIVERSE_LEGACY_PROJECT_MAP={"PMP": "gstr2tally"}, LEGACY_DISABLED_PRODUCT_CODES=[])
     def test_expired_and_unmapped(self):
         self._tally("333333333", expires=timezone.now() - timedelta(days=1))
         self.assertEqual([r["status"] for r in self.staff.get(self.base + "?page_size=100").data["results"] if r.get("source") == "GSTR2Tally"], ["Expired"])

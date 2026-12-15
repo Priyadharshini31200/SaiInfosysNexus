@@ -851,6 +851,19 @@ def inactivate_license(customer, user, ip=""):
 
 
 @transaction.atomic
+def reactivate_license(customer, user, ip=""):
+    """Undoes Inactivate: the same licence (type, expiry, key, devices) is usable again."""
+    customer = _lock(customer)
+    lic = customer.license
+    if lic.status != TallyLicense.INACTIVE:
+        raise TallyError("This license is not inactive.", 409, "not_inactive")
+    lic.status = TallyLicense.ACTIVE
+    lic.save()
+    audit("LICENSE_REACTIVATED", customer=customer, actor=actor_name(user), ip=ip)
+    return customer
+
+
+@transaction.atomic
 def reissue_key(customer, user, ip=""):
     """Only a hash of the key is stored, so 'resend' means issuing a new key (the old one stops working) and emailing it."""
     customer = _lock(customer)
