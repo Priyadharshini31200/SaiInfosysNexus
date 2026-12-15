@@ -536,6 +536,18 @@ class TallyInfoAndUsageTests(Base):
         self.r, _ = self.enroll(self.c, self.key, DEV_A)
         self.token = self.r.data["token"]
 
+    def test_tally_info_accepts_tally_native_formats(self):
+        """TallyPrime's own date / user-count wording must not reject the whole report."""
+        r = self.call("tally-info/", {"edition": "Gold", "virtual_user_limit": "Multi User (5)", "tss_expiry_date": "31-Mar-2027",
+                                      "license_administrator": "Ravi", "gateway_server": None, "verified_fields": None}, token=self.token)
+        self.assertEqual(r.status_code, 200, r.data)
+        info = self.c.tally_info.__class__.objects.get(customer=self.c)
+        self.assertEqual(str(info.tss_expiry_date), "2027-03-31")
+        self.assertEqual(info.virtual_user_limit, 5)
+        self.assertEqual(info.edition, "Gold")
+        r = self.call("tally-info/", {"edition": "Gold", "tss_expiry_date": "not a date"}, token=self.token)
+        self.assertEqual(r.status_code, 200, r.data)  # an unreadable date is dropped, the rest is still saved
+
     def test_tally_info_sync_keeps_verified_and_marks_unavailable(self):
         r = self.call("tally-info/", {"edition": "Prime", "virtual_user_limit": 5, "tss_expiry_date": "2027-03-31",
                                       "license_administrator": "Ravi", "registered_email": "tally@example.com"}, token=self.token)

@@ -275,15 +275,45 @@ class AccountView(SignedInView):
         return Response(services.account_data(self.signed_in().customer))
 
 
+class TallyDateField(serializers.DateField):
+    """TallyPrime reports dates as 31-Mar-2027, 31/03/2027, 20270331 or ISO; a value it cannot read is dropped, not a 400."""
+    def __init__(self, **kw):
+        super().__init__(input_formats=["iso-8601", "%d-%b-%Y", "%d-%b-%y", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%Y%m%d", "%d %b %Y", "%d-%B-%Y"], **kw)
+
+    def to_internal_value(self, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                return None
+        try:
+            return super().to_internal_value(value)
+        except serializers.ValidationError:
+            return None
+
+
 class TallyInfoSerializer(serializers.Serializer):
-    edition = serializers.CharField(max_length=60, required=False, allow_blank=True)
-    tss_details = serializers.CharField(max_length=300, required=False, allow_blank=True)
-    virtual_user_limit = serializers.IntegerField(min_value=0, max_value=100000, required=False, allow_null=True)
-    license_administrator = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    gateway_server = serializers.CharField(max_length=200, required=False, allow_blank=True)
-    registered_email = serializers.CharField(max_length=254, required=False, allow_blank=True)
-    tss_expiry_date = serializers.DateField(required=False, allow_null=True)
-    verified_fields = serializers.ListField(child=serializers.CharField(), required=False)
+    """Lenient on purpose: one odd value from the local Tally must not throw away every other detail."""
+    edition = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    tss_details = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    virtual_user_limit = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    license_administrator = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    gateway_server = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    registered_email = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    tss_expiry_date = TallyDateField(required=False, allow_null=True)
+    verified_fields = serializers.ListField(child=serializers.CharField(), required=False, allow_null=True)
+
+    LIMITS = {"edition": 60, "tss_details": 300, "license_administrator": 150, "gateway_server": 200, "registered_email": 254}
+
+    def validate_virtual_user_limit(self, value):
+        digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+        return min(int(digits), 100000) if digits else None
+
+    def validate(self, attrs):
+        for field, limit in self.LIMITS.items():
+            if isinstance(attrs.get(field), str):
+                attrs[field] = attrs[field].strip()[:limit]
+        attrs["verified_fields"] = attrs.get("verified_fields") or []
+        return attrs
 
 
 class TallyInfoView(SignedInView):
