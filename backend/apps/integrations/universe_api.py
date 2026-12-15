@@ -468,22 +468,119 @@ def tallysl_customer(project, pk):
     return c
 
 
+_TALLYSL_TERMS = {"REGISTERED": "GRANTED", "LICENSE_ACTIVATED": "GRANTED", "TRIAL_EXTENDED": "EXTENDED", "LICENSE_CHANGED": "CHANGED",
+                  "LICENSE_RENEWED": "RENEWED", "TRIAL_CANCELLED": "CANCELLED", "LICENSE_INACTIVATED": "SUSPENDED", "LICENSE_REACTIVATED": "REACTIVATED"}
+_DMY = re.compile(r"(\d{2}/\d{2}/\d{4})")
+
+
+def _tallysl_term(a):
+    """One licence-history row from a GSTR2Tally audit entry (GSTR2Tally keeps no separate term table)."""
+    detail = a.detail or ""
+    dates = _DMY.findall(detail)
+    new_part = detail.split("->", 1)[1] if a.action == "LICENSE_CHANGED" and "->" in detail else detail  # "Trial -> Lifetime (...)": the new type
+    kind = next((label for label in ("Lifetime", "Licensed", "Trial") if label.lower() in new_part.lower()), "")
+    if a.action in ("REGISTERED", "TRIAL_EXTENDED", "TRIAL_CANCELLED"):
+        kind = "Trial"
+    years = re.search(r"(\d+) year", new_part)
+    lifetime = kind == "Lifetime" and a.action in ("LICENSE_ACTIVATED", "LICENSE_CHANGED")
+    return {"at": a.created_at, "action": _TALLYSL_TERMS[a.action], "type": TALLYSL_TYPE.get(kind.upper(), kind) or "—",
+            "years": int(years.group(1)) if years else None,
+            "from": dates[0] if len(dates) >= 2 else "",
+            "to": None if lifetime else (dates[-1] if dates and a.action != "LICENSE_CHANGED" else ""),  # None = "No expiry"
+            "by": "auto-trial" if a.action == "REGISTERED" else a.actor}
+
+
+def _tallysl_duration(lic):
+    if lic.license_type == "LIFETIME":
+        return "No expiry"
+    if lic.license_type == "TRIAL":
+        return f"{lic.trial_days} day(s)" if lic.trial_days else "—"
+    if not (lic.activated_at and lic.expires_at):
+        return "—"
+    days = (lic.expires_at - lic.activated_at).days
+    return f"{days // 365} year(s)" if days and days % 365 == 0 else f"{days} day(s)"
+
+
 def tallysl_detail(project, pk, user):
-    """Popup data for one GSTR2Tally row of the Customer List. No secrets or hashes."""
+    """Popup data for one GSTR2Tally row of the Customer List, in the same shape as the Universal customer popup
+    (registration / tally / account / license / usage / devices / history). No secrets or hashes."""
+    from apps.tallysl import services as tally_services
+    from apps.tallysl.models import TallyCustomer
     c = tallysl_customer(project, pk)
+    now = timezone.now()
     lic, info = getattr(c, "license", None), getattr(c, "tally_info", None)
-    device = c.devices.filter(revoked_at__isnull=True).first()
+    devices = list(c.devices.all())
+    device = next((d for d in devices if d.revoked_at is None), None)
+    state = tally_services.license_state(lic, now) if lic else "pending"
+    caps = _caps(user, project.code)
+    sup = get_role(user) == Role.SUPERADMIN
+    usable = bool(lic and lic.status != "INACTIVE")
+    try:
+        availability = json.loads(info.availability or "{}") if info else {}
+    except ValueError:
+        availability = {}
+    reported = sorted(k for k, v in availability.items() if v == "verified")
+    rows = tally_services.usage_rows(TallyCustomer.objects.filter(pk=c.pk))
+    use = rows[0][1] if rows else {}
+    audit = list(c.audit.all()[:100])
+    logins = [a for a in audit if a.action == "LOGIN"]
+    session = c.sessions.filter(revoked_at__isnull=True, expires_at__gt=now, device=device).exists() if device else False
+    transfer = c.transfer_events.order_by("-occurred_at").first()
+    replaced = c.transfers.filter(kind="REPLACED").order_by("-id").first()
+    last_transfer = max([x for x in ((transfer.occurred_at if transfer else None), (replaced.created_at if replaced else None)) if x], default=None)
+    activated = next((a for a in reversed(audit) if a.action == "LICENSE_ACTIVATED"), None)
+    status_label = {"active": "Active", "expired": "Expired", "cancelled": "Cancelled", "inactive": "Suspended", "pending": "Pending Activation"}.get(state, state)
+    type_label = TALLYSL_TYPE.get(lic.license_type, lic.license_type) if lic else None
     return {
+        "kind": "tallysl", "id": c.pk, "project": {"code": project.code, "name": project.name},
+        # flat fields kept for older callers
         "name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "gstin": c.gstin,
         "tally_serial": c.tally_serial, "registered_at": c.registered_at,
-        "license": {"type": TALLYSL_TYPE.get(lic.license_type, lic.license_type), "status": lic.status, "activated_at": lic.activated_at, "paid": lic.paid,
-                    "expires_at": None if lic.license_type == "LIFETIME" else lic.expires_at} if lic else None,
-        "tally": {"edition": info.edition, "tss_expiry_date": info.tss_expiry_date, "license_administrator": info.license_administrator,
-                  "gateway_server": info.gateway_server} if info else None,
+        "registration": {"name": c.name, "company_name": c.company_name, "email": c.email, "contact_number": c.contact_number, "address": "", "gstin": c.gstin,
+                         "external_customer_id": "", "registered_at": c.registered_at, "source": "GSTR2Tally",
+                         "approval_status": "Pending Activation" if state == "pending" else "Approved",
+                         "approved_by": (activated.actor if activated else "auto-trial") if state != "pending" else "",
+                         "approved_at": (activated.created_at if activated else c.registered_at) if state != "pending" else None},
+        "tally": {"verified": bool(reported), "serial": c.tally_serial, "edition": info.edition if info else "",
+                  "tss_details": info.tss_details if info else "", "license_admin": info.license_administrator if info else "",
+                  "tss_expiry": info.tss_expiry_date if info else None, "virtual_user_limit": info.virtual_user_limit if info else None,
+                  "gateway_server": info.gateway_server if info else "", "registered_email": info.registered_email if info else "",
+                  "company_name": c.company_name, "gstin": c.gstin, "verified_at": info.reported_at if info and reported else None,
+                  # kept for older callers
+                  "tss_expiry_date": info.tss_expiry_date if info else None, "license_administrator": info.license_administrator if info else "",
+                  "title": "Tally details not reported yet",
+                  "message": "The GSTR2Tally application has not yet sent the Tally licence details read from TallyPrime. They appear here after the customer opens GSTR2Tally with TallyPrime running."},
+        "account": {"user_id": c.tally_serial, "account_status": "Suspended" if not usable else "Active",
+                    "locked": bool(c.locked_until and c.locked_until > now),
+                    "password_status": "Changed by customer" if c.password_changed_at else "Temporary password issued",
+                    "activation_key_status": f"Issued (ending {lic.activation_key_suffix})" if lic and lic.activation_key_suffix else "Automatic (device sign-in)",
+                    "delete_blocked": False},
+        "license": {"type": type_label, "type_label": type_label, "status": lic.status, "status_label": status_label, "state": state,
+                    "activated_at": lic.activated_at, "starts_at": lic.activated_at, "paid": lic.paid, "trial_days": lic.trial_days, "years": None,
+                    "expires_at": None if lic.license_type == "LIFETIME" else lic.expires_at,
+                    "remaining_days": None if lic.license_type == "LIFETIME" else _remaining(lic.expires_at, now),
+                    "renewal_required": state == "expired", "duration_label": _tallysl_duration(lic),
+                    "last_renewal_at": next((a.created_at for a in audit if a.action == "LICENSE_RENEWED"), None)} if lic else None,
+        "usage": {"last_login": logins[0].created_at if logins else None, "last_used": use.get("last_opened"), "total_logins": len(logins),
+                  "total_opens": use.get("opens", 0), "active_days": use.get("active_days", 0),
+                  "category": use.get("category") if use.get("category") in ("speed", "normal", "new", "one_time") else "not_used",
+                  "duration_available": False, "daily_minutes": None, "monthly_minutes": None,
+                  "note": "Duration is not reported by GSTR2Tally; opens and sign-ins are counted."},
         "device": {"name": device.device_name, "app_version": device.app_version, "last_seen_at": device.last_seen_at} if device else None,
-        "can": {**{k: _caps(user, project.code)[k] for k in ("edit", "delete")},
-                "activate": bool(lic and lic.status != "INACTIVE" and _caps(user, project.code)["edit"]),
-                "reset_password": bool(lic and lic.status != "INACTIVE" and get_role(user) == Role.SUPERADMIN)},
+        "devices": {"current": (device.device_name or str(device.device_id)) if device else None, "app_version": device.app_version if device else "",
+                    "active_session": session, "last_seen_at": device.last_seen_at if device else None, "last_transfer_at": last_transfer,
+                    "history": [{"device": d.device_name or str(d.device_id), "status": "ACTIVE" if d.revoked_at is None else "REVOKED",
+                                 "authorized_at": d.enrolled_at, "ended_at": d.revoked_at, "reason": d.revoked_reason} for d in devices]},
+        "history": {"terms": [_tallysl_term(a) for a in audit if a.action in _TALLYSL_TERMS],
+                    "audit": [{"at": a.created_at, "action": a.action, "detail": a.detail, "by": a.actor, "ok": "FAILED" not in a.action} for a in audit]},
+        "can": {"edit": caps["edit"], "delete": caps["delete"],
+                "activate": bool(usable and caps["edit"]), "set_license": bool(usable and caps["edit"]),
+                "reset_password": bool(usable and sup),
+                "resend": bool(usable and caps["edit"]),
+                "extend_trial": bool(usable and caps["extend_trial"] and lic.license_type == "TRIAL"),
+                "cancel": bool(caps["inactivate"] and lic and lic.license_type == "TRIAL" and lic.status == "ACTIVE"),
+                "renew": bool(usable and caps["renew"] and lic.license_type == "LICENSED"),
+                "inactivate": bool(lic and caps["inactivate"])},
     }
 
 
@@ -493,6 +590,12 @@ class TallyslEdit(serializers.Serializer):  # same fields and limits as the GSTR
     contact_number = serializers.CharField(max_length=20, required=False)
     company_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     gstin = serializers.RegexField(r"^$|^[0-9]{2}[A-Za-z0-9]{13}$", required=False, allow_blank=True)
+    password = serializers.CharField(max_length=128, required=False, allow_blank=True, trim_whitespace=False)
+
+    def validate_password(self, value):
+        if value and len(value) < 3:
+            raise serializers.ValidationError("At least 3 characters.")
+        return value
 
 
 class UniverseCustomerView(ProductView):
@@ -532,6 +635,8 @@ class UniverseCustomerView(ProductView):
             p = self.project(code)
             data = TallyslEdit(data=request.data)
             data.is_valid(raise_exception=True)
+            if data.validated_data.get("password") and get_role(request.user) != Role.SUPERADMIN:  # same rule as Reset Password
+                raise PermissionDenied("Only a Super Admin can set a customer's password.")
             tally_services.update_customer(tallysl_customer(p, pk), data.validated_data, request.user, tally_services.client_ip(request))
             return Response({"record": tallysl_detail(p, pk, request.user)})
         p, reg, c = self._target(code, kind, pk)
@@ -610,11 +715,23 @@ def tallysl_action(project, pk, action, request):
     from apps.tallysl.models import TallyLicense
     c, user, body, ip = tallysl_customer(project, pk), request.user, request.data, tally_services.client_ip(request)
     lic = getattr(c, "license", None)
-    if lic is None or lic.status == TallyLicense.INACTIVE:
+    if lic is None or (lic.status == TallyLicense.INACTIVE and action != "reactivate"):
         raise IntegrationError("INVALID_STATE", "This customer has no usable licence.", 409)
     result = {}
     try:
-        if action == "activate":
+        if action == "cancel":
+            tally_services.cancel_trial(c, user, ip)
+        elif action == "inactivate":
+            tally_services.inactivate_license(c, user, ip)
+        elif action == "reactivate":
+            tally_services.reactivate_license(c, user, ip)
+        elif action == "renew":
+            tally_services.renew_license(c, user, ip)
+        elif action == "resend-setup":
+            c, raw = tally_services.issue_temp_password(c, user, ip, "resend")
+            sent = emails.send_welcome(c, raw) == "accepted"
+            result = {"email_sent": sent, **({} if sent else {"temporary_password": raw})}  # shown once only if the email failed
+        elif action == "activate":
             plan = str(body.get("license_plan") or "").upper()
             if plan != "TRIAL" and body.get("paid") is not True and not lic.paid:
                 raise IntegrationError("PAYMENT_REQUIRED", "Confirm payment (Paid) before activating a paid license.", 422)
